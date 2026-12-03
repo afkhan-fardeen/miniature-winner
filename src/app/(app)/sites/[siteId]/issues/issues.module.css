@@ -1,0 +1,95 @@
+@layer product {
+  .wrap {
+    inline-size: 100%;
+    overflow-x: auto;
+  }
+  .table {
+    inline-size: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+  }
+  .table th {
+    text-align: start;
+    padding: 8px;
+    font-size: 13px;
+    color: var(--color-text-secondary, #555);
+    border-block-end: 1px solid var(--color-border, #ddd);
+    white-space: nowrap;
+  }
+  .table td {
+    padding: 4px 8px;
+    min-block-size: 40px;
+    border-block-end: 1px solid var(--color-border, #eee);
+    vertical-align: middle;
+  }
+  .table tr:hover td {
+    background: var(--color-tint-hover, #f5f5f5);
+  }
+  .title {
+    display: grid;
+    gap: 2px;
+  }
+  .path {
+    font-family: ui-monospace, monospace;
+    font-size: 12px;
+    color: var(--color-text-secondary, #555);
+    overflow-wrap: anywhere;
+  }
+  .bulk {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    margin-block-end: 8px;
+    border: 1px solid var(--color-border-emphasized, #999);
+    border-radius: 8px;
+    background: var(--color-background-muted, #f3f3f3);
+  }
+  .actions {
+    display: flex;
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+  .heading {
+    margin: 0 0 8px;
+    font-size: 16px;
+  }
+  .heading:focus {
+    outline: none;
+  }
+  @media (max-width: 1279px) {
+    .lowPriority {
+      display: none;
+    }
+  }
+  /* Under 768px the table becomes a card list (07-ux.md, Responsive rules). */
+  @media (max-width: 767px) {
+    .table,
+    .table tbody,
+    .table tr,
+    .table td {
+      display: block;
+    }
+    .table thead {
+      position: absolute;
+      inline-size: 1px;
+      block-size: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+    .table tr {
+      border: 1px solid var(--color-border, #ddd);
+      border-radius: 10px;
+      padding: 8px;
+      margin-block-end: 10px;
+    }
+    .table td {
+      border: none;
+      padding: 4px 0;
+    }
+    .lowPriority {
+      display: block;
+    }
+  }
+}

@@ -22,7 +22,7 @@ export function ConfirmDialog({
     <Dialog isOpen={isOpen} onOpenChange={onOpenChange} purpose="form">
       <DialogHeader title={title} subtitle={description} onOpenChange={onOpenChange} />
       <div style={{ display: 'flex', gap: 8, padding: 16, justifyContent: 'flex-end' }}>
-        <Button label="Cancel" variant="ghost" onClick={() => onOpenChange(false)} />
+        <Button label="Cancel" variant="secondary" onClick={() => onOpenChange(false)} />
         <Button
           label={confirmLabel}
           variant="destructive"

@@ -4,3 +4,39 @@
 @import '@astryxdesign/core/reset.css';
 @import '@astryxdesign/core/astryx.css';
 @import '@astryxdesign/theme-neutral/theme.css';
+
+@layer product {
+  body {
+    margin: 0;
+    font-size: 14px;
+    line-height: 20px;
+    background: var(--color-background-body);
+    color: var(--color-text-primary);
+    font-variant-numeric: tabular-nums;
+  }
+  a {
+    color: var(--color-text-accent, var(--color-accent, #2563eb));
+  }
+  /* Links inside running text are underlined so they are not distinguished by colour alone. */
+  p a:not([class]),
+  li a:not([class]),
+  dd a:not([class]) {
+    text-decoration: underline;
+  }
+  a:focus-visible,
+  button:focus-visible,
+  summary:focus-visible,
+  [tabindex]:focus-visible {
+    outline: 2px solid var(--color-accent, #2563eb);
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      transition-duration: 0.01ms !important;
+      animation-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}

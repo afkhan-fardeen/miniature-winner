@@ -1,0 +1,40 @@
+@layer product {
+  .wrap {
+    min-block-size: 100dvh;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+  }
+  .card {
+    inline-size: min(100%, 420px);
+    display: grid;
+    gap: 16px;
+    padding: 24px;
+    border: 1px solid var(--color-border, #ddd);
+    border-radius: 12px;
+    background: var(--color-background-card, #fff);
+  }
+  .brand {
+    margin: 0;
+    font-weight: 700;
+  }
+  .fine {
+    margin: 0;
+    font-size: 13px;
+    color: var(--color-text-secondary, #555);
+  }
+  .title {
+    margin: 0;
+    font-size: 22px;
+  }
+  .form {
+    display: grid;
+    gap: 14px;
+  }
+  .alt {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    font-size: 14px;
+  }
+}

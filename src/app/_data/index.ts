@@ -1,0 +1,92 @@
+/** Service container for server components and actions. Fixture mode is explicit; otherwise Supabase. */
+import { isFixtureMode } from '@/lib/auth/mode';
+import { requireSession, type AppSession } from '@/lib/auth/session';
+import {
+  createFixtureRepository,
+  createFixtureScanService,
+  createFixtureVerification,
+  fixtureCheckout,
+  fixtureTestEmail,
+} from './fixtures';
+import {
+  createVerificationService,
+  type CheckoutLinks,
+  type ScanService,
+  type TestEmailSender,
+  type VerificationService,
+} from './ports';
+import { createSupabaseRepository } from './supabase-repo';
+import type { Repository } from './types';
+
+export interface Services {
+  session: AppSession;
+  repo: Repository;
+  scans: ScanService;
+  verification: VerificationService;
+  checkout: CheckoutLinks;
+  testEmail: TestEmailSender;
+}
+
+/** Default scan service until the engine's trigger is injected: starting a scan is reported as not started. */
+const unwiredScans: ScanService = {
+  async startFirstScan() {
+    return { started: false };
+  },
+  async getProgress() {
+    return {
+      state: 'not_started',
+      elapsedSeconds: 0,
+      stages: [],
+      slow: false,
+      issuesFound: 0,
+    };
+  },
+  async runScanNow() {
+    return { started: false };
+  },
+};
+
+const unwiredCheckout: CheckoutLinks = {
+  async checkoutUrl() {
+    return null;
+  },
+  async portalUrl() {
+    return null;
+  },
+};
+
+const unwiredTestEmail: TestEmailSender = {
+  async sendTest() {
+    return { ok: false, reason: 'rate_limited' };
+  },
+};
+
+let override: Partial<Pick<Services, 'scans' | 'checkout' | 'testEmail'>> = {};
+/** Composition hook: the engine, billing and notification modules register their implementations here. */
+export function registerPorts(p: typeof override): void {
+  override = { ...override, ...p };
+}
+
+export async function getServices(next?: string): Promise<Services> {
+  const session = await requireSession(next);
+  if (isFixtureMode()) {
+    return {
+      session,
+      repo: createFixtureRepository(session.email),
+      scans: override.scans ?? createFixtureScanService(session.email),
+      verification: createFixtureVerification(session.email),
+      checkout: override.checkout ?? fixtureCheckout,
+      testEmail: override.testEmail ?? fixtureTestEmail,
+    };
+  }
+  return {
+    session,
+    repo: createSupabaseRepository(session.accessToken ?? '', session.email),
+    scans: override.scans ?? unwiredScans,
+    verification: createVerificationService(),
+    checkout: override.checkout ?? unwiredCheckout,
+    testEmail: override.testEmail ?? unwiredTestEmail,
+  };
+}
+
+export * from './types';

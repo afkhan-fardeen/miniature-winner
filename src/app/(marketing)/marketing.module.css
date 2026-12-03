@@ -1,0 +1,118 @@
+@layer product {
+  .header,
+  .footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 24px;
+    padding: 16px 24px;
+    max-inline-size: 1100px;
+    margin-inline: auto;
+  }
+  .header nav,
+  .footer nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 20px;
+    align-items: center;
+  }
+  .brand {
+    font-weight: 700;
+    font-size: 18px;
+    text-decoration: none;
+    color: inherit;
+  }
+  .main {
+    max-inline-size: 1100px;
+    margin-inline: auto;
+    padding: 24px;
+    display: grid;
+    gap: 64px;
+    font-size: 16px;
+    line-height: 24px;
+  }
+  .hero {
+    display: grid;
+    gap: 16px;
+    padding-block: 48px 16px;
+  }
+  .hero h1 {
+    font-size: clamp(32px, 6vw, 52px);
+    line-height: 1.1;
+    margin: 0;
+    max-inline-size: 18ch;
+  }
+  .lead {
+    font-size: 18px;
+    max-inline-size: 60ch;
+    color: var(--color-text-secondary, #555);
+    margin: 0;
+  }
+  .domainForm {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: end;
+  }
+  .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  .tile {
+    border: 1px solid var(--color-border, #ddd);
+    border-radius: 12px;
+    padding: 16px;
+    background: var(--color-background-card, #fff);
+  }
+  .tile h3 {
+    margin: 0 0 6px;
+    font-size: 16px;
+  }
+  .tile p {
+    margin: 0;
+  }
+  .section h2 {
+    font-size: 28px;
+    margin: 0 0 16px;
+  }
+  .alert {
+    border: 1px solid var(--color-border-error, #c33);
+    border-inline-start-width: 6px;
+    border-radius: 10px;
+    padding: 16px;
+    max-inline-size: 560px;
+    background: var(--color-background-card, #fff);
+  }
+  .price {
+    font-size: 32px;
+    font-weight: 700;
+    margin: 4px 0;
+  }
+  .faq details {
+    border-block-end: 1px solid var(--color-border, #ddd);
+    padding-block: 12px;
+  }
+  .faq summary {
+    cursor: pointer;
+    font-weight: 600;
+    min-block-size: 32px;
+  }
+  .prose {
+    max-inline-size: 70ch;
+    display: grid;
+    gap: 12px;
+  }
+  .prose code,
+  .prose pre {
+    font-family: ui-monospace, monospace;
+    background: var(--color-background-muted, #f3f3f3);
+    padding: 2px 6px;
+    border-radius: 4px;
+    overflow-wrap: anywhere;
+  }
+}

@@ -14,6 +14,12 @@ export default defineConfig({
     ? undefined
     : {
         command: 'pnpm build && pnpm start',
+        // Fixture mode: the UI runs with no live credentials (refused on Vercel production).
+        env: {
+          KLYROO_UI_FIXTURES: '1',
+          NEXT_PUBLIC_SUPABASE_URL: '',
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: '',
+        },
         url: baseURL,
         reuseExistingServer: !process.env.CI,
         timeout: 180_000,
