@@ -1,0 +1,8 @@
+# Replace OWNER_GITHUB_HANDLE with the real GitHub login before enabling "require code owner review".
+# Solo developer owns everything; sensitive paths listed so reviews stay explicit if contributors join.
+*                       @OWNER_GITHUB_HANDLE
+/supabase/              @OWNER_GITHUB_HANDLE
+/src/lib/security/      @OWNER_GITHUB_HANDLE
+/src/lib/billing/       @OWNER_GITHUB_HANDLE
+/.github/               @OWNER_GITHUB_HANDLE
+/docs/ops/              @OWNER_GITHUB_HANDLE

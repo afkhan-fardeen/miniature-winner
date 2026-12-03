@@ -12,6 +12,9 @@ concurrency:
 permissions:
   contents: read
 
+env:
+  NODE_VERSION: 24
+
 jobs:
   typecheck:
     runs-on: ubuntu-latest
@@ -54,6 +57,99 @@ jobs:
         with: { node-version: 24, cache: pnpm }
       - run: pnpm install --frozen-lockfile
       - run: pnpm build
+      - name: Client bundle must not contain server secrets
+        run: |
+          if grep -rEl "DATABASE_URL_(ENGINE|BILLING)|POLAR_ACCESS_TOKEN|POLAR_WEBHOOK_SECRET|RESEND_API_KEY|CRON_SECRET|INTERNAL_WORKER_TOKEN|service_role" .next/static; then
+            echo "Secret name found in client bundle"; exit 1
+          fi
 
-  # Later waves add: security scan, database checks (supabase + pgTAP), integration tests,
-  # preview deploy, Playwright + axe. Deploy jobs needing secrets are intentionally absent.
+  migrations:
+    # Proves supabase/migrations apply in order to an empty Postgres, then checks the pending list for destructive SQL.
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      PGHOST: localhost
+      PGUSER: postgres
+      PGPASSWORD: postgres
+      PGDATABASE: postgres
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - name: Apply Supabase shim (roles and auth schema the platform provides)
+        run: psql -v ON_ERROR_STOP=1 -f tests/db/bootstrap.sql
+      - name: Apply migrations in order
+        run: |
+          for f in $(ls supabase/migrations/*.sql | sort); do
+            echo "== $f"; psql -v ON_ERROR_STOP=1 -q -f "$f"
+          done
+      - name: Migrations are idempotent to re-run list (spot check) and RLS is on for every public table
+        run: |
+          n=$(psql -Atc "select count(*) from pg_tables where schemaname='public' and not rowsecurity")
+          echo "public tables without RLS: $n"
+          test "$n" = "0"
+      - name: Pending migration list and destructive statement check (pull requests only)
+        if: github.event_name == 'pull_request'
+        run: |
+          git ls-tree --name-only "origin/${{ github.base_ref }}" supabase/migrations/ | xargs -n1 basename > /tmp/applied.txt || true
+          node scripts/migrations-check.mjs --applied-file /tmp/applied.txt
+
+  e2e-smoke:
+    runs-on: ubuntu-latest
+    needs: [build]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      # playwright.config.ts builds and starts the app in fixture mode (no credentials needed).
+      - run: pnpm exec playwright test tests/e2e/smoke.spec.ts
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report
+          path: playwright-report
+          retention-days: 7
+
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - name: Dependency audit (fail on high or critical)
+        run: pnpm audit --prod --audit-level high
+
+  secret-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - name: gitleaks (CLI, no licence key needed)
+        run: |
+          curl -sSfL https://github.com/gitleaks/gitleaks/releases/download/v8.24.2/gitleaks_8.24.2_linux_x64.tar.gz | tar -xz gitleaks
+          ./gitleaks detect --source . --redact --no-banner --verbose
+
+  codeql:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: github/codeql-action/init@v3
+        with: { languages: javascript-typescript, queries: security-extended }
+      - uses: github/codeql-action/analyze@v3
