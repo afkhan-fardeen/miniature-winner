@@ -1,5 +1,10 @@
 /**
- * Database access: supabase-js (RLS-scoped) and the engine/billing pooled Postgres clients. Owned by the data agent.
- * Stub created in Wave 0. Replace with real exports.
+ * Database access: supabase-js (RLS-scoped) and the engine/billing pooled Postgres clients.
+ * Server-only. Import from route handlers, Server Actions and the engine, never from client components.
  */
-export {};
+export * from './types';
+export * from './client';
+export * from './queryable';
+export * as engineDb from './engine';
+export * as billingDb from './billing';
+export * as userDb from './user';

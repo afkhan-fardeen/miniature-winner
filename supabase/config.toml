@@ -1,0 +1,23 @@
+# Supabase local development config (supabase CLI). Local only; contains no secrets.
+# (verify) keys below against `supabase init` output for the CLI version you install.
+project_id = "klyroo-watch"
+
+[api]
+enabled = true
+# Only `public` is exposed through PostgREST. The `app` helper schema is never exposed.
+schemas = ["public"]
+extra_search_path = ["public"]
+
+[db]
+port = 54322
+# (verify) Match the major version of the hosted project.
+major_version = 17
+
+[db.seed]
+enabled = true
+sql_paths = ["./seed.sql"]
+
+[auth]
+enabled = true
+site_url = "http://localhost:3000"
+additional_redirect_urls = ["http://localhost:3000/auth/callback"]
