@@ -18,3 +18,7 @@ pnpm build && pnpm test:e2e  # Playwright (run `pnpm exec playwright install chr
 
 `src/app` routes, `src/lib/{db,fetcher,engine,notifications,billing,auth}` domain modules, `src/ui` the only place Astryx may be imported, `supabase/migrations`, `tests/{unit,e2e,fixtures}`.
 Internal routes `/api/internal/tick` and `/api/internal/worker` return 501 behind a bearer-token check.
+
+## Cron schedule (Hobby vs Pro)
+
+`vercel.json` uses a daily tick (`0 6 * * *`) because Vercel Hobby rejects any cron that runs more than once per day. The architecture (docs/plan/02-architecture.md) needs a per-minute tick: after upgrading to Vercel Pro, change the schedule to `* * * * *`.
