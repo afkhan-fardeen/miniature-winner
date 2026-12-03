@@ -1,0 +1,10 @@
+@layer product {
+  .override {
+    /* No !important: proves an unlayered-or-product-layer rule wins over astryx-base. */
+    background: rgb(255, 0, 255);
+    color: #000;
+    padding: 8px 12px;
+    border-radius: 4px;
+    display: inline-block;
+  }
+}
