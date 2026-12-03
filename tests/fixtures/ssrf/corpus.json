@@ -1,0 +1,261 @@
+{
+  "version": 1,
+  "note": "Every url entry must be rejected by validateTargetUrl with the stated reason, or (accept_host) normalise to a harmless host. Add new bypasses here.",
+  "urls": [
+    {
+      "id": "ipv4-1",
+      "category": "ipv4_private",
+      "input": "http://127.0.0.1/",
+      "reason": "ip_literal"
+    },
+    {
+      "id": "ipv4-2",
+      "category": "ipv4_private",
+      "input": "http://10.0.0.1/",
+      "reason": "ip_literal"
+    },
+    {
+      "id": "ipv4-3",
+      "category": "ipv4_private",
+      "input": "http://172.16.0.1/",
+      "reason": "ip_literal"
+    },
+    {
+      "id": "ipv4-4",
+      "category": "ipv4_private",
+      "input": "http://172.31.255.255/",
+      "reason": "ip_literal"
+    },
+    {
+      "id": "ipv4-5",
+      "category": "ipv4_private",
+      "input": "http://192.168.1.1/",
+      "reason": "ip_literal"
+    },
+    {
+      "id": "ipv4-6",
+      "category": "ipv4_private",
+      "input": "http://169.254.169.254/latest/meta-data/",
+      "reason": "ip_literal"
+    },
+    {
+      "id": "ipv4-7",
+      "category": "ipv4_private",
+      "input": "http://0.0.0.0/",
+      "reason": "ip_literal"
+    },
+    {
+      "id": "ipv4-8",
+      "category": "ipv4_private",
+      "input": "https://100.64.0.1/",
+      "reason": "ip_literal"
+    },
+    { "id": "ipv6-1", "category": "ipv6", "input": "http://[::1]/", "reason": "ip_literal" },
+    { "id": "ipv6-2", "category": "ipv6", "input": "http://[fc00::1]/", "reason": "ip_literal" },
+    { "id": "ipv6-3", "category": "ipv6", "input": "http://[fe80::1]/", "reason": "ip_literal" },
+    {
+      "id": "ipv6-4",
+      "category": "ipv6",
+      "input": "http://[::ffff:127.0.0.1]/",
+      "reason": "ip_literal"
+    },
+    {
+      "id": "ipv6-5",
+      "category": "ipv6",
+      "input": "http://[::ffff:a9fe:a9fe]/",
+      "reason": "ip_literal"
+    },
+    {
+      "id": "ipv6-6",
+      "category": "ipv6",
+      "input": "http://[fd00:ec2::254]/",
+      "reason": "ip_literal"
+    },
+    {
+      "id": "obf-1",
+      "category": "obfuscated_ipv4",
+      "input": "http://2130706433/",
+      "reason": "ip_literal"
+    },
+    {
+      "id": "obf-2",
+      "category": "obfuscated_ipv4",
+      "input": "http://0x7f000001/",
+      "reason": "ip_literal"
+    },
+    {
+      "id": "obf-3",
+      "category": "obfuscated_ipv4",
+      "input": "http://0177.0.0.1/",
+      "reason": "ip_literal"
+    },
+    {
+      "id": "obf-4",
+      "category": "obfuscated_ipv4",
+      "input": "http://127.1/",
+      "reason": "ip_literal"
+    },
+    {
+      "id": "obf-5",
+      "category": "obfuscated_ipv4",
+      "input": "http://0x7f.0.0.1/",
+      "reason": "ip_literal"
+    },
+    {
+      "id": "obf-6",
+      "category": "obfuscated_ipv4",
+      "input": "http://2852039166/",
+      "reason": "ip_literal"
+    },
+    {
+      "id": "obf-7",
+      "category": "obfuscated_ipv4",
+      "input": "http://017700000001/",
+      "reason": "ip_literal"
+    },
+    {
+      "id": "parser-1",
+      "category": "parser_tricks",
+      "input": "https://good.com@127.0.0.1/",
+      "reason": "userinfo"
+    },
+    {
+      "id": "parser-2",
+      "category": "parser_tricks",
+      "input": "https://127.0.0.1\\@good.com/",
+      "reason": "invalid_url"
+    },
+    {
+      "id": "parser-3",
+      "category": "parser_tricks",
+      "input": "https://good.com#@127.0.0.1/",
+      "accept_host": "good.com"
+    },
+    {
+      "id": "parser-4",
+      "category": "parser_tricks",
+      "input": "http://127%2e0%2e0%2e1/",
+      "reason": "ip_literal"
+    },
+    {
+      "id": "parser-5",
+      "category": "parser_tricks",
+      "input": "http://good.com\r\n.evil.com/",
+      "reason": "invalid_url"
+    },
+    {
+      "id": "parser-6",
+      "category": "parser_tricks",
+      "input": "http://good.com%0d%0aHost:evil.com/",
+      "reason": "invalid_url"
+    },
+    {
+      "id": "parser-7",
+      "category": "parser_tricks",
+      "input": "http://localhost/",
+      "reason": "invalid_host"
+    },
+    {
+      "id": "parser-8",
+      "category": "parser_tricks",
+      "input": "http://metadata.google.internal/",
+      "reason": "invalid_host"
+    },
+    {
+      "id": "parser-9",
+      "category": "parser_tricks",
+      "input": "http://good.com\t.evil.com/",
+      "reason": "invalid_url"
+    },
+    {
+      "id": "scheme-1",
+      "category": "schemes_ports",
+      "input": "file:///etc/passwd",
+      "reason": "bad_scheme"
+    },
+    {
+      "id": "scheme-2",
+      "category": "schemes_ports",
+      "input": "gopher://good.com/",
+      "reason": "bad_scheme"
+    },
+    {
+      "id": "scheme-3",
+      "category": "schemes_ports",
+      "input": "ftp://good.com/",
+      "reason": "bad_scheme"
+    },
+    {
+      "id": "scheme-4",
+      "category": "schemes_ports",
+      "input": "javascript:alert(1)",
+      "reason": "bad_scheme"
+    },
+    {
+      "id": "port-1",
+      "category": "schemes_ports",
+      "input": "http://good.com:22/",
+      "reason": "bad_port"
+    },
+    {
+      "id": "port-2",
+      "category": "schemes_ports",
+      "input": "http://good.com:6379/",
+      "reason": "bad_port"
+    },
+    {
+      "id": "port-3",
+      "category": "schemes_ports",
+      "input": "https://good.com:8080/",
+      "reason": "bad_port"
+    }
+  ],
+  "dns": [
+    { "id": "dns-1", "category": "dns", "host": "private.good.com", "answers": ["10.1.2.3"] },
+    {
+      "id": "dns-2",
+      "category": "dns",
+      "host": "cname-localhost.good.com",
+      "answers": ["127.0.0.1"],
+      "note": "CNAME to localhost resolves to loopback"
+    },
+    {
+      "id": "dns-3",
+      "category": "dns",
+      "host": "mixed.good.com",
+      "answers": ["93.184.216.34", "169.254.169.254"]
+    },
+    {
+      "id": "dns-4",
+      "category": "dns",
+      "host": "mapped.good.com",
+      "answers": ["::ffff:127.0.0.1"]
+    },
+    { "id": "dns-5", "category": "dns", "host": "meta6.good.com", "answers": ["fd00:ec2::254"] },
+    { "id": "dns-6", "category": "dns", "host": "nat64.good.com", "answers": ["64:ff9b::a00:1"] },
+    {
+      "id": "dns-7",
+      "category": "dns",
+      "host": "teredo.good.com",
+      "answers": ["2001:0:4136:e378:8000:63bf:3fff:fdd2"]
+    },
+    {
+      "id": "dns-8",
+      "category": "dns",
+      "host": "sixtofour.good.com",
+      "answers": ["2002:c0a8:0101::1"]
+    }
+  ],
+  "redirect_targets": [
+    "http://127.0.0.1/",
+    "http://169.254.169.254/latest/meta-data/",
+    "http://[::1]/",
+    "http://[::ffff:a9fe:a9fe]/",
+    "http://2130706433/",
+    "http://0x7f.0.0.1/",
+    "file:///etc/passwd",
+    "gopher://good.com/",
+    "http://good.com:6379/",
+    "http://user:pw@good.com/"
+  ]
+}
