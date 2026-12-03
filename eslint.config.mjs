@@ -37,4 +37,31 @@ export default defineConfig([
       ],
     },
   },
+  {
+    // All outbound HTTP to monitored hosts goes through the SSRF-safe fetcher (05-security.md).
+    // Raw fetch, undici, http and https are banned elsewhere in src. Internal self-calls need an explicit eslint-disable with a reason.
+    files: ['src/**/*.{ts,tsx}'],
+    ignores: ['src/lib/fetcher/**'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: "CallExpression[callee.name='fetch']",
+          message: 'Use safeFetch from "@/lib/fetcher" for outbound requests (SSRF guard).',
+        },
+        {
+          selector: "CallExpression[callee.object.name='globalThis'][callee.property.name='fetch']",
+          message: 'Use safeFetch from "@/lib/fetcher" for outbound requests (SSRF guard).',
+        },
+        {
+          selector: 'ImportDeclaration[source.value=/^(node:)?(https?|http2)$|^undici$/]',
+          message: 'Raw http, https and undici are allowed only in src/lib/fetcher.',
+        },
+        {
+          selector: 'ImportExpression[source.value=/^(node:)?(https?|http2)$|^undici$/]',
+          message: 'Raw http, https and undici are allowed only in src/lib/fetcher.',
+        },
+      ],
+    },
+  },
 ]);
