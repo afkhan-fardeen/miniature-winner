@@ -17,6 +17,11 @@ import {
 } from './ports';
 import { createSupabaseRepository } from './supabase-repo';
 import {
+  createFixtureMemberService,
+  createSupabaseMemberService,
+  type MemberService,
+} from './members';
+import {
   HttpPolarClient,
   openCustomerPortal,
   productMapFromEnv,
@@ -25,6 +30,8 @@ import {
 import type { Repository } from './types';
 import { createSlidingWindowLimiter } from '@/lib/auth/throttle';
 import { createTestEmailSender, ResendMailer } from '@/lib/notifications';
+import { createEngineScanService, fromPool } from '@/lib/engine';
+import { getEnginePool } from '@/lib/db';
 
 export interface Services {
   session: AppSession;
@@ -33,6 +40,7 @@ export interface Services {
   verification: VerificationService;
   checkout: CheckoutLinks;
   testEmail: TestEmailSender;
+  members: MemberService;
 }
 
 /** Default scan service until the engine's trigger is injected: starting a scan is reported as not started. */
@@ -53,6 +61,14 @@ const unwiredScans: ScanService = {
     return { started: false };
   },
 };
+
+/** Engine-backed scan triggers. Without DATABASE_URL_ENGINE (previews, local) the unwired no-op is used. */
+function engineScans(repo: Repository): ScanService {
+  if (!process.env.DATABASE_URL_ENGINE) return unwiredScans;
+  return createEngineScanService(fromPool(getEnginePool()), {
+    canAccess: async (siteId) => (await repo.getSite(siteId)) !== null,
+  });
+}
 
 const unwiredCheckout: CheckoutLinks = {
   async checkoutUrl() {
@@ -130,17 +146,20 @@ export async function getServices(next?: string): Promise<Services> {
       verification: createFixtureVerification(session.email),
       checkout: override.checkout ?? fixtureCheckout,
       testEmail: override.testEmail ?? fixtureTestEmail,
+      members: createFixtureMemberService(session.email),
     };
   }
   const repo = createSupabaseRepository(session.accessToken ?? '', session.email);
   return {
     session,
     repo,
-    scans: override.scans ?? unwiredScans,
+    scans: override.scans ?? engineScans(repo),
     verification: createVerificationService(),
     checkout: override.checkout ?? polarCheckout(session, repo),
     testEmail: override.testEmail ?? resendTestEmail(),
+    members: createSupabaseMemberService(session.accessToken ?? '', session, () => repo.getOrg()),
   };
 }
 
 export * from './types';
+export * from './members';

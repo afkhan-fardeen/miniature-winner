@@ -531,16 +531,24 @@ export async function runSitemap(
 
 interface ProductsJson {
   products?: { handle?: string; images?: { src?: string; position?: number }[] }[];
+  collections?: { handle?: string }[];
 }
 
-/** Discovery job: one page of /products.json, resources and images, then the next page. Missing file = sitemap-only mode (not an error). */
+/**
+ * Discovery job: one page of /products.json (default) or /collections.json (`payload.resource = 'collections'`),
+ * resources and images, then the next page. A missing, blocked or non-JSON file means sitemap-only mode and is never
+ * an error. After the last products page the collections feed is queued; both feeds are idempotent upserts.
+ */
 export async function runDiscovery(
   deps: EngineDeps,
   job: JobRow,
   worker: string,
 ): Promise<JobOutcome> {
   try {
-    const page = Math.max(1, Number((job.payload as { page?: number } | null)?.page ?? 1));
+    const payload = (job.payload ?? {}) as { page?: number; resource?: string };
+    const page = Math.max(1, Number(payload.page ?? 1));
+    const feed: 'products' | 'collections' =
+      payload.resource === 'collections' ? 'collections' : 'products';
     const row = await deps.db.query<{
       domain: string;
       settings: unknown;
@@ -560,7 +568,7 @@ export async function runDiscovery(
     const { res } = await doFetch(
       deps,
       ctx,
-      `https://${site.domain}/products.json?limit=250&page=${page}`,
+      `https://${site.domain}/${feed}.json?limit=250&page=${page}`,
       {
         maxBodyBytes: 20 * 1024 * 1024,
         totalTimeoutMs: deps.cfg.TIMEOUT_PAGE_S * 1000,
@@ -570,7 +578,8 @@ export async function runDiscovery(
     if (res.ok && res.status === 200 && res.outcome === 'ok') {
       try {
         const j = JSON.parse(res.body) as ProductsJson;
-        if (Array.isArray(j.products)) products = j.products;
+        const list = feed === 'collections' ? j.collections : j.products;
+        if (Array.isArray(list)) products = list as NonNullable<ProductsJson['products']>;
       } catch {
         products = null; // HTML or malformed: fall back to sitemap-only mode
       }
@@ -580,15 +589,29 @@ export async function runDiscovery(
     const st = siteSettings({ settings: site.settings as never });
     const n = await deps.db.transaction(async (tx) => {
       if (!(await engineDb.completeJob(tx, job.id, worker))) return -1;
+      if (feed === 'products' && page === 1) {
+        // Internal signal for scan progress and support; engine-only table.
+        await tx.query(
+          `insert into public.system_flags (key, value) values ($1::text, $2::jsonb)
+           on conflict (key) do update set value = excluded.value, updated_at = now()`,
+          [
+            `discovery.${job.site_id}`,
+            JSON.stringify({
+              mode: products && products.length > 0 ? 'products_json' : 'sitemap_only',
+              at: deps.now().toISOString(),
+            }),
+          ],
+        );
+      }
       if (!products || products.length === 0) return 0;
       const items = products.filter(
         (p) => typeof p.handle === 'string' && p.handle.length > 0 && p.handle.length < 200,
       );
-      const paths = items.map((p) => `/products/${encodeURI(p.handle!)}`);
+      const paths = items.map((p) => `/${feed}/${encodeURI(p.handle!)}`);
       const rows = await upsertResources(
         tx,
         { orgId: site.org_id, siteId: job.site_id },
-        'product',
+        feed === 'collections' ? 'collection' : 'product',
         paths,
         'products_json',
       );
@@ -599,7 +622,7 @@ export async function runDiscovery(
       const host: string[] = [];
       items.forEach((p, i) => {
         const id = idByPath.get(paths[i]!);
-        if (!id) return;
+        if (!id || feed !== 'products') return;
         (p.images ?? []).slice(0, deps.cfg.IMAGES_PER_PRODUCT).forEach((im, k) => {
           if (!im.src || im.src.length > 2048) return;
           try {
@@ -613,10 +636,11 @@ export async function runDiscovery(
           }
         });
       });
-      const ids = rows.map((r) => r.id);
-      await tx.query('delete from public.resource_assets where resource_id = any($1::uuid[])', [
-        ids,
-      ]);
+      const ids = feed === 'products' ? rows.map((r) => r.id) : [];
+      if (ids.length)
+        await tx.query('delete from public.resource_assets where resource_id = any($1::uuid[])', [
+          ids,
+        ]);
       if (rid.length) {
         await tx.query(
           `insert into public.resource_assets (resource_id, site_id, org_id, image_url, position, host)
@@ -629,11 +653,16 @@ export async function runDiscovery(
         tx,
         deps,
         { orgId: site.org_id, siteId: job.site_id, navPaths: st.navPaths },
-        rows.filter((r) => r.isNew).map((r) => ({ ...r, kind: 'product' as const })),
+        rows
+          .filter((r) => r.isNew)
+          .map((r) => ({
+            ...r,
+            kind: feed === 'collections' ? ('collection' as const) : ('product' as const),
+          })),
       );
-      if (products.length >= 250 && page < 200) {
-        const day = deps.now().toISOString().slice(0, 10);
-        await tx.query(
+      const day = deps.now().toISOString().slice(0, 10);
+      const queue = async (resource: 'products' | 'collections', pg: number) =>
+        tx.query(
           `insert into public.jobs (org_id, site_id, kind, host, priority, dedupe_key, payload)
            values ($1::uuid, $2::uuid, 'discovery', $3, $4, $5, $6::jsonb) on conflict (dedupe_key) do nothing`,
           [
@@ -641,11 +670,14 @@ export async function runDiscovery(
             job.site_id,
             site.domain,
             PRIORITY.P1,
-            `discovery:${job.site_id}:${day}:${page + 1}`,
-            JSON.stringify({ page: page + 1 }),
+            resource === 'products'
+              ? `discovery:${job.site_id}:${day}:${pg}`
+              : `discovery:${job.site_id}:${day}:c${pg}`,
+            JSON.stringify({ page: pg, resource }),
           ],
         );
-      }
+      if (products.length >= 250 && page < 200) await queue(feed, page + 1);
+      else if (feed === 'products') await queue('collections', 1);
       return items.length;
     });
     if (n === -1) return { status: 'skipped', reason: 'lease_lost' };

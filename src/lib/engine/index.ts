@@ -27,3 +27,9 @@ export { runWorker, type WorkerSummary, type WorkerOptions } from './worker';
 export { runTick, type OutboxDrain, type TickOptions, type TickSummary } from './tick';
 export { postWorkers } from './dispatch';
 export { createRuntimeDeps, loadOutboxDrain, newWorkerId } from './runtime';
+export {
+  createEngineScanService,
+  SCAN_NOW_COOLDOWN_S,
+  type EngineScanService,
+  type ScanProgressView,
+} from './scan-service';
