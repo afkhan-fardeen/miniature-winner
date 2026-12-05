@@ -43,9 +43,14 @@ async function unignoreExpired(tx: Queryable, deps: EngineDeps): Promise<number>
     severity: IssueSeverity;
     title: string;
     code: string | null;
+    domain: string;
+    path: string | null;
   }>(
-    `update public.issues set status = 'open' where status = 'ignored' and ignored_until is not null and ignored_until <= now()
-     returning id::text as id, org_id::text as org_id, site_id::text as site_id, severity::text as severity, title, evidence->>'code' as code`,
+    `with u as (update public.issues set status = 'open' where status = 'ignored' and ignored_until is not null and ignored_until <= now()
+       returning id, org_id, site_id, resource_id, severity, title, evidence)
+     select u.id::text as id, u.org_id::text as org_id, u.site_id::text as site_id, u.severity::text as severity, u.title,
+            u.evidence->>'code' as code, s.domain, r.url_path as path
+       from u join public.sites s on s.id = u.site_id left join public.resources r on r.id = u.resource_id`,
   );
   const now = deps.now();
   for (const i of r.rows) {
@@ -55,8 +60,8 @@ async function unignoreExpired(tx: Queryable, deps: EngineDeps): Promise<number>
         orgId: i.org_id,
         siteId: i.site_id,
         resourceId: null,
-        domain: '',
-        path: null,
+        domain: i.domain,
+        path: i.path,
         important: true,
         check: 'url',
         overrides: {},

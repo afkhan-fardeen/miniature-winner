@@ -13,3 +13,5 @@ export {
   SVIX_HEADERS,
 } from './signature';
 export * from './types';
+export { createTestEmailSender } from './test-email';
+export * from './payload';

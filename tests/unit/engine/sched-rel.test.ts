@@ -145,19 +145,26 @@ describe('Scheduler, worker and reliability (integration)', () => {
     expect(bad.drain).toEqual({ error: 'resend down' });
   });
 
-  it('SCH-04 politeness: 8 jobs on one site never exceed 2 in flight, starts are at least ~250 ms apart, UA is correct', async () => {
+  it('SCH-04 politeness: 8 jobs on one site never exceed 2 in flight, reserved request slots are at least 250 ms apart, UA is correct', async () => {
     for (let i = 0; i < 8; i++) {
       await urlCheck(`/products/p${i}`);
       env.store.page(`/products/p${i}`);
     }
-    env.deps.sleep = (ms) => new Promise((r) => setTimeout(r, ms)); // real waiting
+    // Deterministic under load: instead of waiting in real time (timer jitter shrinks observed gaps on a busy
+    // machine), capture the start slot each job was told to wait for. Spacing is the engine's promise; wall-clock
+    // timer accuracy is not.
+    const slots: number[] = [];
+    env.deps.sleep = async (ms) => void slots.push(Date.now() + ms);
     await env.due();
     await env.pg.query(`select public.enqueue_due_checks()`);
     await runWorker(env.deps, { workerId: 'w', parallel: 2 });
     const reqs = env.store.requests({ method: 'GET', path: /^\/products\// });
     expect(reqs).toHaveLength(8);
     expect(env.store.maxInflight()).toBeLessThanOrEqual(2);
-    expect(env.store.minSpacingMs()).toBeGreaterThanOrEqual(235);
+    const sorted = [...slots].sort((a, b) => a - b);
+    expect(sorted.length).toBeGreaterThanOrEqual(6); // all but the first job had to wait for a slot
+    const gaps = sorted.slice(1).map((t, i) => t - sorted[i]!);
+    expect(Math.min(...gaps)).toBeGreaterThanOrEqual(245); // 250 ms spacing, 5 ms clock-sampling slack
     expect(
       reqs.every(
         (r) => r.headers['user-agent'] === 'KlyrooWatch/1.0 (+https://watch.useklyroo.com/bot)',

@@ -2,14 +2,22 @@
  * Outbox drainer: claim -> cancel stale -> cooldown -> group -> caps -> recipients -> suppression -> send -> settle.
  * Works on the existing public.alerts_outbox (email channel only; in-app rows are read by the UI directly).
  *
- * Payload contract for email rows (written by the engine when it enqueues):
- *   { template: TemplateName, vars: {...}, event?: 'opened'|'reappeared'|'reminder', to?: string[],
- *     rendered?: { subject, html, text, headers, sender } }
+ * Payload contracts for email rows:
+ *   - Engine issue alerts: versioned `IssueAlertPayloadV1` (see ./payload.ts); template and subject are chosen here.
+ *   - Everything else (billing, digests, system): { template: TemplateName, vars: {...}, event?, to?: string[] }
+ *   - Any row may carry `rendered: { subject, html, text, headers, sender }`, which wins over re-rendering.
  * `rendered` (when present) wins over re-rendering, so template edits cannot alter a queued alert.
  * Lease: the `sending` row's next_attempt_at is pushed to now + lease; the sweeper returns expired leases to pending.
  */
 import { renderEmail, type RenderedEmail, type TemplateName, type TemplateVars } from '@/emails';
 import type { AlertKind, Json } from '@/lib/db/types';
+import {
+  drainEventFor,
+  isIssueAlertPayload,
+  rawEventsFor,
+  selectTemplate,
+  type IssueFacts,
+} from './payload';
 import { resolveRecipientEmails } from './recipients';
 import {
   DEFAULT_DRAIN_CONFIG,
@@ -37,23 +45,65 @@ export function backoffFor(attempts: number, cfg: Pick<DrainConfig, 'backoffMs'>
   return cfg.backoffMs[Math.min(Math.max(attempts, 1), cfg.backoffMs.length) - 1] ?? 21_600_000;
 }
 
-function render(row: Row): RenderedEmail | null {
+type Content = { rendered: RenderedEmail } | { skip: string } | null;
+
+async function issueFacts(db: DrainDeps['db'], row: Row): Promise<IssueFacts> {
+  if (!row.issue_id) return {};
+  const r = await db.query<{
+    created_at: string;
+    evidence: Record<string, Json | undefined> | null;
+  }>(
+    `select coalesce(first_detected_at, created_at)::text as created_at, evidence from public.issues where id = $1::uuid`,
+    [row.issue_id],
+  );
+  const i = r.rows[0];
+  if (!i) return {};
+  const ev = i.evidence ?? {};
+  const detail = (typeof ev.detail === 'object' && ev.detail !== null ? ev.detail : {}) as Record<
+    string,
+    Json
+  >;
+  const status = detail.status ?? detail.http_status;
+  return {
+    first_detected: new Date(i.created_at).toISOString().replace('T', ' ').slice(0, 16) + ' UTC',
+    ...(typeof status === 'number' || typeof status === 'string' ? { status_code: status } : {}),
+    ...(typeof detail.failing_urls === 'number' ? { failing_urls: detail.failing_urls } : {}),
+  };
+}
+
+async function render(row: Row, db: DrainDeps['db']): Promise<Content> {
   const p = row.payload;
   const pre = p.rendered as RenderedEmail | undefined;
   if (pre && typeof pre.subject === 'string' && typeof pre.html === 'string') {
     return {
-      ...pre,
-      headers: pre.headers ?? {},
-      sender: pre.sender ?? 'alerts',
-      text: pre.text ?? '',
+      rendered: {
+        ...pre,
+        headers: pre.headers ?? {},
+        sender: pre.sender ?? 'alerts',
+        text: pre.text ?? '',
+      },
     };
   }
-  if (typeof p.template !== 'string') return null;
   try {
-    return renderEmail(p.template as TemplateName, (p.vars ?? {}) as TemplateVars);
+    if (isIssueAlertPayload(p)) {
+      const sel = selectTemplate(p, await issueFacts(db, row));
+      if (sel.kind === 'skip') return { skip: sel.reason };
+      return { rendered: renderEmail(sel.template, sel.vars) };
+    }
+    if (typeof p.template !== 'string') return null;
+    return { rendered: renderEmail(p.template as TemplateName, (p.vars ?? {}) as TemplateVars) };
   } catch {
     return null;
   }
+}
+
+/** Template variables of a queued row, for building burst digests from either payload shape. */
+function rowVars(row: Row): TemplateVars {
+  if (isIssueAlertPayload(row.payload)) {
+    const p = row.payload;
+    return { site_host: p.domain, issue_title: p.title, url_path: p.path ?? '/' };
+  }
+  return (row.payload.vars ?? {}) as TemplateVars;
 }
 
 export async function drainOutbox(deps: DrainDeps): Promise<DrainSummary> {
@@ -127,7 +177,7 @@ export async function drainOutbox(deps: DrainDeps): Promise<DrainSummary> {
   const live: Row[] = [];
   for (const row of claimed) {
     const age = t0.getTime() - new Date(row.created_at).getTime();
-    const event = row.payload.event;
+    const event = drainEventFor(row.payload);
     if (
       row.issue_id &&
       resolved.has(row.issue_id) &&
@@ -147,7 +197,7 @@ export async function drainOutbox(deps: DrainDeps): Promise<DrainSummary> {
   // 2. Cooldown: one email per issue per window unless severity increases.
   const afterCooldown: Row[] = [];
   for (const row of live) {
-    const event = typeof row.payload.event === 'string' ? row.payload.event : 'opened';
+    const event = drainEventFor(row.payload);
     if (
       row.issue_id &&
       event !== 'reminder' &&
@@ -158,8 +208,13 @@ export async function drainOutbox(deps: DrainDeps): Promise<DrainSummary> {
       const prior = await db.query<{ kind: string }>(
         `select kind::text as kind from public.alerts_outbox
           where issue_id = $1::uuid and id <> $2::uuid and channel = 'email' and status = 'sent'
-            and coalesce(payload->>'event', 'opened') = $4::text and sent_at > $3::timestamptz`,
-        [row.issue_id, row.id, new Date(t0.getTime() - mins * 60_000).toISOString(), event],
+            and coalesce(payload->>'event', 'opened') = any($4::text[]) and sent_at > $3::timestamptz`,
+        [
+          row.issue_id,
+          row.id,
+          new Date(t0.getTime() - mins * 60_000).toISOString(),
+          rawEventsFor(event),
+        ],
       );
       const maxPrior = Math.max(-1, ...prior.rows.map((p) => KIND_RANK[p.kind] ?? -1));
       if (maxPrior >= (KIND_RANK[row.kind] ?? 0)) {
@@ -238,27 +293,33 @@ export async function drainOutbox(deps: DrainDeps): Promise<DrainSummary> {
     }
 
     // 5. Content.
-    let rendered: RenderedEmail | null;
+    let rendered: RenderedEmail | null = null;
     if (unit.template) {
       const issues = await db.query<{ id: string; title: string; severity: string }>(
         `select id, title, severity::text as severity from public.issues where id = any($1::uuid[])`,
         [sorted.map((r) => r.issue_id).filter((x): x is string => !!x)],
       );
-      const first = lead.payload.vars as TemplateVars | undefined;
+      const first = rowVars(lead);
       const counts = { critical: 0, warning: 0, info: 0 };
       for (const i of issues.rows) counts[i.severity as keyof typeof counts]++;
       rendered = renderEmail('warning_digest_burst', {
-        site_host: first?.site_host,
+        site_host: first.site_host,
         site_id: lead.site_id,
         count: sorted.length,
         counts,
         issues: sorted.map((r) => {
-          const v = (r.payload.vars ?? {}) as TemplateVars;
+          const v = rowVars(r);
           return { title: v.issue_title, severity: r.kind, url_path: v.url_path };
         }),
       });
     } else {
-      rendered = render(lead);
+      const content = await render(lead, db);
+      if (content && 'skip' in content) {
+        await settle(ids, 'suppressed', { patch: { suppressed_reason: content.skip } });
+        sum.suppressed += ids.length;
+        continue;
+      }
+      rendered = content?.rendered ?? null;
     }
     if (!rendered) {
       await settle(ids, 'failed', { patch: { error: 'unrenderable_payload' } });

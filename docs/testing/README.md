@@ -21,22 +21,20 @@ Traceability thresholds, all optional environment variables: `TRACE_MIN_COVERAGE
 - `tests/fixtures/fakestore`: in-process fake storefront at the fetcher transport seam. Modes: `site-down`, `challenge`.
 - `tests/e2e/**`: Playwright.
 
-### Known gaps surfaced by the integration suite
+### Former known gaps (fixed)
 
-Both are `it.fails` tests: they pass while the bug exists and turn red when it is fixed, which is the cue to convert them to plain `it`.
-
-- NTF-01: the engine writes email outbox payloads `{event, code, severity, title, domain, path}`; the drainer needs `{template, vars}` or `{rendered}`, so engine alerts end `failed: unrenderable_payload`. No email would be sent in production.
-- URL-08: nothing emits `SITE.UNREACHABLE` or applies `MASS_FAILURE_RATIO`; a site-down sweep creates one issue per URL.
+- NTF-01: engine alerts now use the versioned `IssueAlertPayloadV1` (`src/lib/notifications/payload.ts`); the drainer selects template and subject. Covered end to end in `tests/integration/engine-flow.test.ts`.
+- URL-08: `src/lib/engine/breaker.ts` collapses a site-down sweep into one Critical `SITE.UNREACHABLE` issue. The cross-site global breaker (30% of sites) is still not implemented.
 
 ### Quality gates
 
-| Gate                                                 | Status                                                                           |
-| ---------------------------------------------------- | -------------------------------------------------------------------------------- |
-| Typecheck, lint, format                              | scripts exist                                                                    |
-| Coverage 90/85 engine, fetcher, security; 75/70 rest | configured in vitest.config.ts, dormant until `@vitest/coverage-v8` is installed |
-| Mutation score 80% (Stryker)                         | not set up; run before release on diff engine, issue state machine, SSRF guard   |
-| RLS and SSRF suites 100%                             | covered by `pnpm test`                                                           |
-| axe, osv-scanner, gitleaks                           | CI workflow (owned elsewhere)                                                    |
+| Gate                                                 | Status                                                                                                                                                                                                     |
+| ---------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Typecheck, lint, format                              | scripts exist                                                                                                                                                                                              |
+| Coverage 90/85 engine, fetcher, security; 75/70 rest | `@vitest/coverage-v8` installed; run `pnpm vitest run --coverage`. Overall passes (lines 86%, branches 77%); engine/fetcher/security group branches 82% vs 85% fails, so it is not part of `pnpm test` yet |
+| Mutation score 80% (Stryker)                         | not set up; run before release on diff engine, issue state machine, SSRF guard                                                                                                                             |
+| RLS and SSRF suites 100%                             | covered by `pnpm test`                                                                                                                                                                                     |
+| axe, osv-scanner, gitleaks                           | CI workflow (owned elsewhere)                                                                                                                                                                              |
 
 ### Exploratory checklist (solo developer)
 

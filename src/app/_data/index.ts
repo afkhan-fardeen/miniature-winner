@@ -23,6 +23,8 @@ import {
   startCheckout,
 } from '@/lib/billing';
 import type { Repository } from './types';
+import { createSlidingWindowLimiter } from '@/lib/auth/throttle';
+import { createTestEmailSender, ResendMailer } from '@/lib/notifications';
 
 export interface Services {
   session: AppSession;
@@ -60,6 +62,17 @@ const unwiredCheckout: CheckoutLinks = {
     return null;
   },
 };
+
+/** Resend-backed test sender, 3 per address per hour; without RESEND_API_KEY it fails closed. */
+const testEmailLimiter = createSlidingWindowLimiter(3, 3_600_000);
+function resendTestEmail(): TestEmailSender {
+  const apiKey = process.env.RESEND_API_KEY;
+  if (!apiKey) return unwiredTestEmail;
+  return createTestEmailSender({
+    mailer: new ResendMailer({ apiKey }),
+    allow: (k) => testEmailLimiter.hit(k),
+  });
+}
 
 const unwiredTestEmail: TestEmailSender = {
   async sendTest() {
@@ -126,7 +139,7 @@ export async function getServices(next?: string): Promise<Services> {
     scans: override.scans ?? unwiredScans,
     verification: createVerificationService(),
     checkout: override.checkout ?? polarCheckout(session, repo),
-    testEmail: override.testEmail ?? unwiredTestEmail,
+    testEmail: override.testEmail ?? resendTestEmail(),
   };
 }
 

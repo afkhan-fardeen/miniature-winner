@@ -26,7 +26,7 @@ Deviations, gaps and requests found while building `src/lib/engine`. The plan in
 
 ### Not implemented (open)
 
-- `SITE.UNREACHABLE` collapse and the global mass-failure breaker (URL-08). `shouldCollapse` is pure and tested but not wired. The control-probe canary is an injected `deps.canary` hook with no default probes.
+- Global (cross-site) mass-failure breaker (URL-08). The per-site `SITE.UNREACHABLE` collapse is done (`breaker.ts`: at least 3 URL checks and at least 50% of the site's URL checks failing with 5xx or timeouts inside the burst window). `shouldCollapse` (more than 5 same-code issues) is still not wired. The control-probe canary is an injected `deps.canary` hook with no default probes.
 - Site states `degraded` and `needs_attention` from blocked rate (needs a column or table).
 - `/collections.json`, conditional requests (ETag) for sitemaps and images, and the random sample of 20 URLs after a sitemap anomaly.
 - Merchant ignore rules by scope (code site-wide, field) and "mark expected" for redirects beyond writing a new `redirect_snapshots` row. An ignored issue that clears stays Ignored (the DB forbids Ignored to Resolved).

@@ -75,24 +75,46 @@ describe('engine flow end to end', () => {
     expect(checks.url).toBeTruthy();
   });
 
-  // KNOWN GAP (A6 finding): the engine writes email payloads {event, code, severity, title, domain, path} but
-  // drainOutbox needs {template, vars} or {rendered}; the row is settled 'failed: unrenderable_payload'.
-  // it.fails flips red when the contract is fixed; then change it to a plain it().
-  it.fails(
-    'NTF-01 an engine-created Critical alert is delivered as exactly one email',
-    async () => {
-      await env.addResource('/products/black-leggings', { watchlisted: true, checks: ['url'] });
-      env.store.status('/products/black-leggings', 404);
-      await env.due();
-      await env.sweep();
-      await env.drain({ pull: true });
-      const mailer = new FakeMailer();
-      const s = await drainEmails(mailer);
-      expect(s.failed).toBe(0);
-      expect(mailer.sent).toHaveLength(1);
-      expect(mailer.sent[0]!.subject).toMatch(/black-leggings|shop-a/i);
-    },
-  );
+  it('NTF-01 an engine-created Critical alert is delivered as exactly one rendered email', async () => {
+    await env.addResource('/products/black-leggings', { watchlisted: true, checks: ['url'] });
+    env.store.status('/products/black-leggings', 404);
+    await env.due();
+    await env.sweep();
+    await env.drain({ pull: true });
+    const [issue] = await env.issues();
+    const mailer = new FakeMailer();
+    const s = await drainEmails(mailer);
+    expect(s.failed).toBe(0);
+    expect(s.sent).toBe(1);
+    // recipients: owner and member (critical on by default), not the viewer-only opt-outs
+    const sent = mailer.sent;
+    expect(sent.length).toBeGreaterThanOrEqual(1);
+    const tos = sent.map((m) => m.to).sort();
+    expect(tos).toContain('owner@example.test');
+    expect(new Set(tos).size).toBe(tos.length);
+    const m = sent.find((x) => x.to === 'owner@example.test')!;
+    expect(m.subject).toMatch(/^\[Critical\] .*on shop-a\.example\.com$/);
+    expect(m.html).toContain(`https://app.watch.useklyroo.com/issues/${issue!.id}`);
+    expect(m.text).toContain('/products/black-leggings');
+    expect(m.from).toMatch(/alerts@/);
+    const rows = (await env.alerts()).filter((a) => a.channel === 'email');
+    expect(rows).toHaveLength(1);
+    const out = await env.q<{ status: string; provider_message_id: string | null }>(
+      `select status::text as status, provider_message_id from public.alerts_outbox where channel = 'email'`,
+    );
+    expect(out[0]).toMatchObject({ status: 'sent' });
+    expect(out[0]!.provider_message_id).toBeTruthy();
+    // idempotency key is stable and derived from the outbox row (single recipient) or row:email (several)
+    const [row] = await env.q<{ id: string }>(
+      `select id::text as id from public.alerts_outbox where channel = 'email'`,
+    );
+    for (const msg of sent)
+      expect(msg.idempotencyKey).toBe(sent.length === 1 ? row!.id : `${row!.id}:${msg.to}`);
+    // a second drain sends nothing more
+    const again = await drainEmails(mailer);
+    expect(again.claimed).toBe(0);
+    expect(mailer.sent).toHaveLength(sent.length);
+  });
 
   it('RDR-01/SEO-05 one sweep over a multi-check resource set yields one issue per fault, all tenant-scoped', async () => {
     const r = await env.addResource('/old', { checks: ['rdr'], watchlisted: true });

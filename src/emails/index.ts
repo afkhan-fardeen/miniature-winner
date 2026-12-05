@@ -196,7 +196,7 @@ export function renderEmail(template: TemplateName, v: TemplateVars): RenderedEm
         unknown
       >;
       const { html, text } = layout({
-        heading: `${n} issues detected on ${h}`,
+        heading: `${n} ${n === 1 ? 'issue' : 'issues'} detected on ${h}`,
         lines: [
           `Critical ${str(c.critical, '0')}, warning ${str(c.warning, '0')}, info ${str(c.info, '0')}.`,
           ...items.map((i) => `[${i.severity}] ${i.title} (${i.url_path})`),
@@ -205,7 +205,7 @@ export function renderEmail(template: TemplateName, v: TemplateVars): RenderedEm
         footer: 'alert',
       });
       return {
-        subject: headerSafe(`${n} issues detected on ${h}`),
+        subject: headerSafe(`${n} ${n === 1 ? 'issue' : 'issues'} detected on ${h}`),
         html,
         text,
         headers: {},

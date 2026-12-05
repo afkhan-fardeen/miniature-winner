@@ -19,6 +19,9 @@ export const ENGINE = {
   NEW_TO_OPEN_H: 24,
   BURST_THRESHOLD: 5,
   BURST_WINDOW_MIN: 10,
+  /** Site-down breaker (URL-08): minimum failing URL checks, and share of the site's URL checks, that collapse into SITE.UNREACHABLE. */
+  SITE_DOWN_MIN_FAILING: 3,
+  SITE_DOWN_RATIO: 0.5,
   VOLATILE_CHANGES: 3,
   VOLATILE_WINDOW: 5,
   MAX_REDIRECT_HOPS: 5,

@@ -2,10 +2,17 @@
  * Supabase-backed repository over the user-scoped client (RLS is the authorisation layer).
  * Wired: org, sites (incl. soft delete), issues, overview aggregates, resources and history, watchlist,
  * billing (entitlements + subscriptions) and notification preferences.
- * Still not wired: markVerified (the engine completes verification via complete_site_verification).
+ * markVerified completes verification through the engine-only complete_site_verification function.
  */
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { createUserClient, userDb, type IssueRow, type SiteRow, type UserClient } from '@/lib/db';
+import {
+  createUserClient,
+  getEnginePool,
+  userDb,
+  type IssueRow,
+  type SiteRow,
+  type UserClient,
+} from '@/lib/db';
 import { ensureOrg } from '@/lib/auth/org';
 import type {
   ActionResult,
@@ -663,8 +670,22 @@ export function createSupabaseRepository(accessToken: string, email: string): Re
       const v = await userDb.startVerification(db, siteId, 'dns_txt');
       return { host: site.domain, token: v.token, createdAt: Date.now() };
     },
-    async markVerified() {
-      throw new NotWiredError('Verification completion (engine: complete_site_verification)');
+    async markVerified(siteId) {
+      // The caller already proved ownership (DNS or meta). RLS limits this lookup to the caller's own org.
+      const { data } = await loose(db)
+        .from('site_verifications')
+        .select('id')
+        .eq('site_id', siteId)
+        .eq('status', 'pending')
+        .order('created_at', { ascending: false })
+        .limit(1);
+      const id = (data as { id: string }[] | null)?.[0]?.id;
+      if (!id) throw new Error('no_pending_verification');
+      const r = await getEnginePool().query<{ ok: boolean }>(
+        'select public.complete_site_verification($1::uuid) as ok',
+        [id],
+      );
+      if (!r.rows[0]?.ok) throw new Error('verification_not_completed');
     },
     async getBilling() {
       const lo = loose(db);

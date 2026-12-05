@@ -53,5 +53,5 @@ const TITLES: Record<ConditionCode, string> = {
 };
 
 export function issueTitle(f: Finding): string {
-  return `${TITLES[f.code]}: ${f.subject}`.slice(0, 300);
+  return (f.subject === '*' ? TITLES[f.code] : `${TITLES[f.code]}: ${f.subject}`).slice(0, 300);
 }

@@ -66,9 +66,7 @@ describe('outage handling', () => {
     expect(again.claimed).toBe(0);
   });
 
-  // KNOWN GAP (A6 finding): no code emits SITE.UNREACHABLE or applies MASS_FAILURE_RATIO, so a site-down
-  // sweep yields one issue per URL. it.fails flips red once the breaker exists; then make it a plain it().
-  it.fails('URL-08 whole site down: one site-level issue, per-URL issues suppressed', async () => {
+  it('URL-08 whole site down: one site-level issue, per-URL issues suppressed', async () => {
     for (let i = 0; i < 20; i++) {
       await env.addResource(`/products/p${i}`, { checks: ['url'], watchlisted: true });
       env.store.page(`/products/p${i}`);
@@ -80,5 +78,63 @@ describe('outage handling', () => {
     const issues = await env.issues();
     expect(issues).toHaveLength(1);
     expect(issues[0]!.fingerprint).toMatch(/^SITE\.UNREACHABLE/);
+    expect(issues[0]).toMatchObject({ severity: 'critical', title: 'Storefront is unreachable' });
+    // one email alert (scan_failing), not 20
+    const mailer = new FakeMailer();
+    await env.pg.exec('set role engine');
+    try {
+      await drainOutbox({
+        db: {
+          query: async (t, v) => ({
+            rows: (await env.pg.query(t, v as unknown[])).rows as never[],
+          }),
+        },
+        mailer,
+        suppressions: new MemorySuppressionStore(),
+        lookupEmails: async () => new Map([[USERS.a, 'owner@example.test']]),
+        sleep: async () => undefined,
+      });
+    } finally {
+      await env.pg.exec('reset role');
+    }
+    expect(mailer.sent.length).toBeGreaterThanOrEqual(1);
+    expect(new Set(mailer.sent.map((m) => m.subject))).toEqual(
+      new Set(["We can't reach shop-a.example.com"]),
+    );
+  });
+
+  it('URL-08 isolated failures stay per-URL: two of twenty pages down is not a site outage', async () => {
+    for (let i = 0; i < 20; i++) {
+      await env.addResource(`/products/p${i}`, { checks: ['url'], watchlisted: true });
+      env.store.page(`/products/p${i}`);
+    }
+    env.store.status('/products/p0', 503).status('/products/p1', 503);
+    await env.due();
+    await env.sweep();
+    await env.drain({ pull: true });
+    const fps = (await env.issues()).map((i) => i.fingerprint);
+    expect(fps.some((f) => f.startsWith('SITE.UNREACHABLE'))).toBe(false);
+    expect(fps.length).toBe(2);
+  });
+
+  it('URL-08 recovery: the site-level issue resolves after consecutive healthy passes', async () => {
+    for (let i = 0; i < 6; i++) {
+      await env.addResource(`/products/p${i}`, { checks: ['url'], watchlisted: true });
+      env.store.page(`/products/p${i}`);
+    }
+    env.store.mode = 'site-down';
+    await env.due();
+    await env.sweep();
+    await env.drain({ pull: true });
+    expect((await env.issues())[0]!.status).not.toBe('resolved');
+    env.store.mode = 'normal';
+    for (let r = 0; r < 2; r++) {
+      await env.raw(`update public.issues set updated_at = now() - interval '11 minutes'`);
+      await env.due();
+      await env.sweep({ pull: true });
+    }
+    const issues = await env.issues();
+    expect(issues).toHaveLength(1);
+    expect(issues[0]!.status).toBe('resolved');
   });
 });

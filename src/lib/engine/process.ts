@@ -8,6 +8,7 @@ import type { Queryable } from '@/lib/db/queryable';
 import type { CheckKind, JobRow, Json } from '@/lib/db/types';
 import { safeFetch } from '@/lib/fetcher';
 import type { FetchOptions, FetchResult } from '@/lib/fetcher/types';
+import { isSiteLevelSymptom, siteDownTripped, siteHealthCounts } from './breaker';
 import { afterFailedAttempt, confirmationPlan } from './confirm';
 import { SEVERITY_RANK, severityFor } from './severity';
 import {
@@ -356,6 +357,9 @@ async function settle(
       httpStatus: run.httpStatus,
     });
     if (ctx.kind !== 'seo') resolved += await countPasses(tx, scope, present, now);
+    // a page answering again counts toward recovery of a site-level issue (SITE.UNREACHABLE)
+    if (ctx.kind === 'url' && ctx.resource_id)
+      resolved += await countPasses(tx, { ...scope, resourceId: null, path: null }, new Set(), now);
     await stats(0);
     return { issues, resolved };
   }
@@ -421,7 +425,35 @@ async function settle(
       outcome: 'fail',
       httpStatus: run.httpStatus,
     });
+    // URL-08: most URL checks failing with site-level symptoms means the storefront is down, not N pages.
+    const collapsible = ctx.kind === 'url' ? considered.filter((x) => isSiteLevelSymptom(x.f)) : [];
+    let siteDown = false;
+    if (collapsible.length) {
+      const counts = await siteHealthCounts(
+        tx,
+        ctx.site_id,
+        ctx.check_id,
+        now,
+        deps.cfg.BURST_WINDOW_MIN,
+      );
+      siteDown = siteDownTripped(counts, deps.cfg);
+      if (siteDown) {
+        await raiseIssue(
+          tx,
+          { ...scope, resourceId: null, path: null, important: true },
+          {
+            code: 'SITE.UNREACHABLE',
+            subject: '*',
+            transient: true,
+            detail: { failing_urls: counts.failing, monitored_urls: counts.total },
+          },
+          now,
+        );
+        issues++;
+      }
+    }
     for (const x of considered) {
+      if (siteDown && isSiteLevelSymptom(x.f)) continue;
       await raiseIssue(tx, scope, x.f, now);
       issues++;
     }

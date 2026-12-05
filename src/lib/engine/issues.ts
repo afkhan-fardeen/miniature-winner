@@ -2,6 +2,7 @@
 import { engineDb } from '@/lib/db';
 import type { Queryable } from '@/lib/db/queryable';
 import type { CheckKind, IssueSeverity, Json } from '@/lib/db/types';
+import { buildIssueAlertPayload } from '@/lib/notifications/payload';
 import { fingerprint, issueTitle, issueTypeFor } from './fingerprint';
 import {
   alertDedupeKey,
@@ -45,16 +46,17 @@ export async function emitAlert(
     event === 'resolved'
       ? `${issueId}:resolved:${now.getTime()}`
       : alertDedupeKey(issueId, event, now, opts);
-  const payload: Json = {
+  const payload = buildIssueAlertPayload({
     event,
     issue_id: issueId,
+    site_id: s.siteId,
     code: f.code,
     severity,
     title: f.title,
     domain: s.domain,
     path: s.path,
     ...(opts.flapping ? { flapping: true } : {}),
-  };
+  }) as Json;
   let any = false;
   // Both channels get a row; A4's drain applies notification_prefs (email Info default off).
   for (const channel of ['email', 'in_app'] as const) {
