@@ -54,15 +54,22 @@
     color: var(--kw-on-accent);
     background: var(--kw-accent-fill);
     font-weight: 500;
-    box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 0.22),
-      0 1px 2px rgb(30 27 120 / 0.35);
+    box-shadow: var(--kw-inset-hi), var(--kw-shadow-1);
   }
   .nav .cta:hover {
-    color: #fff;
-    background: light-dark(#2f2bc0, #6d6af5);
+    background: light-dark(#000000, #ffffff);
+    color: light-dark(#f2f2f0, #1a1a1a);
+  }
+  .logoSym {
+    display: none;
   }
   @media (max-width: 640px) {
+    .logoFull {
+      display: none;
+    }
+    .logoSym {
+      display: inline-flex;
+    }
     .navHide {
       display: none !important;
     }
@@ -136,7 +143,7 @@
     margin: 0;
     font-size: clamp(36px, 5.2vw, 60px);
     line-height: 1.02;
-    font-weight: 300;
+    font-weight: 400;
     letter-spacing: -0.04em;
     font-variation-settings: 'opsz' 96;
   }
@@ -291,7 +298,7 @@
     font-family: var(--kw-font-display);
     font-size: 20px;
     line-height: 24px;
-    font-weight: 300;
+    font-weight: 400;
     letter-spacing: -0.02em;
   }
   .feed {
@@ -395,7 +402,7 @@
     margin: 0;
     font-size: clamp(28px, 4vw, 42px);
     line-height: 1.08;
-    font-weight: 300;
+    font-weight: 400;
     letter-spacing: -0.035em;
   }
   .sub {
@@ -495,7 +502,7 @@
     block-size: 44px;
     border-radius: var(--kw-r-md);
     background: var(--kw-accent-fill);
-    color: #fff;
+    color: var(--kw-on-accent);
     box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.25);
   }
   .catchCode {
@@ -698,7 +705,7 @@
     padding: 10px 18px;
     border-radius: var(--kw-r-md);
     background: var(--kw-accent-fill);
-    color: #fff;
+    color: var(--kw-on-accent);
     font-weight: 500;
     text-decoration: none;
   }
@@ -761,7 +768,7 @@
     font-family: var(--kw-font-display);
     font-size: 54px;
     line-height: 1;
-    font-weight: 300;
+    font-weight: 400;
     letter-spacing: -0.04em;
   }
   .price small {
@@ -847,8 +854,7 @@
     padding: 48px;
     border-radius: var(--kw-r-xl);
     background:
-      radial-gradient(80% 140% at 100% 0%, rgb(58 54 214 / 0.12), transparent 60%),
-      var(--kw-surface);
+      radial-gradient(80% 140% at 100% 0%, rgb(255 54 22 / 0.1), transparent 60%), var(--kw-surface);
     border: 1px solid var(--kw-line);
     box-shadow: var(--kw-shadow-1);
     color: var(--kw-ink);
@@ -955,7 +961,7 @@
     font-size: clamp(34px, 5vw, 54px);
     line-height: 1.04;
     letter-spacing: -0.04em;
-    font-weight: 300;
+    font-weight: 400;
   }
   .pageHero .lead {
     margin-block-start: 14px;

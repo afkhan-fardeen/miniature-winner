@@ -9,8 +9,14 @@ import {
   Illustration,
   Input,
   KindTag,
+  BadgeAccent,
+  Chip,
+  EndorsedLogo,
   Logo,
   LogoMark,
+  LogoStacked,
+  ParentWordmark,
+  Wordmark,
   Meter,
   PageHeader,
   ScoreRing,
@@ -22,6 +28,7 @@ import {
   type IconName,
   type IllustrationKind,
 } from '@/ui';
+import { brand } from '@/config/brand';
 import { PALETTE, TEXT_PAIRS, contrast } from '@/ui/brand/palette';
 import styles from './brand.module.css';
 
@@ -66,22 +73,30 @@ const ICONS: IconName[] = [
 ];
 const ILLUS: IllustrationKind[] = ['clear', 'empty', 'scanning', 'nomatch', 'error', 'notfound'];
 const SCALE: [string, string, string][] = [
-  ['Display', 'clamp(36px, 5.2vw, 60px) / 1.02, 300, -0.04em', 'var(--kw-font-display)'],
-  ['Heading 1', '32px / 1.12, 300, -0.025em', 'var(--kw-font-display)'],
-  ['Heading 2', '24px / 1.2, 300, -0.02em', 'var(--kw-font-display)'],
-  ['Heading 3', '18px / 24px, 400', 'var(--kw-font-display)'],
-  ['Body', '15px / 22px, 300 (app), 16px / 26px (marketing)', 'var(--kw-font-text)'],
-  ['Small', '13px / 18px', 'var(--kw-font-text)'],
-  ['Mono', '12.5px / 19px, system monospace', 'var(--kw-font-mono)'],
+  ['Headline display', '64 / 77, 400, -0.56px, system sans', 'var(--kw-font-display)'],
+  ['Headline lg', '47 / 68, 400, -0.64px, system sans', 'var(--kw-font-display)'],
+  ['Headline md', '34 / 41, 400, -0.16px, Geist', 'var(--kw-font-text)'],
+  ['Headline sm', '25 / 30, 400, Geist', 'var(--kw-font-text)'],
+  ['Body lg', '18 / 28, 400, system sans (lead copy)', 'var(--kw-font-system)'],
+  ['Body md', '16 / 24, 400, system sans', 'var(--kw-font-system)'],
+  ['Body sm', '14 / 20, 400, Geist (interface text)', 'var(--kw-font-text)'],
+  ['Label lg', '14 / 20, 500, Geist (buttons, navigation)', 'var(--kw-font-text)'],
+  ['Label md', '12 / 16, 500, Geist (chips, tabs)', 'var(--kw-font-text)'],
+  ['Label sm', '11 / 14, 500, Geist Mono (counts, identifiers)', 'var(--kw-font-mono)'],
+  ['Code md', '13 / 18, 400, Geist Mono', 'var(--kw-font-mono)'],
 ];
 const SIZE: Record<string, number> = {
-  Display: 48,
-  'Heading 1': 32,
-  'Heading 2': 24,
-  'Heading 3': 18,
-  Body: 15,
-  Small: 13,
-  Mono: 13,
+  'Headline display': 52,
+  'Headline lg': 42,
+  'Headline md': 34,
+  'Headline sm': 25,
+  'Body lg': 18,
+  'Body md': 16,
+  'Body sm': 14,
+  'Label lg': 14,
+  'Label md': 12,
+  'Label sm': 11,
+  'Code md': 13,
 };
 
 export default function BrandStyle() {
@@ -91,62 +106,108 @@ export default function BrandStyle() {
   return (
     <main id="main" className={styles.page}>
       <PageHeader
-        title="Klyroo Watch brand"
+        title={`${brand.productName} brand`}
         description="Living style guide. The rules are written down in docs/brand.md; this page shows them rendered from the real tokens and components."
       />
 
       <section className={styles.sec} aria-labelledby="logo">
         <h2 id="logo">Logo</h2>
         <p className={styles.note}>
-          The mark is a lens ring with a sweep hand: a radar sweep over a storefront, and a clock
-          hand, in three strokes so it holds at 16 px. &quot;Klyroo&quot; is the parent brand and
-          sits in the heaviest weight; &quot;Watch&quot; is the product, one weight lighter. Keep
-          clear space equal to the height of the dot on all sides and never stretch, recolour or
-          outline it.
+          The symbol is the lookout: a tile (the shop window, the shield) with an almond aperture
+          cut out and a pupil inside. Three shapes, so it holds at 16 px and in one colour. The
+          pupil carries the brand accent. The wordmark is hand-built monoline letters, with
+          &quot;Klyroo&quot; one weight heavier than &quot;Sentinel&quot;. Geometry is shared by the
+          React components, the exported files and the share images (src/ui/brand/logo-art.ts).
         </p>
         <div
           className={styles.grid}
           style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))' }}
         >
           <div className={styles.panel}>
-            <Logo size={40} />
-            <small>Primary, on light</small>
+            <Logo size={40} variant="light" />
+            <small>Horizontal lockup, on light (primary)</small>
           </div>
           <div className={`${styles.panel} ${styles.panelDark}`}>
-            <Logo size={40} />
-            <small>Primary, on dark (tile uses the same accent)</small>
+            <Logo size={40} variant="dark" />
+            <small>Horizontal lockup, on dark</small>
+          </div>
+          <div className={styles.panel}>
+            <LogoStacked size={48} variant="light" />
+            <small>Stacked lockup</small>
+          </div>
+          <div className={styles.panel}>
+            <Wordmark size={24} variant="light" />
+            <ParentWordmark size={24} variant="light" />
+            <small>Wordmark and parent wordmark (Klyroo)</small>
+          </div>
+          <div className={styles.panel}>
+            <EndorsedLogo size={44} variant="light" />
+            <small>Endorsement lockup: a Klyroo product</small>
+          </div>
+          <div className={`${styles.panel} ${styles.panelInk}`}>
+            <Logo size={40} variant="monoWhite" />
+            <small>One colour, white, on ink</small>
           </div>
           <div className={`${styles.panel} ${styles.panelAccent}`}>
-            <Logo size={40} variant="glyph" />
-            <small>Mono glyph on accent</small>
+            <Logo size={40} variant="monoInk" />
+            <small>One colour, ink, on the accent</small>
           </div>
           <div className={styles.panel}>
             <div className={styles.row}>
-              <LogoMark size={64} />
-              <LogoMark size={32} />
-              <LogoMark size={16} />
-              <LogoMark size={16} variant="glyph" />
+              <LogoMark size={64} variant="light" />
+              <LogoMark size={32} variant="light" />
+              <LogoMark size={16} variant="light" />
+              <LogoMark size={16} variant="monoInk" />
             </div>
-            <small>
-              Mark at 64, 32 and 16 px; mono glyph at 16 px. Minimum 16 px (mark) and 96 px wide
-              (lockup).
-            </small>
+            <small>Symbol at 64, 32 and 16 px; one-colour symbol at 16 px.</small>
+          </div>
+        </div>
+        <div className={styles.dosdonts}>
+          <div className={styles.do}>
+            <h3>Clear space and size</h3>
+            <ul>
+              <li>
+                Clear space on every side equals the pupil diameter, 0.28 of the symbol height.
+              </li>
+              <li>
+                Minimum size: symbol 16 px, horizontal lockup 24 px high (about 190 px wide),
+                stacked 48 px high, endorsement 40 px high.
+              </li>
+              <li>
+                Use the light file on light surfaces, the dark file on dark, the one-colour file on
+                photos and accents.
+              </li>
+              <li>Under 32 px use the symbol alone.</li>
+            </ul>
+          </div>
+          <div className={styles.dont}>
+            <h3>Never</h3>
+            <ul>
+              <li>Stretch, rotate, outline or add shadows and gradients</li>
+              <li>Recolour the pupil, or use the accent as the tile colour</li>
+              <li>Retype the name in another font, or change the weights</li>
+              <li>Place the logo on busy images or on a colour below 3:1 contrast</li>
+              <li>Write the name as Klyroo Watch, KlyrooSentinel or Sentinel alone in a lockup</li>
+            </ul>
           </div>
         </div>
         <p className={styles.note}>
-          Parent relationship: in footers and the auth panel the lockup reads &quot;Klyroo
-          Watch&quot; followed by the line &quot;A Klyroo product.&quot; Files: /icon.svg,
-          /brand/logo-light.svg, /brand/logo-dark.svg, /brand/logo-mark-mono.svg,
-          /brand/logo-mark-reverse.svg.
+          Files in /brand/svg and /brand/png (symbol at 16 to 1024 px, lockups at 256 to 2048 px
+          wide), /icon.svg, /favicon.ico, /apple-touch-icon.png, /icon-maskable-512.png,
+          /brand/email/logo-horizontal.png and /og/*.png. Regenerate everything with pnpm
+          brand:build.
         </p>
       </section>
 
       <section className={styles.sec} aria-labelledby="colour">
         <h2 id="colour">Colour</h2>
         <p className={styles.note}>
-          Warm bone neutrals and one ultramarine beacon accent. Semantic colours are reserved for
-          severity and state, always with an icon and a text label. Both themes follow the operating
-          system with no script, so there is no flash.
+          Hoplite: ink on white surfaces over a #EAEAEA canvas. Ink is the primary action colour.
+          The orange-red accent #FF3616 is for brand moments only (logo pupil, badge-accent,
+          highlights) and is never an error signal: it reaches 3.6:1 on white, so it is used for
+          marks and fills, with ink text on it (4.8:1). Critical is a crimson with an octagon icon
+          and a label. Semantic colours always ship with an icon and a text label. Light is the
+          default; System and Dark are opt-in.
         </p>
         <div className={styles.grid}>
           {(Object.keys(PALETTE) as (keyof typeof PALETTE)[]).map((k) => (
@@ -195,9 +256,9 @@ export default function BrandStyle() {
       <section className={styles.sec} aria-labelledby="type">
         <h2 id="type">Typography</h2>
         <p className={styles.note}>
-          One family: Inter (variable, optical size axis), self-hosted through next/font with a
-          size-adjusted fallback, so nothing shifts when it loads. Body 300, UI labels 400, headings
-          300 with tight tracking, 500 at most. Data uses tabular numerals.
+          System sans for display and long copy, Geist for interface text, Geist Mono for code and
+          identifiers (Geist and Geist Mono are self-hosted through next/font). Headlines are light
+          (400) and tightly tracked; labels are 500. Sentence case. Data uses tabular numerals.
         </p>
         {SCALE.map(([n, spec, fam]) => (
           <div key={n} className={styles.specimen}>
@@ -207,13 +268,8 @@ export default function BrandStyle() {
                 style={{
                   fontFamily: fam,
                   fontSize: SIZE[n],
-                  fontWeight:
-                    n === 'Display' || n.startsWith('Heading 1') || n.startsWith('Heading 2')
-                      ? 300
-                      : n === 'Heading 3'
-                        ? 400
-                        : 300,
-                  letterSpacing: n === 'Display' ? '-0.04em' : undefined,
+                  fontWeight: n.startsWith('Label') ? 500 : 400,
+                  letterSpacing: n.startsWith('Headline') ? '-0.02em' : undefined,
                   lineHeight: 1.15,
                 }}
               >
@@ -279,6 +335,16 @@ export default function BrandStyle() {
             <StatusPill key={s} status={s} />
           ))}
           <StatusPill status="open" reopened />
+        </div>
+        <p className={styles.note}>
+          Accent versus Critical: the accent chip and badge below are brand moments. Critical is
+          crimson, carries an octagon and the word Critical, and is the only red that means
+          something is wrong.
+        </p>
+        <div className={styles.row}>
+          <Chip>Filter: open</Chip>
+          <BadgeAccent>New</BadgeAccent>
+          <SeverityBadge severity="critical" />
         </div>
         <div className={styles.row}>
           {Object.keys(CHECK_KIND_ICON).map((k) => (
@@ -383,7 +449,9 @@ export default function BrandStyle() {
         <h2 id="voice">Voice and tone</h2>
         <p className={styles.note}>
           Plain, calm, specific. We tell people what changed, where and what to check. No hype, no
-          exclamation marks, no emoji, no blame.
+          exclamation marks, no emoji, no blame. Naming: always &quot;Klyroo Sentinel&quot; on first
+          mention and in titles, &quot;Sentinel&quot; afterwards. &quot;Klyroo&quot; alone means the
+          company. The crawler is {brand.botName}.
         </p>
         <div className={styles.dosdonts}>
           <div className={styles.do}>
@@ -392,7 +460,7 @@ export default function BrandStyle() {
               <li>[Critical] /products/black-leggings returns 404 on example.com</li>
               <li>No open issues. Last checked 4 minutes ago.</li>
               <li>We couldn&apos;t save your settings. Check your connection and try again.</li>
-              <li>Klyroo only reads public pages. We never ask for store access.</li>
+              <li>Sentinel only reads public pages. We never ask for store access.</li>
             </ul>
           </div>
           <div className={styles.dont}>

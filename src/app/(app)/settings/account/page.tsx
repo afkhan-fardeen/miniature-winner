@@ -11,7 +11,7 @@ export default async function AccountPage() {
   const org = await repo.getOrg();
   return (
     <>
-      <PageHeader title="Account" description="Your sign-in and how Klyroo looks for you." />
+      <PageHeader title="Account" description="Your sign-in and how Sentinel looks for you." />
       <Stack>
         <Card title="Profile">
           <div className={styles.profile}>
@@ -62,7 +62,7 @@ export default async function AccountPage() {
           </ul>
           <p className={styles.reassure}>
             <Icon name="shield" size={18} />
-            Klyroo only reads public pages. We never ask for store access.
+            Sentinel only reads public pages. We never ask for store access.
           </p>
         </Card>
       </Stack>

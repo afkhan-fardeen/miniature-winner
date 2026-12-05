@@ -15,7 +15,7 @@
     padding: 40px 48px;
     color: var(--kw-ink);
     background:
-      radial-gradient(90% 60% at 100% 0%, rgb(58 54 214 / 0.1), transparent 60%),
+      radial-gradient(90% 60% at 100% 0%, rgb(255 54 22 / 0.08), transparent 60%),
       var(--kw-surface-2);
     border-inline-end: 1px solid var(--kw-line);
   }
@@ -42,7 +42,7 @@
     font-size: clamp(28px, 3.4vw, 42px);
     line-height: 1.08;
     letter-spacing: -0.035em;
-    font-weight: 300;
+    font-weight: 400;
     color: var(--kw-ink);
     max-inline-size: 16ch;
   }
@@ -114,7 +114,7 @@
     font-size: 32px;
     line-height: 1.1;
     letter-spacing: -0.03em;
-    font-weight: 300;
+    font-weight: 400;
   }
   .title:focus {
     outline: none;

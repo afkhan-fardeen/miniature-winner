@@ -32,13 +32,13 @@
     padding: 2px 9px;
     border-radius: 999px;
     background: var(--kw-accent-fill);
-    color: #fff;
+    color: var(--kw-on-accent);
   }
   .price {
     margin: 4px 0 0;
     font-family: var(--kw-font-display);
     font-size: 38px;
-    font-weight: 300;
+    font-weight: 400;
     letter-spacing: -0.04em;
     line-height: 1.1;
   }
@@ -76,7 +76,7 @@
     margin: 0;
     font-family: var(--kw-font-display);
     font-size: 30px;
-    font-weight: 300;
+    font-weight: 400;
     letter-spacing: -0.03em;
   }
   @media (max-width: 800px) {

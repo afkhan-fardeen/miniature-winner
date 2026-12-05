@@ -1,3 +1,4 @@
+import { brand, hostOfUrl } from '@/config/brand';
 import { describe, expect, it } from 'vitest';
 import {
   buildAppCsp,
@@ -12,10 +13,7 @@ import {
   safeNext,
 } from '@/lib/auth';
 
-const cfg = {
-  appUrl: 'https://app.watch.useklyroo.com',
-  marketingUrl: 'https://watch.useklyroo.com',
-};
+const cfg = { appUrl: brand.appUrl, marketingUrl: brand.marketingUrl };
 
 describe('safeNext (open redirect guard)', () => {
   it.each([
@@ -31,8 +29,13 @@ describe('safeNext (open redirect guard)', () => {
 
 describe('host structure (D9)', () => {
   it('classifies hosts', () => {
-    expect(hostKind('watch.useklyroo.com', cfg)).toBe('marketing');
-    expect(hostKind('app.watch.useklyroo.com', cfg)).toBe('app');
+    expect(hostKind(hostOfUrl(brand.marketingUrl), cfg)).toBe('marketing');
+    expect(hostKind(hostOfUrl(brand.appUrl), cfg)).toBe('app');
+    // Moving hosts is config only: the same logic follows any configured pair.
+    const moved = { appUrl: 'https://app.example.test', marketingUrl: 'https://example.test' };
+    expect(hostKind('example.test', moved)).toBe('marketing');
+    expect(hostKind('app.example.test', moved)).toBe('app');
+    expect(hostKind(hostOfUrl(brand.marketingUrl), moved)).toBe('dev');
     expect(hostKind('localhost:3000', cfg)).toBe('dev');
     expect(hostKind('preview-abc.vercel.app', cfg)).toBe('dev');
   });
@@ -80,10 +83,10 @@ describe('CSP', () => {
     expect(buildAppCsp({ nonce: 'n', dev: false })).not.toContain("'unsafe-eval'");
   });
   it('marketing policy is header-only and still locks framing and objects', () => {
-    const csp = buildMarketingCsp({ appUrl: 'https://app.watch.useklyroo.com/login' });
+    const csp = buildMarketingCsp({ appUrl: `${brand.appUrl}/login` });
     expect(csp).toContain("frame-ancestors 'none'");
     expect(csp).toContain('form-action');
-    expect(csp).toContain('https://app.watch.useklyroo.com');
+    expect(csp).toContain(brand.appUrl);
     expect(csp).not.toContain('nonce-');
   });
 });

@@ -17,7 +17,7 @@
     gap: 8px;
     min-block-size: var(--_h);
     padding-inline: 16px;
-    border-radius: var(--kw-r-md);
+    border-radius: var(--kw-r-lg);
     border: 1px solid transparent;
     font: inherit;
     font-weight: 500;
@@ -44,7 +44,7 @@
     --_h: 32px;
     padding-inline: 10px;
     font-size: 13px;
-    border-radius: var(--kw-r-sm);
+    border-radius: var(--kw-r-md);
   }
   .btnLg {
     --_h: 48px;
@@ -55,12 +55,11 @@
   .btn_primary {
     background: var(--kw-accent-fill);
     color: var(--kw-on-accent);
-    box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 0.22),
-      0 1px 2px rgb(30 27 120 / 0.35);
+    box-shadow: var(--kw-inset-hi), var(--kw-shadow-1);
   }
   .btn_primary:hover:not(:disabled) {
-    background: light-dark(#2f2bc0, #6d6af5);
+    background: light-dark(#000000, #ffffff);
+    color: light-dark(#f2f2f0, #1a1a1a);
   }
   .btn_secondary {
     background: var(--kw-surface);
@@ -79,6 +78,20 @@
   .btn_ghost:hover:not(:disabled) {
     background: var(--kw-hover);
     color: var(--kw-ink);
+  }
+  /* Hoplite button-link: unboxed, ink, underlined. */
+  .btn_link {
+    background: transparent;
+    color: var(--kw-ink);
+    min-block-size: 0;
+    padding-inline: 0;
+    border-radius: 0;
+    font-weight: 400;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .btn_link:hover:not(:disabled) {
+    color: var(--kw-brand-ink);
   }
   .btn_destructive {
     background: var(--kw-crit-bg);
@@ -107,9 +120,7 @@
     background: var(--kw-accent-fill);
     color: var(--kw-on-accent);
     border-color: transparent;
-    box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 0.22),
-      0 1px 2px rgb(30 27 120 / 0.35);
+    box-shadow: var(--kw-inset-hi), var(--kw-shadow-1);
   }
   .linkButton:not(.linkButtonPrimary) {
     background: var(--kw-surface);
@@ -162,10 +173,39 @@
     opacity: 0.8;
   }
   .st_new {
-    background: var(--kw-accent-soft);
-    color: var(--kw-accent-strong);
-    border-color: var(--kw-accent-line);
+    background: var(--kw-ink);
+    color: var(--kw-on-accent);
+    border-color: var(--kw-ink);
     font-weight: 500;
+  }
+  /* Hoplite chip: tabs, filters, metadata pills. */
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 10px;
+    border-radius: var(--kw-r-full);
+    background: var(--kw-surface-2);
+    color: var(--kw-ink);
+    font-family: var(--kw-font-text);
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 16px;
+    white-space: nowrap;
+  }
+  /* Hoplite badge-accent: the one filled use of the brand colour. Ink text keeps 4.8:1. Never an error signal. */
+  .badgeAccent {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 8px;
+    border-radius: var(--kw-r-full);
+    background: var(--kw-brand);
+    color: var(--kw-on-brand);
+    font-family: var(--kw-font-mono);
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 14px;
+    white-space: nowrap;
   }
   .st_open {
     color: var(--kw-ink);
@@ -234,7 +274,7 @@
     margin: 0;
     font-size: clamp(24px, 3.4vw, 32px);
     line-height: 1.12;
-    font-weight: 300;
+    font-weight: 400;
     letter-spacing: -0.025em;
   }
   .pageTitle:focus {
@@ -330,7 +370,7 @@
   .statValue {
     font-family: var(--kw-font-display);
     font-size: 36px;
-    font-weight: 300;
+    font-weight: 400;
     letter-spacing: -0.03em;
     line-height: 44px;
   }
@@ -711,7 +751,7 @@
     line-height: 1;
   }
   .ringNum strong {
-    font-weight: 300;
+    font-weight: 400;
     font-family: var(--kw-font-display);
     font-size: 40px;
     letter-spacing: -0.04em;
@@ -1014,7 +1054,7 @@
     block-size: 30px;
     border-radius: 50%;
     background: var(--kw-accent-fill);
-    color: #fff;
+    color: var(--kw-on-accent);
     font-weight: 500;
     font-size: 13px;
   }

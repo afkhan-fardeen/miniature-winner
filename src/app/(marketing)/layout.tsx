@@ -1,10 +1,11 @@
+import { brand } from '@/config/brand';
 import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { hostConfigFromEnv } from '@/lib/auth';
-import { Logo, ThemeScript, ThemeToggle } from '@/ui';
+import { Logo, LogoMark, ThemeScript, ThemeToggle } from '@/ui';
 import styles from './marketing.module.css';
 
-/** Static marketing shell for watch.useklyroo.com. No cookies or headers, so pages prerender. */
+/** Static marketing shell for the marketing host (src/config/brand.ts). No cookies or headers, so pages prerender. */
 export default function MarketingLayout({ children }: { children: ReactNode }) {
   const { appUrl } = hostConfigFromEnv();
   return (
@@ -15,8 +16,13 @@ export default function MarketingLayout({ children }: { children: ReactNode }) {
       </a>
       <div className={styles.headerBar}>
         <header className={`${styles.header} ${styles.wrap}`}>
-          <Link href="/" className={styles.brand} aria-label="Klyroo Watch home">
-            <Logo size={30} />
+          <Link href="/" className={styles.brand} aria-label={`${brand.productName} home`}>
+            <span className={styles.logoFull}>
+              <Logo size={30} />
+            </span>
+            <span className={styles.logoSym}>
+              <LogoMark size={30} />
+            </span>
           </Link>
           <nav aria-label="Main" className={styles.nav}>
             <Link href="/pricing" className={styles.navHide}>
@@ -77,7 +83,7 @@ export default function MarketingLayout({ children }: { children: ReactNode }) {
               <h2>Contact</h2>
               <ul>
                 <li>
-                  <a href="mailto:support@useklyroo.com">support@useklyroo.com</a>
+                  <a href={`mailto:${brand.supportEmail}`}>{brand.supportEmail}</a>
                 </li>
                 <li>
                   <a href={`${appUrl}/login`}>Log in</a>
@@ -89,7 +95,9 @@ export default function MarketingLayout({ children }: { children: ReactNode }) {
             <ThemeToggle />
           </div>
           <p className={styles.legalLine}>
-            <span>A Klyroo product.</span>
+            <span>
+              {brand.productName} is a <a href={brand.parentUrl}>{brand.companyName}</a> product.
+            </span>
             <span>
               Shopify is a trademark of Shopify Inc. Klyroo is not affiliated with Shopify.
             </span>

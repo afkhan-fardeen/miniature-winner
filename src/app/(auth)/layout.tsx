@@ -1,3 +1,4 @@
+import { brand } from '@/config/brand';
 import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { headers } from 'next/headers';
@@ -12,15 +13,15 @@ export default async function AuthLayout({ children }: { children: ReactNode }) 
   return (
     <div className={styles.split}>
       <ThemeScript nonce={nonce} />
-      <aside className={styles.panel} aria-label="About Klyroo Watch">
-        <Link href="/login" className={styles.panelBrand} aria-label="Klyroo Watch">
+      <aside className={styles.panel} aria-label={`About ${brand.productName}`}>
+        <Link href="/login" className={styles.panelBrand} aria-label={brand.productName}>
           <Logo size={32} />
         </Link>
         <div>
           <h2 className={styles.panelTitle}>Find out first, before your customers do.</h2>
           <p className={styles.panelLead}>
-            Klyroo Watch checks your public storefront and emails you when a product, page, image,
-            redirect or title changes for the worse.
+            {brand.productName} checks your public storefront and emails you when a product, page,
+            image, redirect or title changes for the worse.
           </p>
         </div>
         <ul className={styles.miniFeed} aria-label="Example alerts">
@@ -36,18 +37,18 @@ export default async function AuthLayout({ children }: { children: ReactNode }) 
         </ul>
         <p className={styles.reassure}>
           <Icon name="shield" size={18} />
-          Klyroo only reads public pages. We never ask for store access.
+          Sentinel only reads public pages. We never ask for store access.
         </p>
       </aside>
       <main id="main" className={styles.formCol}>
         <div className={styles.card}>
-          <Link href="/login" className={styles.mobileBrand} aria-label="Klyroo Watch">
+          <Link href="/login" className={styles.mobileBrand} aria-label={brand.productName}>
             <Logo size={28} />
           </Link>
           {children}
           <p className={styles.fine}>
             <Icon name="shield" size={16} />
-            Klyroo only reads public pages. We never ask for store access.
+            Sentinel only reads public pages. We never ask for store access.
           </p>
           <div className={styles.themeRow}>
             <ThemeToggle />

@@ -1,5 +1,6 @@
 'use client';
 
+import { brand } from '@/config/brand';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
@@ -289,7 +290,7 @@ export function AppShell({
         aria-hidden
       />
       <aside id="app-sidebar" className={`${styles.sidebar} ${open ? styles.sidebarOpen : ''}`}>
-        <Link href="/sites" className={styles.brand} aria-label="Klyroo Watch home">
+        <Link href="/sites" className={styles.brand} aria-label={`${brand.productName} home`}>
           <span className={styles.brandWord}>
             <Logo size={26} />
           </span>
@@ -341,7 +342,11 @@ export function AppShell({
           >
             <Icon name={open ? 'close' : 'menu'} size={20} />
           </button>
-          <Link href="/sites" className={styles.topbarBrand} aria-label="Klyroo Watch home">
+          <Link
+            href="/sites"
+            className={styles.topbarBrand}
+            aria-label={`${brand.productName} home`}
+          >
             <Logo size={24} />
           </Link>
           <span className={styles.topbarSpacer} />

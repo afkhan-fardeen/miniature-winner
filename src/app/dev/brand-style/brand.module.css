@@ -38,12 +38,16 @@
   }
   .panelDark {
     color-scheme: dark;
-    background: #0e0f12;
-    color: #f2f1ee;
-    border-color: #2a2b32;
+    background: #0d0d0d;
+    color: #f2f2f0;
+    border-color: #2a2a2a;
   }
   .panelAccent {
-    background: #3a36d6;
+    background: #ff3616;
+    color: #1a1a1a;
+  }
+  .panelInk {
+    background: #1a1a1a;
     color: #fff;
   }
   .swatch {

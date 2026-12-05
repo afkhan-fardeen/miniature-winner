@@ -1,4 +1,7 @@
-export const USER_AGENT = 'KlyrooWatch/1.0 (+https://watch.useklyroo.com/bot)';
+import { brand } from '@/config/brand';
+
+/** `KlyrooSentinel/1.0 (+<marketing host>/bot)`: renamed with the product, see src/config/brand.ts. */
+export const USER_AGENT = brand.userAgent;
 
 /** Shopify CDN hosts allowed for image checks only (additional hosts: verify). */
 export const SHOPIFY_CDN_HOSTS = ['cdn.shopify.com'] as const;

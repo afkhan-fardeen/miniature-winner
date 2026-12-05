@@ -3,6 +3,7 @@
  * (and src/app/providers.tsx); see docs/plan/07-ux.md, Component wrapping strategy.
  */
 export { Button, type ButtonProps } from './Button';
+export { Chip, BadgeAccent } from './Chip';
 export { ThemeToggle } from './ThemeToggle';
 export { ThemeScript } from './ThemeScript';
 export {
@@ -47,7 +48,15 @@ export {
   Toolbar,
   type TimelineEntry,
 } from './layout-parts';
-export { Logo, LogoMark } from './brand/Logo';
+export {
+  Logo,
+  LogoMark,
+  LogoStacked,
+  Wordmark,
+  ParentWordmark,
+  EndorsedLogo,
+  type LogoVariant,
+} from './brand/Logo';
 export { Icon, CHECK_KIND_ICON, type IconName } from './brand/Icon';
 export { Illustration, type IllustrationKind } from './brand/Illustration';
 export {

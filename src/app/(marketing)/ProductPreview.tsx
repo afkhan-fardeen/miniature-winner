@@ -1,3 +1,4 @@
+import { brand, hostOfUrl } from '@/config/brand';
 import { Icon, KindTag, ScoreRing, SeverityBadge, Sparkline, type Severity } from '@/ui';
 import styles from './marketing.module.css';
 
@@ -46,7 +47,7 @@ export function ProductPreview() {
           <i />
         </span>
         <span className={styles.previewUrl}>
-          app.watch.useklyroo.com / example-store.com / overview
+          {hostOfUrl(brand.appUrl)} / example-store.com / overview
         </span>
       </div>
       <div className={styles.previewBody}>

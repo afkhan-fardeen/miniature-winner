@@ -1,6 +1,6 @@
 ## Testing guide
 
-How to run every test layer for Klyroo Watch and what a solo developer must do by hand. Source of truth for cases: docs/plan/09-testing.md.
+How to run every test layer for Klyroo Sentinel and what a solo developer must do by hand. Source of truth for cases: docs/plan/09-testing.md.
 
 ### Commands
 

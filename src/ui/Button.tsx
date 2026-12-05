@@ -4,7 +4,7 @@ import styles from './ui.module.css';
 
 export type ButtonProps = {
   label: string;
-  variant?: 'primary' | 'secondary' | 'ghost' | 'destructive';
+  variant?: 'primary' | 'secondary' | 'ghost' | 'destructive' | 'link';
   size?: 'sm' | 'md' | 'lg';
   type?: 'button' | 'submit' | 'reset';
   onClick?: (e: MouseEvent) => void;

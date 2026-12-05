@@ -1,3 +1,4 @@
+import { brand } from '@/config/brand';
 import { createSlidingWindowLimiter } from '@/lib/auth/throttle';
 import { isDenyListedHost, normaliseHostname } from './url';
 
@@ -25,7 +26,7 @@ export function siteHostDenyList(env: Record<string, string | undefined> = proce
     hostOf(env.NEXT_PUBLIC_APP_URL),
     hostOf(env.NEXT_PUBLIC_MARKETING_URL),
     hostOf(env.NEXT_PUBLIC_SUPABASE_URL),
-    'useklyroo.com',
+    hostOf(brand.parentUrl),
     'supabase.co',
     'polar.sh',
     'resend.com',

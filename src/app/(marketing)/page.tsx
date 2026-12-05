@@ -1,3 +1,4 @@
+import { brand } from '@/config/brand';
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 import Link from 'next/link';
@@ -8,14 +9,14 @@ import { ProductPreview } from './ProductPreview';
 import styles from './marketing.module.css';
 
 export const metadata: Metadata = {
-  title: { absolute: 'Klyroo Watch: know when something breaks in your Shopify store' },
+  title: { absolute: `${brand.productName}: know when something breaks in your Shopify store` },
   openGraph: {
     images: [
       {
         url: '/og/home.png',
         width: 1200,
         height: 630,
-        alt: 'Klyroo Watch: find out first, before your customers do',
+        alt: `${brand.productName}: find out first, before your customers do`,
       },
     ],
   },
@@ -126,8 +127,8 @@ export default function MarketingHome() {
               Know when something breaks in your <em>Shopify store.</em>
             </h1>
             <p className={styles.lead}>
-              Klyroo Watch checks your public storefront around the clock and emails you within
-              minutes when a product, page, image, redirect or title changes for the worse.
+              {brand.productName} checks your public storefront around the clock and emails you
+              within minutes when a product, page, image, redirect or title changes for the worse.
             </p>
             <form action={`${appUrl}/signup`} method="get" className={styles.domainForm}>
               <label htmlFor="home-domain" className={styles.domainLabel}>
@@ -308,7 +309,7 @@ export default function MarketingHome() {
           <figure className={styles.mail} style={{ margin: 0 }}>
             <div className={styles.mailHead}>
               <strong>[Critical] /products/black-leggings returns 404 on example.com</strong>
-              <span>Klyroo Watch to you</span>
+              <span>{brand.productName} to you</span>
             </div>
             <div className={styles.mailBody}>
               <span className={styles.mailBar}>

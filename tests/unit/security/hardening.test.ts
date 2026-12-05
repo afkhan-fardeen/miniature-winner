@@ -1,4 +1,5 @@
 /** SEC-29..SEC-34: review hardening (docs/security-review.md). */
+import { brand, hostOfUrl } from '@/config/brand';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { PGlite } from '@electric-sql/pglite';
@@ -30,16 +31,16 @@ describe('SEC-29 verification check rate limit', () => {
 
 describe('SEC-35 site host deny-list', () => {
   const env = {
-    NEXT_PUBLIC_APP_URL: 'https://app.watch.useklyroo.com',
+    NEXT_PUBLIC_APP_URL: brand.appUrl,
     NEXT_PUBLIC_SUPABASE_URL: 'https://abc.supabase.co',
     KLYROO_HOST_DENYLIST: 'victim.example.com',
   };
   it('refuses our own hosts, Supabase and configured abuse hosts (and subdomains)', () => {
     for (const h of [
-      'app.watch.useklyroo.com',
+      hostOfUrl(brand.appUrl),
       'abc.supabase.co',
       'x.victim.example.com',
-      'useklyroo.com',
+      hostOfUrl(brand.parentUrl),
     ])
       expect(isSiteHostForbidden(h, env)).toBe(true);
     expect(isSiteHostForbidden('mystore.myshopify.com', env)).toBe(false);

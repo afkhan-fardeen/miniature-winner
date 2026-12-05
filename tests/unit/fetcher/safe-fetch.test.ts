@@ -1,3 +1,4 @@
+import { brand } from '@/config/brand';
 import { describe, expect, it, vi } from 'vitest';
 import corpus from '../../fixtures/ssrf/corpus.json';
 import { safeFetch, isTestLoopbackAllowed } from '@/lib/fetcher/safe-fetch';
@@ -41,7 +42,8 @@ describe('happy path and request shape', () => {
     const req = t.calls[0]!;
     expect(req.address).toBe(PUBLIC);
     expect(req.headers['User-Agent']).toBe(USER_AGENT);
-    expect(USER_AGENT).toBe('KlyrooWatch/1.0 (+https://watch.useklyroo.com/bot)');
+    expect(USER_AGENT).toBe(brand.userAgent);
+    expect(USER_AGENT).toMatch(/^KlyrooSentinel\/1\.0 \(\+https?:\/\/\S+\/bot\)$/);
     expect(req.headers['Accept-Encoding']).toBe('gzip, br');
     expect(req.headers.Range).toBe('bytes=0-9');
     expect(Object.keys(req.headers).map((k) => k.toLowerCase())).not.toContain('cookie');

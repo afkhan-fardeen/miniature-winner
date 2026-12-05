@@ -1,81 +1,127 @@
 import type { SVGProps } from 'react';
+import { LOCKUP_COLORS, buildLockup, type LockupColors, type LockupKind } from './logo-art';
 
 /**
- * Klyroo Watch mark: a lens ring with a sweep hand. The ring is open where the hand points, so it
- * reads as a radar sweep over a storefront and as a clock hand at once. Built from three shapes
- * so it holds at 16 px. Variants: `tile` (accent tile, white glyph), `glyph` (currentColor, for
- * mono use and dark backgrounds).
+ * Klyroo Sentinel logo set. Geometry lives in ./logo-art.ts and is shared with the export script
+ * (scripts/brand/build.mjs), so these components and the files in public/brand never drift.
+ *
+ * Variants:
+ * - `auto` (default): follows the theme (ink tile, accent pupil on light; paper tile on dark) via tokens.
+ * - `light` / `dark`: fixed colour for a known background.
+ * - `mono`: one colour, `currentColor` (also accepts the legacy name `glyph`).
+ * - `monoInk` / `monoWhite`: fixed one-colour.
+ *
+ * Rules (clear space, minimum size, misuse) are in docs/brand.md and on /dev/brand-style.
  */
-const RING = 'M22.01 9.99A8.5 8.5 0 1 0 24.5 16'; // 270 degree arc, open at the upper right
+export type LogoVariant = 'auto' | 'light' | 'dark' | 'mono' | 'monoInk' | 'monoWhite';
+type LegacyVariant = 'tile' | 'glyph';
 
-export function LogoMark({
-  variant = 'tile',
+const AUTO: LockupColors = {
+  tile: 'var(--kw-ink)',
+  pupil: 'var(--kw-brand)',
+  text: 'var(--kw-ink)',
+  muted: 'var(--kw-ink-3)',
+};
+const MONO: LockupColors = {
+  tile: 'currentColor',
+  pupil: 'currentColor',
+  text: 'currentColor',
+  muted: 'currentColor',
+};
+
+function colors(v: LogoVariant | LegacyVariant): LockupColors {
+  switch (v) {
+    case 'light':
+      return LOCKUP_COLORS.light;
+    case 'dark':
+      return LOCKUP_COLORS.dark;
+    case 'monoInk':
+      return LOCKUP_COLORS.monoInk;
+    case 'monoWhite':
+      return LOCKUP_COLORS.monoWhite;
+    case 'mono':
+    case 'glyph':
+      return MONO;
+    default:
+      return AUTO;
+  }
+}
+
+type SvgRest = Omit<
+  SVGProps<SVGSVGElement>,
+  'viewBox' | 'width' | 'height' | 'dangerouslySetInnerHTML' | 'children'
+>;
+
+type BaseProps = {
+  /** Height of the symbol in px; lockups scale proportionally. */
+  size?: number;
+  variant?: LogoVariant | LegacyVariant;
+  /** Accessible name. Without it the graphic is decorative (hidden from assistive tech). */
+  title?: string;
+} & SvgRest;
+
+function Art({
+  kind,
+  symbolHeight,
   size = 28,
+  variant = 'auto',
   title,
   ...rest
-}: {
-  variant?: 'tile' | 'glyph';
-  size?: number;
-  title?: string;
-} & Omit<SVGProps<SVGSVGElement>, 'viewBox' | 'width' | 'height'>) {
+}: BaseProps & { kind: LockupKind; symbolHeight: number }) {
+  const b = buildLockup(kind, colors(variant));
+  const scale = size / symbolHeight;
   return (
     <svg
-      width={size}
-      height={size}
-      viewBox="0 0 32 32"
+      width={Math.round(b.w * scale * 100) / 100}
+      height={Math.round(b.h * scale * 100) / 100}
+      viewBox={`0 0 ${b.w} ${b.h}`}
       role={title ? 'img' : undefined}
       aria-label={title}
       aria-hidden={title ? undefined : true}
       focusable="false"
       {...rest}
-    >
-      {variant === 'tile' ? (
-        <rect width="32" height="32" rx="9" fill="var(--kw-logo-tile, #3a36d6)" />
-      ) : null}
-      <g
-        fill="none"
-        stroke={variant === 'tile' ? '#fff' : 'currentColor'}
-        strokeWidth="3"
-        strokeLinecap="round"
-      >
-        <path d={RING} />
-        <path d="M16 16 22.2 9.8" />
-      </g>
-      <circle cx="16" cy="16" r="3" fill={variant === 'tile' ? '#fff' : 'currentColor'} />
-    </svg>
+      // Static, trusted geometry from logo-art.ts. No user input reaches this string.
+      dangerouslySetInnerHTML={{ __html: b.inner }}
+    />
   );
 }
 
-/** Mark plus wordmark. "Klyroo" is the parent brand; "Watch" is the product and sits one weight lighter. */
+/** The symbol alone: the lookout. Holds at 16 px. */
+export function LogoMark(props: BaseProps) {
+  return <Art kind="symbol" symbolHeight={32} {...props} />;
+}
+
+/** Horizontal lockup: symbol plus "Klyroo Sentinel". The default logo. */
 export function Logo({
-  size = 28,
-  variant = 'tile',
   showParent = false,
-}: {
-  size?: number;
-  variant?: 'tile' | 'glyph';
-  /** Adds the "by Klyroo" endorsement line used in footers and the brand panel. */
+  ...props
+}: BaseProps & {
+  /** Adds the "a Klyroo product" endorsement line (footers, auth panel). Uses the endorsed lockup. */
   showParent?: boolean;
 }) {
-  return (
-    <span
-      style={{ display: 'inline-flex', alignItems: 'center', gap: size * 0.32, color: 'inherit' }}
-    >
-      <LogoMark variant={variant} size={size} />
-      <span
-        style={{
-          fontFamily: 'var(--kw-font-display)',
-          fontSize: size * 0.68,
-          lineHeight: 1,
-          letterSpacing: '-0.02em',
-          fontWeight: 500,
-          whiteSpace: 'nowrap',
-        }}
-      >
-        Klyroo
-        <span style={{ fontWeight: 300 }}> Watch</span>
-        {showParent ? <span className="kw-sr-only"> by Klyroo</span> : null}
-      </span>
-    </span>
+  return showParent ? (
+    <Art kind="endorsed" symbolHeight={32} {...props} />
+  ) : (
+    <Art kind="horizontal" symbolHeight={32} {...props} />
   );
+}
+
+/** Stacked lockup: symbol over the name, for square and narrow placements. `size` is the symbol height. */
+export function LogoStacked(props: BaseProps) {
+  return <Art kind="stacked" symbolHeight={32} {...props} />;
+}
+
+/** Wordmark alone: "Klyroo Sentinel". `size` is the cap height. */
+export function Wordmark(props: BaseProps) {
+  return <Art kind="wordmark" symbolHeight={20} {...props} />;
+}
+
+/** Parent wordmark: "Klyroo". */
+export function ParentWordmark(props: BaseProps) {
+  return <Art kind="parent" symbolHeight={20} {...props} />;
+}
+
+/** Endorsement lockup: the product logo with "a Klyroo product" beneath. */
+export function EndorsedLogo(props: BaseProps) {
+  return <Art kind="endorsed" symbolHeight={32} {...props} />;
 }

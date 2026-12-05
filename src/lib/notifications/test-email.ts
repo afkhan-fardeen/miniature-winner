@@ -1,5 +1,6 @@
 /** "Send test email" for notification settings: one plain message to the signed-in user's own address, rate limited. */
 import { randomUUID } from 'node:crypto';
+import { brand } from '@/config/brand';
 import { DEFAULT_DRAIN_CONFIG, type Mailer } from './types';
 
 const ADDRESS = /^[^\s@<>,;"]+@[^\s@<>,;"]+\.[^\s@<>,;"]+$/;
@@ -25,9 +26,9 @@ export function createTestEmailSender(opts: {
         from: opts.from ?? DEFAULT_DRAIN_CONFIG.fromAlerts,
         to: addr,
         replyTo: DEFAULT_DRAIN_CONFIG.replyTo,
-        subject: 'Klyroo Watch test email',
-        text: 'This is a test email from Klyroo Watch. Your alert emails will arrive at this address.',
-        html: '<p>This is a test email from Klyroo Watch. Your alert emails will arrive at this address.</p>',
+        subject: `${brand.productName} test email`,
+        text: `This is a test email from ${brand.productName}. Your alert emails will arrive at this address.`,
+        html: `<p>This is a test email from ${brand.productName}. Your alert emails will arrive at this address.</p>`,
         idempotencyKey: `test:${randomUUID()}`,
       });
       // Provider errors are reported like a limit: the UI shows one "couldn't send right now" message.

@@ -1,3 +1,4 @@
+import { brand } from '@/config/brand';
 import type { Metadata } from 'next';
 import { hostConfigFromEnv } from '@/lib/auth';
 import { Icon } from '@/ui';
@@ -12,7 +13,7 @@ export const metadata: Metadata = {
         url: '/og/pricing.png',
         width: 1200,
         height: 630,
-        alt: 'Klyroo Watch pricing: Starter, Growth and Scale',
+        alt: `${brand.productName} pricing: Starter, Growth and Scale`,
       },
     ],
   },
@@ -38,7 +39,7 @@ export default function PricingPage() {
       </p>
       <div className={styles.callout} style={{ marginBlock: 32 }}>
         <Icon name="shield" size={18} />
-        <span>Klyroo only reads public pages. We never ask for store access.</span>
+        <span>Sentinel only reads public pages. We never ask for store access.</span>
       </div>
     </div>
   );

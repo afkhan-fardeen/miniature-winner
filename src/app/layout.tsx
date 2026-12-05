@@ -1,27 +1,24 @@
 import './globals.css';
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
-import { Inter } from 'next/font/google';
+import { Geist, Geist_Mono } from 'next/font/google';
+import { brand } from '@/config/brand';
 import { Providers } from './providers';
 
-// One thin, refined family: Inter, self-hosted at build time (no runtime request to Google), variable
-// weight and optical size, size-adjusted fallback so there is no layout shift.
-const text = Inter({
-  subsets: ['latin'],
-  variable: '--font-text',
-  display: 'swap',
-  axes: ['opsz'],
-});
+// Hoplite type: Geist for interface text and Geist Mono for code, both self-hosted at build time
+// (no runtime request to Google), variable weight, size-adjusted fallback so there is no layout shift.
+// Display and long copy use the system sans stack (see --kw-font-display in globals.css).
+const sans = Geist({ subsets: ['latin'], variable: '--font-geist', display: 'swap' });
+const mono = Geist_Mono({ subsets: ['latin'], variable: '--font-geist-mono', display: 'swap' });
 
-export const viewport = {
-  themeColor: '#fafaf8',
+export const viewport: Viewport = {
+  themeColor: '#eaeaea',
 };
 
 export const metadata: Metadata = {
-  title: { default: 'Klyroo Watch', template: '%s | Klyroo Watch' },
-  description:
-    'Know when something breaks in your Shopify store. Public pages only, no store access.',
-  applicationName: 'Klyroo Watch',
+  title: { default: brand.productName, template: `%s | ${brand.productName}` },
+  description: brand.description,
+  applicationName: brand.productName,
   manifest: '/site.webmanifest',
   icons: {
     icon: [
@@ -32,23 +29,23 @@ export const metadata: Metadata = {
   },
   openGraph: {
     type: 'website',
-    siteName: 'Klyroo Watch',
-    title: 'Klyroo Watch: know when something breaks in your Shopify store',
+    siteName: brand.productName,
+    title: `${brand.productName}: know when something breaks in your Shopify store`,
     description: 'Storefront monitoring. Public pages only, no store access.',
-    images: [{ url: '/og/default.png', width: 1200, height: 630, alt: 'Klyroo Watch' }],
+    images: [{ url: '/og/default.png', width: 1200, height: 630, alt: brand.productName }],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Klyroo Watch',
-    description: 'Know when something breaks in your Shopify store.',
+    title: brand.productName,
+    description: brand.tagline,
     images: ['/og/default.png'],
   },
-  metadataBase: new URL(process.env.NEXT_PUBLIC_MARKETING_URL || 'https://watch.useklyroo.com'),
+  metadataBase: new URL(brand.marketingUrl),
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" suppressHydrationWarning className={text.variable}>
+    <html lang="en" suppressHydrationWarning className={`${sans.variable} ${mono.variable}`}>
       <body>
         <Providers>{children}</Providers>
       </body>

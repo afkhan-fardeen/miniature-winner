@@ -1,3 +1,4 @@
+import { brand } from '@/config/brand';
 import Link from 'next/link';
 import { EmptyState, LinkButton, Logo } from '@/ui';
 
@@ -10,7 +11,7 @@ export default function NotFound() {
       <div style={{ display: 'grid', gap: 24, inlineSize: 'min(100%, 560px)' }}>
         <Link
           href="/"
-          aria-label="Klyroo Watch home"
+          aria-label={`${brand.productName} home`}
           style={{ color: 'var(--kw-ink)', justifySelf: 'center' }}
         >
           <Logo size={30} />

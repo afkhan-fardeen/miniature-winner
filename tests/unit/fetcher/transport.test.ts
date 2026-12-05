@@ -1,3 +1,4 @@
+import { brand } from '@/config/brand';
 import http from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { brotliCompressSync } from 'node:zlib';
@@ -47,7 +48,7 @@ const req = (path: string, over: Partial<Parameters<typeof nodeTransport>[0]> = 
   url: new URL(`http://pinned.example.test:${port}${path}`),
   method: 'GET' as const,
   headers: {
-    'User-Agent': 'KlyrooWatch/1.0 (+https://watch.useklyroo.com/bot)',
+    'User-Agent': brand.userAgent,
     'Accept-Encoding': 'gzip, br',
   },
   address: '127.0.0.1',

@@ -1,4 +1,5 @@
 /** BIL-01..BIL-10 (09-testing.md) plus checkout authorisation and the "entitlements only from the webhook" rule. PGlite, billing role. */
+import { brand } from '@/config/brand';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { randomUUID } from 'node:crypto';
@@ -337,7 +338,7 @@ describe('BIL checkout authorisation and entitlement boundary', () => {
     expect(polar.checkouts[0]).toMatchObject({
       productId: 'prod_g',
       externalCustomerId: org,
-      successUrl: 'https://app.watch.useklyroo.com/settings/billing?checkout=success',
+      successUrl: `${brand.appUrl}/settings/billing?checkout=success`,
       metadata: { org_id: org, plan: 'growth' },
     });
     for (const bad of [

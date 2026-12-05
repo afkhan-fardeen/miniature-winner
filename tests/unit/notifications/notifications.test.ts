@@ -289,7 +289,9 @@ describe('NTF drainer', () => {
       url_path: '/p"><b>',
       issue_id: ISSUE,
     });
-    expect(r.html).not.toContain('<img');
+    expect(r.html).not.toContain('<img src=x');
+    // The only image is the brand logo; hostile input never produces another.
+    expect(r.html.match(/<img/g)?.length).toBe(1);
     expect(r.html).not.toContain('<script');
     expect(r.html).toContain('&lt;img src=x onerror=alert(1)&gt;');
     expect(r.subject).not.toMatch(/[\r\n]/);

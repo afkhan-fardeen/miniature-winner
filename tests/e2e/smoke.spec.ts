@@ -17,7 +17,7 @@ test.describe('marketing and headers', () => {
 
   test('bot page publishes the user agent', async ({ page }) => {
     await page.goto('/bot');
-    await expect(page.getByText('KlyrooWatch/1.0')).toBeVisible();
+    await expect(page.getByText('KlyrooSentinel/1.0')).toBeVisible();
   });
 });
 
@@ -246,7 +246,7 @@ test.describe('theme (default light, runtime toggle)', () => {
     await page.goto('/');
     await expect(page.locator('html')).not.toHaveAttribute('data-kw-theme', /dark|system/);
     expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe(
-      'rgb(250, 250, 248)',
+      'rgb(234, 234, 234)',
     );
     // Retry the click: it may land before hydration attaches the handler.
     await expect(async () => {

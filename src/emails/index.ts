@@ -3,7 +3,10 @@
  * Rules (08-notifications-billing.md): values come only from documented variables, everything is HTML-escaped,
  * CR/LF stripped from anything used in a header, links built from APP_URL plus validated ids, never captured URLs.
  */
-export const APP_URL = 'https://app.watch.useklyroo.com';
+import { brand } from '@/config/brand';
+import { emailLogo, emailTokens } from '@/ui/brand/email-tokens';
+
+export const APP_URL = brand.appUrl;
 
 export type TemplateName =
   | 'critical_issue'
@@ -114,23 +117,39 @@ interface Block {
 function layout(b: Block): { html: string; text: string } {
   const lines = b.lines.map((l) => plain(l));
   const foot = b.footer === 'account' ? '' : `Manage alert preferences: ${preferencesLink()}`;
+  const t = emailTokens.light;
+  const font = emailTokens.font.text;
+  const logoUrl = `${brand.marketingUrl}${emailLogo.pngPath}`;
   const html =
-    `<!doctype html><html><body style="font-family:system-ui,sans-serif;color:#111;max-width:560px;margin:0 auto;padding:16px">` +
-    `<h1 style="font-size:18px">${escapeHtml(plain(b.heading))}</h1>` +
-    lines.map((l) => `<p style="margin:8px 0">${escapeHtml(l)}</p>`).join('') +
+    `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"></head>` +
+    `<body style="margin:0;padding:0;background:${t.bg};font-family:${font};color:${t.ink}">` +
+    `<div style="max-width:${emailTokens.width}px;margin:0 auto;padding:24px 16px">` +
+    `<p style="margin:0 0 16px"><a href="${escapeHtml(brand.marketingUrl)}" style="text-decoration:none"><img src="${escapeHtml(logoUrl)}" width="${emailLogo.width}" height="${emailLogo.height}" alt="${escapeHtml(emailLogo.alt)}" style="display:block;border:0"></a></p>` +
+    `<div style="background:${t.surface};border:1px solid ${t.line};border-radius:${emailTokens.radius.lg}px;padding:24px">` +
+    `<h1 style="font-size:22px;line-height:28px;font-weight:400;letter-spacing:-0.2px;margin:0 0 12px;color:${t.ink}">${escapeHtml(plain(b.heading))}</h1>` +
+    lines
+      .map(
+        (l) =>
+          `<p style="margin:8px 0;font-size:15px;line-height:22px;color:${t.ink2}">${escapeHtml(l)}</p>`,
+      )
+      .join('') +
     (b.cta
-      ? `<p><a href="${escapeHtml(b.cta.url)}" style="display:inline-block;padding:10px 16px;background:#111;color:#fff;text-decoration:none;border-radius:6px">${escapeHtml(b.cta.label)}</a></p>`
+      ? `<p style="margin:20px 0 0"><a href="${escapeHtml(b.cta.url)}" style="display:inline-block;padding:12px 18px;background:${t.primary};color:${t.onPrimary};text-decoration:none;border-radius:${emailTokens.radius.lg}px;font-size:14px;font-weight:500">${escapeHtml(b.cta.label)}</a></p>`
       : '') +
+    `</div>` +
+    `<p style="margin:16px 4px 0;color:${t.muted};font-size:12px;line-height:18px">${escapeHtml(brand.productName)}, a ${escapeHtml(brand.companyName)} product.` +
     (foot
-      ? `<p style="color:#666;font-size:12px"><a href="${escapeHtml(preferencesLink())}">Manage alert preferences</a></p>`
+      ? ` <a href="${escapeHtml(preferencesLink())}" style="color:${t.muted}">Manage alert preferences</a>`
       : '') +
-    `</body></html>`;
+    `</p></div></body></html>`;
   const text = [
     plain(b.heading),
     '',
     ...lines,
     ...(b.cta ? ['', `${b.cta.label}: ${b.cta.url}`] : []),
     ...(foot ? ['', foot] : []),
+    '',
+    `${brand.productName}, a ${brand.companyName} product.`,
   ].join('\n');
   return { html, text };
 }
@@ -218,7 +237,7 @@ export function renderEmail(template: TemplateName, v: TemplateVars): RenderedEm
         lines: [
           `Last error: ${headerSafe(str(v.last_error, 'unknown'))}`,
           `Consecutive failed scans: ${str(v.consecutive_failures, '3')}`,
-          'Check that the storefront is online, not password protected, and not blocking KlyrooWatch/1.0.',
+          `Check that the storefront is online, not password protected, and not blocking ${brand.botName}/1.0.`,
         ],
         cta: { label: 'Open site', url: siteLink(v) },
         footer: 'alert',
@@ -295,7 +314,9 @@ export function renderEmail(template: TemplateName, v: TemplateVars): RenderedEm
     case 'access_restricted': {
       const failed = template === 'payment_failed';
       const { html, text } = layout({
-        heading: failed ? 'Payment failed for Klyroo Watch' : 'Klyroo Watch access restricted',
+        heading: failed
+          ? `Payment failed for ${brand.productName}`
+          : `${brand.productName} access restricted`,
         lines: [
           failed
             ? `Monitoring continues until ${headerSafe(str(v.grace_end, 'the end of the grace period'))}.`
@@ -306,7 +327,9 @@ export function renderEmail(template: TemplateName, v: TemplateVars): RenderedEm
         footer: 'account',
       });
       return {
-        subject: failed ? 'Payment failed for Klyroo Watch' : 'Klyroo Watch access restricted',
+        subject: failed
+          ? `Payment failed for ${brand.productName}`
+          : `${brand.productName} access restricted`,
         html,
         text,
         headers: {},
@@ -321,7 +344,12 @@ export function renderEmail(template: TemplateName, v: TemplateVars): RenderedEm
           `${trunc(headerSafe(str(v.inviter_name, 'A teammate')), 80)} invited you.`,
           `Expires: ${headerSafe(str(v.expires, ''))}`,
         ],
-        cta: { label: 'Accept invitation', url: `${APP_URL}/invite` },
+        cta: {
+          label: 'Accept invitation',
+          url: /^[0-9a-f]{64}$/.test(str(v.token, ''))
+            ? `${APP_URL}/invite?token=${str(v.token, '')}`
+            : `${APP_URL}/invite`,
+        },
         footer: 'account',
       });
       return {
@@ -334,12 +362,18 @@ export function renderEmail(template: TemplateName, v: TemplateVars): RenderedEm
     }
     case 'welcome': {
       const { html, text } = layout({
-        heading: 'Welcome to Klyroo Watch',
+        heading: `Welcome to ${brand.productName}`,
         lines: ['Your first scan is complete.'],
         cta: { label: 'Open dashboard', url: APP_URL },
         footer: 'account',
       });
-      return { subject: 'Welcome to Klyroo Watch', html, text, headers: {}, sender: 'account' };
+      return {
+        subject: `Welcome to ${brand.productName}`,
+        html,
+        text,
+        headers: {},
+        sender: 'account',
+      };
     }
   }
 }

@@ -1,3 +1,4 @@
+import { brand } from '@/config/brand';
 import type { Queryable } from '@/lib/db/queryable';
 
 export interface EmailMessage {
@@ -60,10 +61,10 @@ export const DEFAULT_DRAIN_CONFIG: DrainConfig = {
   orgCriticalDailyCap: 50,
   maxPerSecond: 5,
   cooldownMinutes: { opened: 1440, reappeared: 60 },
-  fromAlerts: 'Klyroo Watch <alerts@mail.useklyroo.com>',
-  fromDigest: 'Klyroo Watch <digest@mail.useklyroo.com>',
-  fromAccount: 'Klyroo <no-reply@mail.useklyroo.com>',
-  replyTo: 'support@useklyroo.com',
+  fromAlerts: `${brand.productName} <alerts@${brand.mailDomain}>`,
+  fromDigest: `${brand.productName} <digest@${brand.mailDomain}>`,
+  fromAccount: `${brand.companyName} <no-reply@${brand.mailDomain}>`,
+  replyTo: brand.supportEmail,
 };
 
 export interface DrainDeps {

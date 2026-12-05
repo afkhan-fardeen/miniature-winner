@@ -1,4 +1,4 @@
-# Klyroo Watch operations
+# Klyroo Sentinel operations
 
 Index of operational docs. Source of truth for design is `docs/plan/` (10-cicd.md, 06-reliability.md, 05-security.md).
 

@@ -1,4 +1,6 @@
-/** Host structure (D9): watch.useklyroo.com is marketing, app.watch.useklyroo.com is the app. */
+import { DEFAULT_APP_URL, DEFAULT_MARKETING_URL, hostOfUrl } from '../../config/brand';
+
+/** Host structure (D9): one marketing host and one app host, both configured in src/config/brand.ts. */
 export type HostKind = 'marketing' | 'app' | 'dev';
 
 export interface HostConfig {
@@ -10,18 +12,14 @@ export function hostConfigFromEnv(
   env: Record<string, string | undefined> = process.env,
 ): HostConfig {
   return {
-    appUrl: env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000',
-    marketingUrl: env.NEXT_PUBLIC_MARKETING_URL || 'https://watch.useklyroo.com',
+    appUrl:
+      env.NEXT_PUBLIC_APP_URL ||
+      (env.NODE_ENV === 'production' ? DEFAULT_APP_URL : 'http://localhost:3000'),
+    marketingUrl: env.NEXT_PUBLIC_MARKETING_URL || DEFAULT_MARKETING_URL,
   };
 }
 
-const hostOf = (url: string) => {
-  try {
-    return new URL(url).host.toLowerCase();
-  } catch {
-    return '';
-  }
-};
+const hostOf = hostOfUrl;
 
 const isLocal = (host: string) => /^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(host);
 
@@ -46,7 +44,7 @@ export function isMarketingPath(pathname: string): boolean {
   );
 }
 
-const PUBLIC_APP_PREFIXES = ['/dev', '/login', '/signup', '/forgot-password', '/auth'];
+const PUBLIC_APP_PREFIXES = ['/dev', '/login', '/signup', '/forgot-password', '/auth', '/scan'];
 
 export function isPublicAppPath(pathname: string): boolean {
   return PUBLIC_APP_PREFIXES.some((p) => pathname === p || pathname.startsWith(`${p}/`));
@@ -54,5 +52,10 @@ export function isPublicAppPath(pathname: string): boolean {
 
 /** Routes with their own authentication (cron secret, webhook signature). The session gate skips them. */
 export function isSelfAuthenticatedPath(pathname: string): boolean {
-  return pathname.startsWith('/api/internal/') || pathname.startsWith('/api/webhooks/');
+  return (
+    pathname.startsWith('/api/internal/') ||
+    pathname.startsWith('/api/webhooks/') ||
+    // public one-off scan: protected by rate limits, deny-list and optional CAPTCHA, not by a session
+    pathname === '/api/public-scan'
+  );
 }

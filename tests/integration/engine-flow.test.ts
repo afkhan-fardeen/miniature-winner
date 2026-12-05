@@ -3,6 +3,7 @@
  * enqueue -> claim -> fetch -> confirm -> issue -> outbox -> drain, then recovery and reopen.
  * IDs exercised: URL-02 URL-11 IMG-02 RDR-01 SEO-05 ISS-01 ISS-06 SCH-02 SCH-04 REL-01 NTF-01 (PRS/NTF-06 stay in unit suites).
  */
+import { brand } from '@/config/brand';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { drainOutbox } from '@/lib/notifications/drain';
 import { FakeMailer, MemorySuppressionStore } from '@/lib/notifications/fakes';
@@ -94,7 +95,7 @@ describe('engine flow end to end', () => {
     expect(new Set(tos).size).toBe(tos.length);
     const m = sent.find((x) => x.to === 'owner@example.test')!;
     expect(m.subject).toMatch(/^\[Critical\] .*on shop-a\.example\.com$/);
-    expect(m.html).toContain(`https://app.watch.useklyroo.com/issues/${issue!.id}`);
+    expect(m.html).toContain(`${brand.appUrl}/issues/${issue!.id}`);
     expect(m.text).toContain('/products/black-leggings');
     expect(m.from).toMatch(/alerts@/);
     const rows = (await env.alerts()).filter((a) => a.channel === 'email');

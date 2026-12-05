@@ -1,6 +1,6 @@
-# Klyroo Watch
+# Klyroo Sentinel
 
-Storefront-only Shopify monitoring SaaS. Plan: `docs/plan/` (read-only). Astryx spike result: `docs/phase0-astryx.md`.
+Storefront-only Shopify monitoring SaaS by Klyroo (formerly named Klyroo Watch). Brand, hosts and naming live in `src/config/brand.ts`; the brand guide is `docs/brand.md`; regenerate brand assets with `pnpm brand:build`. Plan: `docs/plan/` (read-only). Astryx spike result: `docs/phase0-astryx.md`.
 
 ## Dev commands
 

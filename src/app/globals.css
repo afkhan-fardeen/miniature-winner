@@ -7,11 +7,14 @@
 
 @layer product {
   /* ------------------------------------------------------------------
-   * Klyroo Watch design tokens.
-   * Palette: bone paper + ink, one ultramarine "beacon" accent, semantic
-   * Critical / Warning / Info / Success that pass 4.5:1 for text.
+   * Klyroo Sentinel design tokens: the Hoplite system (docs/design/hoplite-spec.md).
+   * Palette: ink #1A1A1A, white surfaces on a #EAEAEA canvas, translucent borders, soft shadows.
+   * The orange-red accent (--kw-brand) is for brand moments only: logo pupil, badge-accent,
+   * highlights. Primary actions are ink. Severity colours are separate and never the accent:
+   * Critical is crimson, always paired with an octagon icon and a text label.
    * Every colour is a light-dark() pair; color-scheme on <html> picks the side.
    * Light by default; a stored choice sets data-kw-theme before first paint (ThemeScript).
+   * Token names keep the historical --kw- prefix.
    * ------------------------------------------------------------------ */
   /* Light is the default regardless of OS. Dark and System are opt-in via data-kw-theme. */
   :root {
@@ -24,53 +27,66 @@
     color-scheme: light dark;
   }
   :root {
-    --kw-font-display: var(--font-text), system-ui, -apple-system, 'Segoe UI', sans-serif;
-    --kw-font-text: var(--font-text), system-ui, -apple-system, 'Segoe UI', sans-serif;
-    --kw-font-mono: ui-monospace, 'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace;
+    /* type: Geist for interface text, Geist Mono for code, system sans for display and long copy */
+    --kw-font-system: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, system-ui, sans-serif;
+    --kw-font-display: var(--kw-font-system);
+    --kw-font-text:
+      var(--font-geist), 'Geist Fallback', ui-sans-serif, system-ui, -apple-system, 'Segoe UI',
+      Roboto, sans-serif;
+    --kw-font-mono:
+      var(--font-geist-mono), 'Geist Mono Fallback', ui-monospace, 'SF Mono', Menlo, Consolas,
+      monospace;
 
-    /* surfaces */
-    --kw-bg: light-dark(#fafaf8, #0e0f12);
-    --kw-bg-sunk: light-dark(#f2f2ef, #0a0b0d);
-    --kw-surface: light-dark(#ffffff, #17181c);
-    --kw-surface-2: light-dark(#f6f6f3, #1d1e23);
-    --kw-surface-3: light-dark(#eeeeea, #25262c);
-    --kw-line: light-dark(#e8e8e3, #2a2b32);
-    --kw-line-strong: light-dark(#d3d3cc, #3b3c45);
-    --kw-hover: light-dark(rgb(24 22 15 / 0.045), rgb(255 255 255 / 0.05));
-    --kw-selected: light-dark(#ecebff, #22234a);
+    /* surfaces: canvas is the page, surface is a card */
+    --kw-bg: light-dark(#eaeaea, #0d0d0d);
+    --kw-bg-sunk: light-dark(#e0e0e0, #080808);
+    --kw-surface: light-dark(#ffffff, #171717);
+    --kw-surface-2: light-dark(#f3f3f3, #1f1f1f);
+    --kw-surface-3: light-dark(#ececec, #272727);
+    --kw-line: light-dark(rgb(18 18 18 / 0.1), rgb(255 255 255 / 0.1));
+    --kw-line-strong: light-dark(rgb(18 18 18 / 0.2), rgb(255 255 255 / 0.22));
+    --kw-hover: light-dark(rgb(18 18 18 / 0.05), rgb(255 255 255 / 0.06));
+    --kw-selected: light-dark(rgb(18 18 18 / 0.07), rgb(255 255 255 / 0.09));
 
     /* text */
-    --kw-ink: light-dark(#0f0f12, #f2f1ee);
-    --kw-ink-2: light-dark(#3a3a42, #b4b4bc);
-    --kw-ink-3: light-dark(#55555e, #8f8f99);
+    --kw-ink: light-dark(#1a1a1a, #f2f2f0);
+    --kw-ink-2: light-dark(#3f3f3f, #c4c4c1);
+    --kw-ink-3: light-dark(#5e5e5e, #9a9a97);
 
-    /* accent: the beacon */
-    --kw-accent: light-dark(#3a36d6, #8f8dff);
-    --kw-accent-strong: light-dark(#2b27b8, #a9a7ff);
-    --kw-accent-fill: light-dark(#3a36d6, #5b58ee);
-    --kw-on-accent: #ffffff;
-    --kw-accent-soft: light-dark(#ecebff, #1f2048);
-    --kw-accent-line: light-dark(#c9c7fb, #3a3b82);
+    /* primary action and UI emphasis: ink (Hoplite button-primary). The legacy --kw-accent names map here. */
+    --kw-accent: light-dark(#1a1a1a, #f2f2f0);
+    --kw-accent-strong: light-dark(#1a1a1a, #f2f2f0);
+    --kw-accent-fill: light-dark(#1a1a1a, #f2f2f0);
+    --kw-on-accent: light-dark(#f2f2f0, #1a1a1a);
+    --kw-accent-soft: light-dark(#f3f3f3, #1f1f1f);
+    --kw-accent-line: light-dark(rgb(18 18 18 / 0.2), rgb(255 255 255 / 0.22));
 
-    /* semantic */
-    --kw-crit: light-dark(#d92d20, #ff6b5e);
-    --kw-crit-fg: light-dark(#b42318, #ffa79e);
-    --kw-crit-bg: light-dark(#fdecea, #3a1714);
-    --kw-crit-line: light-dark(#f4b8b1, #6b2a24);
-    --kw-warn: light-dark(#c47400, #f2b13e);
-    --kw-warn-fg: light-dark(#8a5000, #f6cb7a);
+    /* brand accent #FF3616: brand moments only, never an error signal */
+    --kw-brand: #ff3616;
+    --kw-on-brand: #1a1a1a;
+    --kw-brand-ink: light-dark(#c42200, #ff6a4d);
+    --kw-brand-soft: light-dark(#ffe9e4, #3a1710);
+    --kw-brand-line: light-dark(#ffc2b5, #6b2a1c);
+
+    /* severity: Critical (crimson), Warning (amber), Info (blue); Success (green) for resolved states */
+    --kw-crit: light-dark(#be1238, #ff6b8a);
+    --kw-crit-fg: light-dark(#9c0f33, #ffa3b5);
+    --kw-crit-bg: light-dark(#fdecef, #3a1220);
+    --kw-crit-line: light-dark(#f0b4c0, #6b2438);
+    --kw-warn: light-dark(#b86e00, #f2b13e);
+    --kw-warn-fg: light-dark(#7a4700, #f6cb7a);
     --kw-warn-bg: light-dark(#fff3d9, #342509);
     --kw-warn-line: light-dark(#f0cf8c, #6a4a12);
-    --kw-info: light-dark(#1b84c4, #54b0ea);
+    --kw-info: light-dark(#1b7fbf, #54b0ea);
     --kw-info-fg: light-dark(#0a5a8a, #92cff4);
     --kw-info-bg: light-dark(#e3f1fa, #0f2a3a);
     --kw-info-line: light-dark(#a9d3ec, #1d4a66);
-    --kw-ok: light-dark(#2a9d57, #4ccf84);
+    --kw-ok: light-dark(#2e8b57, #4ccf84);
     --kw-ok-fg: light-dark(#17673a, #86dba9);
     --kw-ok-bg: light-dark(#e3f5ea, #10301d);
     --kw-ok-line: light-dark(#a8dbbb, #1f5a38);
 
-    /* spacing, radius, elevation */
+    /* spacing: Hoplite xs 6, sm 16, md 28, lg 48, xl 96, plus a 4 px grid for dense product UI */
     --kw-s1: 4px;
     --kw-s2: 8px;
     --kw-s3: 12px;
@@ -79,20 +95,31 @@
     --kw-s6: 32px;
     --kw-s7: 48px;
     --kw-s8: 72px;
-    --kw-r-sm: 6px;
-    --kw-r-md: 10px;
-    --kw-r-lg: 14px;
-    --kw-r-xl: 22px;
+    --kw-space-xs: 6px;
+    --kw-space-sm: 16px;
+    --kw-space-md: 28px;
+    --kw-space-lg: 48px;
+    --kw-space-xl: 96px;
+    /* radius: 12 px is the main interactive radius */
+    --kw-r-sm: 4px;
+    --kw-r-md: 8px;
+    --kw-r-lg: 12px;
+    --kw-r-xl: 16px;
+    --kw-r-full: 9999px;
+    /* elevation: soft shadows, translucent borders, no heavy blur */
     --kw-shadow-1:
-      0 1px 0 light-dark(rgb(24 22 15 / 0.04), rgb(0 0 0 / 0.4)),
-      0 1px 2px light-dark(rgb(24 22 15 / 0.06), rgb(0 0 0 / 0.3));
+      0 0 0 1px light-dark(rgb(18 18 18 / 0.06), rgb(255 255 255 / 0.06)),
+      0 1px 2px light-dark(rgb(18 18 18 / 0.06), rgb(0 0 0 / 0.4));
     --kw-shadow-2:
-      0 1px 2px light-dark(rgb(24 22 15 / 0.06), rgb(0 0 0 / 0.4)),
-      0 8px 24px -8px light-dark(rgb(24 22 15 / 0.14), rgb(0 0 0 / 0.6));
+      0 0 0 1px light-dark(rgb(18 18 18 / 0.06), rgb(255 255 255 / 0.08)),
+      0 2px 4px light-dark(rgb(18 18 18 / 0.04), rgb(0 0 0 / 0.4)),
+      0 10px 24px -10px light-dark(rgb(18 18 18 / 0.16), rgb(0 0 0 / 0.6));
     --kw-shadow-3:
-      0 2px 4px light-dark(rgb(24 22 15 / 0.06), rgb(0 0 0 / 0.4)),
-      0 24px 60px -16px light-dark(rgb(40 36 120 / 0.28), rgb(0 0 0 / 0.75));
-    --kw-ring: 0 0 0 3px light-dark(rgb(58 54 214 / 0.28), rgb(143 141 255 / 0.4));
+      0 0 0 1px light-dark(rgb(18 18 18 / 0.06), rgb(255 255 255 / 0.08)),
+      0 4px 8px light-dark(rgb(18 18 18 / 0.05), rgb(0 0 0 / 0.4)),
+      0 28px 56px -18px light-dark(rgb(18 18 18 / 0.28), rgb(0 0 0 / 0.75));
+    --kw-inset-hi: inset 0 1px 0 rgb(255 255 255 / 0.14);
+    --kw-ring: 0 0 0 3px light-dark(rgb(18 18 18 / 0.14), rgb(242 242 240 / 0.22));
     --kw-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
   }
 
@@ -102,10 +129,10 @@
     --font-family-heading: var(--kw-font-display);
     --font-family-code: var(--kw-font-mono);
     --color-accent: var(--kw-accent-fill);
-    --color-on-accent: #fff;
+    --color-on-accent: var(--kw-on-accent);
     --color-accent-muted: var(--kw-accent-soft);
-    --color-text-accent: var(--kw-accent);
-    --color-icon-accent: var(--kw-accent);
+    --color-text-accent: var(--kw-ink);
+    --color-icon-accent: var(--kw-ink);
     --color-background-body: var(--kw-bg);
     --color-background-surface: var(--kw-surface);
     --color-background-card: var(--kw-surface);
@@ -148,24 +175,35 @@
     font-family: var(--kw-font-text);
     font-size: 15px;
     line-height: 22px;
-    font-weight: 300;
+    font-weight: 400;
     background: var(--kw-bg);
     color: var(--kw-ink);
     font-variant-numeric: tabular-nums;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
   }
+  /* Headlines are light (400), tightly tracked. Display sizes use the system stack, product titles Geist. */
   h1,
-  h2,
-  h3 {
+  h2 {
     font-family: var(--kw-font-display);
     letter-spacing: -0.02em;
-    font-weight: 300;
+    font-weight: 400;
     text-wrap: balance;
   }
+  h3,
+  h4 {
+    font-family: var(--kw-font-text);
+    letter-spacing: -0.01em;
+    font-weight: 400;
+    text-wrap: balance;
+  }
+  /* Hoplite button-link: ink, underlined. */
   a {
-    color: var(--kw-accent);
+    color: var(--kw-ink);
     text-underline-offset: 3px;
+  }
+  a:hover {
+    color: var(--kw-brand-ink);
   }
   /* Links inside running text are underlined so they are not distinguished by colour alone. */
   p a:not([class]),
@@ -204,7 +242,7 @@
     z-index: 100;
     padding: 10px 14px;
     background: var(--kw-surface);
-    border: 2px solid var(--kw-accent);
+    border: 2px solid var(--kw-ink);
     border-radius: var(--kw-r-md);
   }
   .kw-skip:focus {
@@ -216,14 +254,17 @@
     justify-content: center;
     gap: 8px;
     min-block-size: 44px;
-    padding-inline: 20px;
-    border-radius: var(--kw-r-md);
+    padding-inline: 18px;
+    border-radius: var(--kw-r-lg);
     border: 1px solid transparent;
+    font-family: var(--kw-font-text);
     font-weight: 500;
+    font-size: 14px;
     line-height: 1;
     text-decoration: none;
     transition:
       background-color 120ms var(--kw-ease),
+      box-shadow 120ms var(--kw-ease),
       transform 120ms var(--kw-ease);
   }
   .kw-btn:active {
@@ -232,12 +273,12 @@
   .kw-btn-primary {
     background: var(--kw-accent-fill);
     color: var(--kw-on-accent);
-    box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 0.22),
-      0 1px 2px rgb(30 27 120 / 0.35);
+    box-shadow: var(--kw-inset-hi), var(--kw-shadow-1);
   }
   .kw-btn-primary:hover {
-    background: light-dark(#2f2bc0, #6d6af5);
+    background: light-dark(#000000, #ffffff);
+    color: light-dark(#f2f2f0, #1a1a1a);
+    box-shadow: var(--kw-inset-hi), var(--kw-shadow-2);
   }
   .kw-btn-secondary {
     background: var(--kw-surface);
@@ -247,13 +288,40 @@
   }
   .kw-btn-secondary:hover {
     background: var(--kw-surface-2);
+    box-shadow: var(--kw-shadow-2);
   }
   .kw-btn-light {
     background: #fff;
-    color: #1f1d6b;
+    color: #1a1a1a;
+  }
+  /* Hoplite chip and badge-accent. The accent badge is the one place the brand colour fills a label. */
+  .kw-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 10px;
+    border-radius: var(--kw-r-full);
+    background: var(--kw-surface-2);
+    color: var(--kw-ink);
+    font-family: var(--kw-font-text);
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 16px;
+  }
+  .kw-badge-accent {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 8px;
+    border-radius: var(--kw-r-full);
+    background: var(--kw-brand);
+    color: var(--kw-on-brand);
+    font-family: var(--kw-font-mono);
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 14px;
   }
   ::selection {
-    background: var(--kw-accent-line);
+    background: var(--kw-brand-line);
     color: var(--kw-ink);
   }
   a:focus-visible,
@@ -262,7 +330,7 @@
   input:focus-visible,
   select:focus-visible,
   [tabindex]:focus-visible {
-    outline: 2px solid var(--kw-accent);
+    outline: 2px solid var(--kw-ink);
     outline-offset: 2px;
     border-radius: var(--kw-r-sm);
   }

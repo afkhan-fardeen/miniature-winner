@@ -1,10 +1,11 @@
+import { brand } from '@/config/brand';
 import type { Metadata } from 'next';
 import { Icon } from '@/ui';
 import styles from '../marketing.module.css';
 
 export const metadata: Metadata = {
-  title: 'KlyrooWatch crawler',
-  description: 'How the Klyroo Watch crawler behaves and how to contact us.',
+  title: `${brand.botName} crawler`,
+  description: `How the ${brand.productName} crawler behaves and how to contact us.`,
 };
 
 export default function BotPage() {
@@ -12,15 +13,15 @@ export default function BotPage() {
     <div className={styles.wrap}>
       <header className={styles.pageHero}>
         <p className={styles.kicker}>Crawler</p>
-        <h1>The KlyrooWatch crawler</h1>
+        <h1>The {brand.botName} crawler</h1>
         <p className={styles.lead}>
-          Klyroo Watch checks public storefront pages for merchants who have proven they own the
-          store. Our requests identify themselves with this user agent:
+          {brand.productName} checks public storefront pages for merchants who have proven they own
+          the store. Our requests identify themselves with this user agent:
         </p>
       </header>
       <div className={styles.prose}>
         <p>
-          <code>KlyrooWatch/1.0 (+https://watch.useklyroo.com/bot)</code>
+          <code>{brand.userAgent}</code>
         </p>
         <h2>How we behave</h2>
         <table className={styles.specTable}>
@@ -50,7 +51,7 @@ export default function BotPage() {
         <h2>Contact</h2>
         <p>
           If our crawler causes a problem, email{' '}
-          <a href="mailto:support@useklyroo.com">support@useklyroo.com</a> with your domain and we
+          <a href={`mailto:${brand.supportEmail}`}>{brand.supportEmail}</a> with your domain and we
           will respond quickly.
         </p>
         <div className={styles.callout}>

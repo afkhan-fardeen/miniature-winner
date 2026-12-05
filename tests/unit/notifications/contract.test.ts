@@ -1,4 +1,5 @@
 /** Shared engine-to-email payload contract (NTF-01), test-email sender and the site-down decision (URL-08). */
+import { brand } from '@/config/brand';
 import { describe, expect, it } from 'vitest';
 import { renderEmail } from '@/emails';
 import { siteDownTripped } from '@/lib/engine/breaker';
@@ -52,7 +53,7 @@ describe('alert payload contract', () => {
     const r = renderEmail(sel.template, sel.vars);
     expect(r.subject).toBe('[Critical] Bad <b>title</b> on shop.example.com');
     expect(r.html).not.toContain('<b>title</b>');
-    expect(r.html).toContain(`https://app.watch.useklyroo.com/issues/${ID}`);
+    expect(r.html).toContain(`${brand.appUrl}/issues/${ID}`);
   });
 
   it('NTF-01 engine events map to drainer events and back for cooldown lookups', () => {

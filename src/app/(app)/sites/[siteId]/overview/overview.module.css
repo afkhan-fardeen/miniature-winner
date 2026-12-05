@@ -117,7 +117,7 @@
     margin: 0;
     font-family: var(--kw-font-display);
     font-size: clamp(20px, 2.6vw, 26px);
-    font-weight: 300;
+    font-weight: 400;
     letter-spacing: -0.02em;
     line-height: 1.2;
   }

@@ -1,3 +1,4 @@
+import { brand } from '@/config/brand';
 import type { Metadata } from 'next';
 import styles from '../../marketing.module.css';
 
@@ -18,7 +19,7 @@ export default function Page() {
         </p>
         <p>
           Questions in the meantime:{' '}
-          <a href="mailto:support@useklyroo.com">support@useklyroo.com</a>.
+          <a href={`mailto:${brand.supportEmail}`}>{brand.supportEmail}</a>.
         </p>
       </div>
     </div>

@@ -1,3 +1,4 @@
+import { brand } from '@/config/brand';
 import type { Metadata } from 'next';
 import { Card, Icon, PageHeader, Stack, type IconName } from '@/ui';
 import styles from '../panels.module.css';
@@ -13,12 +14,12 @@ const TOPICS: { icon: IconName; title: string; body: string }[] = [
   {
     icon: 'search',
     title: 'What we access',
-    body: 'Klyroo only reads public pages. We never ask for store access and never see orders or customers.',
+    body: 'Sentinel only reads public pages. We never ask for store access and never see orders or customers.',
   },
   {
     icon: 'mail',
     title: 'Contact',
-    body: 'Email support@useklyroo.com and include the site domain. We reply within one working day.',
+    body: `Email ${brand.supportEmail} and include the site domain. We reply within one working day.`,
   },
 ];
 
