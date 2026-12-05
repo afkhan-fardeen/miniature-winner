@@ -1,9 +1,12 @@
 'use client';
 
+import { brand } from '@/config/brand';
+import { useReportError } from '@/lib/observability/ReportError';
 import { Button, ErrorState } from '@/ui';
 
 /** Root error boundary for routes outside the app shell (marketing, auth). */
-export default function RootError({ reset }: { error: Error; reset: () => void }) {
+export default function RootError({ error, reset }: { error: Error; reset: () => void }) {
+  useReportError(error);
   return (
     <main
       id="main"
@@ -14,7 +17,7 @@ export default function RootError({ reset }: { error: Error; reset: () => void }
           title="Something went wrong on our side"
           action={<Button label="Try again" onClick={reset} />}
         >
-          Reload the page. If it keeps happening, email support@useklyroo.com.
+          Reload the page. If it keeps happening, email {brand.supportEmail}.
         </ErrorState>
       </div>
     </main>

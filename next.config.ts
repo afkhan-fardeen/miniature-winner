@@ -1,4 +1,5 @@
 import type { NextConfig } from 'next';
+import { withSentryConfig } from '@sentry/nextjs/config';
 import { COMMON_SECURITY_HEADERS, buildMarketingCsp, cspHeaderName } from './src/lib/auth/csp';
 import { hostConfigFromEnv } from './src/lib/auth/hosts';
 
@@ -25,4 +26,17 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default nextConfig;
+/**
+ * Source maps are uploaded to Sentry only when SENTRY_AUTH_TOKEN is present (CI or Vercel build); otherwise the config
+ * is returned untouched, so local builds and previews never contact Sentry. Runtime reporting is gated by the DSN in
+ * src/lib/observability (no DSN means Sentry.init is never called).
+ */
+export default process.env.SENTRY_AUTH_TOKEN
+  ? withSentryConfig(nextConfig, {
+      ...(process.env.SENTRY_ORG ? { org: process.env.SENTRY_ORG } : {}),
+      ...(process.env.SENTRY_PROJECT ? { project: process.env.SENTRY_PROJECT } : {}),
+      authToken: process.env.SENTRY_AUTH_TOKEN,
+      silent: !process.env.CI,
+      widenClientFileUpload: true,
+    })
+  : nextConfig;
