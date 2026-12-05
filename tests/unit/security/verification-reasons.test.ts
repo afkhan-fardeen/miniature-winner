@@ -181,3 +181,54 @@ describe('service surfaces the reason', () => {
     expect(r.reason).toBe('token_expired');
   });
 });
+
+describe('myshopify.com -> primary domain', () => {
+  const redirect = (): FetchResult =>
+    page('', {
+      outcome: 'redirect_external',
+      status: 301,
+      url: 'https://seissense-gcc.myshopify.com/',
+      destination: 'https://gcc.seissense.com/',
+    });
+  it('follows to the store domain when the final page carries the exact token and reports it', async () => {
+    const calls: [string, string[]][] = [];
+    const f = async (u: string, hosts: string[]) => {
+      calls.push([u, hosts]);
+      return u.startsWith('https://gcc.seissense.com') ? page(tag) : redirect();
+    };
+    const r = await checkMetaTag({
+      host: 'seissense-gcc.myshopify.com',
+      token: TOKEN,
+      fetchHomepage: f,
+    });
+    expect(r).toEqual({ outcome: 'verified', detail: 'redirected_to=gcc.seissense.com' });
+    expect(calls[1]).toEqual(['https://gcc.seissense.com/', ['gcc.seissense.com']]);
+  });
+  it('does not verify when the destination lacks the tag or has a different token', async () => {
+    const wrong = `<head><meta name="klyroo-site-verification" content="${generateVerificationToken()}"></head>`;
+    for (const body of ['<head></head>', wrong]) {
+      const f = async (u: string) => (u.startsWith('https://gcc.') ? page(body) : redirect());
+      const r = await checkMetaTag({
+        host: 'seissense-gcc.myshopify.com',
+        token: TOKEN,
+        fetchHomepage: f,
+      });
+      expect(r).toEqual({ outcome: 'inconclusive', detail: 'redirect_external' });
+    }
+  });
+  it('ignores non-https destinations and a destination that redirects again', async () => {
+    const http = async () =>
+      page('', {
+        outcome: 'redirect_external',
+        status: 301,
+        destination: 'http://gcc.seissense.com/',
+      });
+    expect(
+      (await checkMetaTag({ host: 'a.myshopify.com', token: TOKEN, fetchHomepage: http })).outcome,
+    ).toBe('inconclusive');
+    const chain = async () => redirect();
+    expect(
+      (await checkMetaTag({ host: 'a.myshopify.com', token: TOKEN, fetchHomepage: chain })).outcome,
+    ).toBe('inconclusive');
+  });
+});

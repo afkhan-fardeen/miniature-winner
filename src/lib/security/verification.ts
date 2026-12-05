@@ -146,6 +146,28 @@ async function checkMetaOnce(
   fetchHomepage: HomepageFetcher,
 ): Promise<CheckResult & { final?: string }> {
   const r = await fetchHomepage(url, hosts);
+  let redirectedTo: string | undefined;
+  if (r.ok && r.outcome === 'redirect_external' && r.destination) {
+    // The entered host (e.g. a myshopify.com handle) redirects to the store's own domain. Follow it
+    // once, SSRF-guarded as usual with only that host allowed; it only counts if the exact token tag
+    // is on the final page, which only the store's owner can place.
+    try {
+      const d = new URL(r.destination);
+      if (d.protocol === 'https:') {
+        const dest = normaliseHostname(d.hostname);
+        const r2 = await fetchHomepage(d.toString(), [dest]);
+        if (r2.ok && r2.outcome !== 'redirect_external') {
+          if (extractVerificationMetas(r2.body).some((c) => tokensEqual(c, token))) {
+            return { outcome: 'verified', detail: `redirected_to=${dest}` };
+          }
+          redirectedTo = dest;
+        }
+      }
+    } catch {
+      /* fall through to the original redirect_external result */
+    }
+  }
+  if (redirectedTo) return { outcome: 'inconclusive', detail: 'redirect_external' };
   if (!r.ok) return { outcome: 'inconclusive', detail: r.reason };
   if (extractVerificationMetas(r.body).some((c) => tokensEqual(c, token))) {
     return { outcome: 'verified' };
