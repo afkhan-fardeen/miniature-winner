@@ -26,10 +26,14 @@ Deviations, gaps and requests found while building `src/lib/engine`. The plan in
 
 ### Not implemented (open)
 
-- Global (cross-site) mass-failure breaker (URL-08). The per-site `SITE.UNREACHABLE` collapse is done (`breaker.ts`: at least 3 URL checks and at least 50% of the site's URL checks failing with 5xx or timeouts inside the burst window). `shouldCollapse` (more than 5 same-code issues) is still not wired. The control-probe canary is an injected `deps.canary` hook with no default probes.
+- Global (cross-site) breaker is DONE (`src/lib/engine/canary.ts`: control probes, trip at 60% of 5+ sites, 10 min hold). The per-site `SITE.UNREACHABLE` collapse is done (`breaker.ts`: at least 3 URL checks and at least 50% of the site's URL checks failing with 5xx or timeouts inside the burst window). `shouldCollapse` (more than 5 same-code issues) is still not wired. The control-probe canary is an injected `deps.canary` hook with no default probes.
 - Site states `degraded` and `needs_attention` from blocked rate (needs a column or table).
-- `/collections.json`, conditional requests (ETag) for sitemaps and images, and the random sample of 20 URLs after a sitemap anomaly.
+- `/collections.json` is now ingested. Still open: conditional requests (ETag) for sitemaps and images, and the random sample of 20 URLs after a sitemap anomaly.
 - Merchant ignore rules by scope (code site-wide, field) and "mark expected" for redirects beyond writing a new `redirect_snapshots` row. An ignored issue that clears stays Ignored (the DB forbids Ignored to Resolved).
 - A blocked confirmation attempt is not re-enqueued; the regular schedule retries.
-- Dead-man's switch ping from the tick (needs a fetch; add via a justified disable).
+- Dead-man's switch ping is DONE (`HEARTBEAT_URL`).
 - Vercel specifics to verify: the self-call origin for worker fan-out may sit behind deployment protection (verify bypass header), and the cron `Authorization` header format (verify).
+
+### Hobby limits and discovery (A15)
+
+Worker `maxDuration = 60`, claims stop at 25 s, unstarted jobs are returned at 50 s; `JOBS_PER_WORKER` 150; tick drains at most 100 emails; optional tick jobs skip after 30 s. `vercel.json` pins `hnd1`. Discovery: `startFirstScan` creates the sitemap check and products job; products pages chain to `/collections.json`; blocked or empty feeds mean sitemap-only mode (`system_flags.discovery.<site_id>`). The D7 URL cap is pooled per organisation in `app.apply_url_cap`.

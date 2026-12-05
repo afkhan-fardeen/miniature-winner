@@ -14,7 +14,7 @@ Changes needed outside A4 paths, plus deviations from 08-notifications-billing.m
 | `subscriptions.provider_modified_at`, `grace_until`                                                        | Out-of-order protection and grace expiry                         | Out-of-order uses `webhook_events.payload.data.modified_at` of processed events. Grace expiry is NOT automated: a job must move `grace` -> `restricted` 7 days after the `past_due` event (needs a column or a ledger query) |
 | `billing` role cannot insert into `alerts_outbox` or read `sites`                                          | Owner mail after webhook, excess-site list                       | Polar route sends notices through the engine pool (`enqueueAlert`). Alternative: grant insert on alerts_outbox to billing                                                                                                    |
 | Quarantine table (BIL-09)                                                                                  | Unknown customer                                                 | Ledger row `status='ignored', error='unknown_customer'` plus operator alert hook; payload retained for 90 days                                                                                                               |
-| Nightly Polar reconciliation job                                                                           | Plan requires it                                                 | Not implemented (needs Polar list-subscriptions call); belongs on the tick                                                                                                                                                   |
+| Nightly Polar reconciliation job                                                                           | Plan requires it                                                 | DONE in `src/lib/billing/reconcile.ts`, daily from the tick, fail closed                                                                                                                                                     |
 
 ### Integration contract for the tick route and engine
 
@@ -31,3 +31,7 @@ Changes needed outside A4 paths, plus deviations from 08-notifications-billing.m
 - `customer.state_changed` and `order.refunded` are stored only; refunds still need manual review.
 - Notices are sent after the webhook transaction commits; a failure there is not retried (event already processed).
 - Templates are plain TS string renderers, not react-email (no dependency added).
+
+### Invitations (A15)
+
+`payload.only_to = true` sends only to `payload.to` (never owners or admins). The `invite` template links to `/invite?token=...`; the UI must serve that page (`members.preview`, `members.accept`).
