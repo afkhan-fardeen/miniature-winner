@@ -51,7 +51,7 @@ export async function pingHeartbeat(
   }
   if (u.protocol !== 'https:') return false;
   try {
-    // eslint-disable-next-line no-restricted-syntax -- operator-configured monitoring endpoint, not a merchant URL
+    // operator-configured monitoring endpoint (https only), not a merchant URL
     const res = await fetchImpl(u, {
       method: 'GET',
       redirect: 'error',
