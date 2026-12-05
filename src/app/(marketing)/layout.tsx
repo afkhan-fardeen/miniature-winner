@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { hostConfigFromEnv } from '@/lib/auth';
-import { Logo } from '@/ui';
+import { Logo, ThemeScript, ThemeToggle } from '@/ui';
 import styles from './marketing.module.css';
 
 /** Static marketing shell for watch.useklyroo.com. No cookies or headers, so pages prerender. */
@@ -9,6 +9,7 @@ export default function MarketingLayout({ children }: { children: ReactNode }) {
   const { appUrl } = hostConfigFromEnv();
   return (
     <div className={styles.page}>
+      <ThemeScript />
       <a href="#main" className="kw-skip">
         Skip to content
       </a>
@@ -24,6 +25,9 @@ export default function MarketingLayout({ children }: { children: ReactNode }) {
             <Link href="/docs/verify-domain" className={styles.navHide}>
               Docs
             </Link>
+            <span className={styles.navHide}>
+              <ThemeToggle compact />
+            </span>
             <a href={`${appUrl}/login`}>Log in</a>
             <a href={`${appUrl}/signup`} className={styles.cta}>
               Monitor my store
@@ -80,6 +84,9 @@ export default function MarketingLayout({ children }: { children: ReactNode }) {
                 </li>
               </ul>
             </nav>
+          </div>
+          <div className={styles.footTheme}>
+            <ThemeToggle />
           </div>
           <p className={styles.legalLine}>
             <span>A Klyroo product.</span>

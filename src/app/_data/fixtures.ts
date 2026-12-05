@@ -126,14 +126,35 @@ function seedIssues(siteId: string, rs: ResourceView[]): IssueView[] {
         { label: 'Final status', value: '404' },
         { label: 'Response time', value: '212 ms' },
       ],
-      attempts: [
-        { at: iso((n * 3 + 6) * MIN), result: '404' },
-        { at: iso(n * 3 * MIN), result: '404 (confirmed after retry)' },
-      ],
+      attempts: attemptsFor(kind, n, extra),
       history: [{ at: iso((n * 47 + 30) * MIN), text: 'Detected and confirmed' }],
       isWatchlisted: res.isWatchlisted,
       ...extra,
     };
+  };
+  // Attempt wording must match the check kind (a title change is not a 404).
+  const attemptsFor = (
+    kind: CheckCode,
+    n: number,
+    e: Partial<IssueView>,
+  ): IssueView['attempts'] => {
+    const first = iso((n * 3 + 6) * MIN);
+    const last = iso(n * 3 * MIN);
+    const lines: Record<CheckCode, [string, string]> = {
+      URL: ['Returned 500', 'Returned 500 (confirmed after retry)'],
+      IMG: ['Image returned 404', 'Image returned 404 (confirmed after retry)'],
+      PRS: ['Page returned 404', 'Page returned 404 (confirmed after retry)'],
+      RDR: ['Redirected to a new destination', 'Same new destination (confirmed after retry)'],
+      SEO: [
+        `${e.after ? 'Page loaded (200), content differs from baseline' : 'Page loaded (200)'}`,
+        'Same content on recheck (confirmed)',
+      ],
+    };
+    const [a, b] = lines[kind];
+    return [
+      { at: first, result: a },
+      { at: last, result: b },
+    ];
   };
   const list: IssueView[] = [
     base(1, 'PRS', 'critical', 'new', 'Watchlist product returns 404', '/products/black-leggings'),
@@ -148,6 +169,10 @@ function seedIssues(siteId: string, rs: ResourceView[]): IssueView[] {
         evidence: [
           { label: 'Last in sitemap', value: '3 hours ago' },
           { label: 'Final status', value: '200' },
+        ],
+        attempts: [
+          { at: iso(24 * MIN), result: 'Not listed in sitemap (page still returns 200)' },
+          { at: iso(6 * MIN), result: 'Still not listed in sitemap (confirmed after retry)' },
         ],
       },
     ),

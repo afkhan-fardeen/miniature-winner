@@ -13,18 +13,19 @@
     justify-content: space-between;
     gap: 32px;
     padding: 40px 48px;
-    color: #fff;
+    color: var(--kw-ink);
     background:
-      radial-gradient(90% 60% at 100% 0%, rgb(143 141 255 / 0.5), transparent 60%),
-      radial-gradient(70% 50% at 0% 100%, rgb(58 54 214 / 0.55), transparent 60%), #14143a;
+      radial-gradient(90% 60% at 100% 0%, rgb(58 54 214 / 0.1), transparent 60%),
+      var(--kw-surface-2);
+    border-inline-end: 1px solid var(--kw-line);
   }
   .panel::before {
     content: '';
     position: absolute;
     inset: 0;
     background:
-      linear-gradient(rgb(255 255 255 / 0.05) 1px, transparent 1px) 0 0 / 100% 40px,
-      linear-gradient(90deg, rgb(255 255 255 / 0.05) 1px, transparent 1px) 0 0 / 40px 100%;
+      linear-gradient(var(--kw-hover) 1px, transparent 1px) 0 0 / 100% 40px,
+      linear-gradient(90deg, var(--kw-hover) 1px, transparent 1px) 0 0 / 40px 100%;
     mask-image: linear-gradient(to bottom, #000, transparent 80%);
     pointer-events: none;
   }
@@ -32,7 +33,7 @@
     position: relative;
   }
   .panelBrand {
-    color: #fff;
+    color: var(--kw-ink);
     text-decoration: none;
     display: inline-flex;
   }
@@ -41,13 +42,13 @@
     font-size: clamp(28px, 3.4vw, 42px);
     line-height: 1.08;
     letter-spacing: -0.035em;
-    font-weight: 740;
-    color: #fff;
+    font-weight: 300;
+    color: var(--kw-ink);
     max-inline-size: 16ch;
   }
   .panelLead {
     margin: 14px 0 0;
-    color: #cfcff0;
+    color: var(--kw-ink-2);
     max-inline-size: 40ch;
     font-size: 16px;
     line-height: 25px;
@@ -66,9 +67,9 @@
     gap: 12px;
     padding: 10px 14px;
     border-radius: var(--kw-r-md);
-    background: rgb(255 255 255 / 0.08);
-    border: 1px solid rgb(255 255 255 / 0.12);
-    backdrop-filter: blur(6px);
+    background: var(--kw-surface);
+    border: 1px solid var(--kw-line);
+    box-shadow: var(--kw-shadow-1);
     font-size: 14px;
     animation: rise 500ms var(--kw-ease) both;
     animation-delay: calc(var(--i) * 120ms + 150ms);
@@ -76,7 +77,7 @@
   .miniFeed code {
     font-family: var(--kw-font-mono);
     font-size: 12px;
-    color: #cfcff0;
+    color: var(--kw-ink-2);
     margin-inline-start: auto;
   }
   @keyframes rise {
@@ -91,7 +92,7 @@
     align-items: center;
     margin: 0;
     font-size: 14px;
-    color: #cfcff0;
+    color: var(--kw-ink-2);
   }
   .formCol {
     display: grid;
@@ -113,7 +114,7 @@
     font-size: 32px;
     line-height: 1.1;
     letter-spacing: -0.03em;
-    font-weight: 720;
+    font-weight: 300;
   }
   .title:focus {
     outline: none;
@@ -168,5 +169,13 @@
       place-items: start center;
       padding-block: 28px;
     }
+  }
+}
+
+@layer product {
+  .themeRow {
+    display: flex;
+    justify-content: center;
+    margin-block-start: 16px;
   }
 }

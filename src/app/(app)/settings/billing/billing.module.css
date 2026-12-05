@@ -28,7 +28,7 @@
   .tag {
     font-family: var(--kw-font-text);
     font-size: 12px;
-    font-weight: 650;
+    font-weight: 500;
     padding: 2px 9px;
     border-radius: 999px;
     background: var(--kw-accent-fill);
@@ -38,7 +38,7 @@
     margin: 4px 0 0;
     font-family: var(--kw-font-display);
     font-size: 38px;
-    font-weight: 750;
+    font-weight: 300;
     letter-spacing: -0.04em;
     line-height: 1.1;
   }
@@ -76,7 +76,7 @@
     margin: 0;
     font-family: var(--kw-font-display);
     font-size: 30px;
-    font-weight: 720;
+    font-weight: 300;
     letter-spacing: -0.03em;
   }
   @media (max-width: 800px) {

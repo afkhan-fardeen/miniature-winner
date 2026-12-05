@@ -1,23 +1,20 @@
 import './globals.css';
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
-import { Bricolage_Grotesque, Instrument_Sans } from 'next/font/google';
+import { Inter } from 'next/font/google';
 import { Providers } from './providers';
 
-// Self-hosted at build time (no runtime request to Google); two variable files, size-adjusted fallbacks.
-const display = Bricolage_Grotesque({
+// One thin, refined family: Inter, self-hosted at build time (no runtime request to Google), variable
+// weight and optical size, size-adjusted fallback so there is no layout shift.
+const text = Inter({
   subsets: ['latin'],
-  variable: '--font-display',
+  variable: '--font-text',
   display: 'swap',
   axes: ['opsz'],
 });
-const text = Instrument_Sans({ subsets: ['latin'], variable: '--font-text', display: 'swap' });
 
 export const viewport = {
-  themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#f1f1ed' },
-    { media: '(prefers-color-scheme: dark)', color: '#0e0f12' },
-  ],
+  themeColor: '#fafaf8',
 };
 
 export const metadata: Metadata = {
@@ -51,7 +48,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className={`${display.variable} ${text.variable}`}>
+    <html lang="en" suppressHydrationWarning className={text.variable}>
       <body>
         <Providers>{children}</Providers>
       </body>

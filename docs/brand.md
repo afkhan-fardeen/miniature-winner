@@ -1,13 +1,13 @@
 ## Klyroo Watch brand guide
 
-Klyroo Watch looks like a calm, confident ops console for merchants: warm neutrals, one ultramarine accent, dense and readable data. The living version of this guide is `/dev/brand-style` (blocked in production like `/dev/ui`); tokens live in `src/app/globals.css`.
+Klyroo Watch looks like a calm, light, airy ops console for merchants: near-white surfaces with hairline borders, thin refined type, one ultramarine accent used sparingly, dense and readable data. Light is the default regardless of OS; System and Dark are opt-in through the theme toggle (stored in `localStorage` key `kw-theme`, applied before first paint by `ThemeScript`). The living version of this guide is `/dev/brand-style` (blocked in production like `/dev/ui`); tokens live in `src/app/globals.css`.
 
 ### Logo
 
 | Item                | Rule                                                                                                                                                             |
 | ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Mark                | A lens ring open at the upper right with a sweep hand and centre dot. Reads as a radar sweep over a storefront and as a clock hand. Three shapes, holds at 16 px |
-| Wordmark            | "Klyroo" in Bricolage Grotesque 800, "Watch" 400 at 78% opacity                                                                                                  |
+| Wordmark            | "Klyroo" in Inter 500, "Watch" in Inter 300                                                                                                                      |
 | Parent relationship | Klyroo is the parent, Watch the product. Footers and the auth panel add the line "A Klyroo product."                                                             |
 | Variants            | Tile (accent tile, white glyph), glyph (currentColor, mono and dark use), reverse (`#f2f1ee`)                                                                    |
 | Files               | `public/icon.svg`, `public/brand/logo-light.svg`, `logo-dark.svg`, `logo-mark-mono.svg`, `logo-mark-reverse.svg`; React: `Logo`, `LogoMark` from `@/ui`          |
@@ -23,18 +23,18 @@ Klyroo Watch looks like a calm, confident ops console for merchants: warm neutra
 | PNG 192, 512, maskable 512 | `public/icon-192.png`, `icon-512.png`, `icon-maskable-512.png`                                           |
 | Apple touch icon (180)     | `public/apple-touch-icon.png`                                                                            |
 | Web manifest               | `public/site.webmanifest` (theme colour `#3a36d6`)                                                       |
-| Theme colour               | `viewport.themeColor` in `src/app/layout.tsx`, light `#f1f1ed`, dark `#0e0f12`                           |
+| Theme colour               | `viewport.themeColor` in `src/app/layout.tsx`, `#fafaf8` (light default)                                 |
 | Share images 1200 by 630   | `public/og/default.png`, `home.png`, `pricing.png`, wired through Next metadata (`openGraph`, `twitter`) |
 
 ### Colour
 
-Values are light then dark. Both themes follow the OS through `light-dark()`, so there is no script and no flash.
+Values are light then dark. Every token is a `light-dark()` pair; `color-scheme` on `<html>` picks the side. Light is the default; Dark and System are opt-in via `data-kw-theme`, set before first paint by `ThemeScript`.
 
 | Token                    | Light                             | Dark                              | Use                         |
 | ------------------------ | --------------------------------- | --------------------------------- | --------------------------- |
-| `--kw-bg`                | `#f1f1ed`                         | `#0e0f12`                         | Page                        |
+| `--kw-bg`                | `#fafaf8`                         | `#0e0f12`                         | Page                        |
 | `--kw-surface`           | `#ffffff`                         | `#17181c`                         | Cards                       |
-| `--kw-ink` / `-2` / `-3` | `#17171a` / `#4d4d55` / `#6b6b74` | `#f2f1ee` / `#b4b4bc` / `#8f8f99` | Text                        |
+| `--kw-ink` / `-2` / `-3` | `#0f0f12` / `#3a3a42` / `#55555e` | `#f2f1ee` / `#b4b4bc` / `#8f8f99` | Text                        |
 | `--kw-accent`            | `#3a36d6`                         | `#8f8dff`                         | Links, focus, key marks     |
 | `--kw-accent-fill`       | `#3a36d6`                         | `#5b58ee`                         | Primary button (white text) |
 | Critical fg / bg / mark  | `#b42318` / `#fdecea` / `#d92d20` | `#ffa79e` / `#3a1714` / `#ff6b5e` | Severity Critical           |
@@ -46,13 +46,12 @@ Contrast is enforced by `tests/unit/ui/brand.test.ts`: 4.5:1 for text pairs, 3:1
 
 ### Type
 
-| Role    | Face                                             | Notes                                                                 |
-| ------- | ------------------------------------------------ | --------------------------------------------------------------------- |
-| Display | Bricolage Grotesque variable (optical size axis) | Headings, big numbers, wordmark. Tight tracking (-0.015em to -0.04em) |
-| Text    | Instrument Sans variable                         | Body and UI. 14 px app, 16 px marketing                               |
-| Mono    | System monospace                                 | Paths, record values, kind tags                                       |
+| Role   | Face                               | Notes                                                                                                                                                           |
+| ------ | ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Family | Inter variable (optical size axis) | One family for everything. Body 300, UI labels 400, headings 300 with tight tracking (-0.02em to -0.04em). 500 is the maximum, for tiny labels and the wordmark |
+| Mono   | System monospace                   | Paths, record values, kind tags                                                                                                                                 |
 
-Self-hosted with `next/font/google` (downloaded at build, served from `/_next/static`), `font-display: swap`, size-adjusted fallbacks, two font files. Tabular numerals everywhere data appears.
+Self-hosted with `next/font/google` (downloaded at build, served from `/_next/static`), `font-display: swap`, size-adjusted fallback, one font file. Tabular numerals everywhere data appears.
 
 ### Spacing, radius, elevation, motion
 

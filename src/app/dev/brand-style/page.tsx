@@ -66,11 +66,11 @@ const ICONS: IconName[] = [
 ];
 const ILLUS: IllustrationKind[] = ['clear', 'empty', 'scanning', 'nomatch', 'error', 'notfound'];
 const SCALE: [string, string, string][] = [
-  ['Display', 'clamp(36px, 5.2vw, 60px) / 1.02, 750, -0.04em', 'var(--kw-font-display)'],
-  ['Heading 1', '32px / 1.12, 700, -0.025em', 'var(--kw-font-display)'],
-  ['Heading 2', '24px / 1.2, 700, -0.025em', 'var(--kw-font-display)'],
-  ['Heading 3', '18px / 24px, 650', 'var(--kw-font-display)'],
-  ['Body', '14px / 20px (app), 16px / 26px (marketing)', 'var(--kw-font-text)'],
+  ['Display', 'clamp(36px, 5.2vw, 60px) / 1.02, 300, -0.04em', 'var(--kw-font-display)'],
+  ['Heading 1', '32px / 1.12, 300, -0.025em', 'var(--kw-font-display)'],
+  ['Heading 2', '24px / 1.2, 300, -0.02em', 'var(--kw-font-display)'],
+  ['Heading 3', '18px / 24px, 400', 'var(--kw-font-display)'],
+  ['Body', '15px / 22px, 300 (app), 16px / 26px (marketing)', 'var(--kw-font-text)'],
   ['Small', '13px / 18px', 'var(--kw-font-text)'],
   ['Mono', '12.5px / 19px, system monospace', 'var(--kw-font-mono)'],
 ];
@@ -163,7 +163,7 @@ export default function BrandStyle() {
         </div>
         <div style={{ overflowX: 'auto' }}>
           <table className={styles.tbl}>
-            <caption style={{ textAlign: 'start', padding: '8px 0', fontWeight: 650 }}>
+            <caption style={{ textAlign: 'start', padding: '8px 0', fontWeight: 500 }}>
               Contrast ratios (WCAG 2.2). Text needs 4.5:1, icons and bars 3:1.
             </caption>
             <thead>
@@ -195,10 +195,9 @@ export default function BrandStyle() {
       <section className={styles.sec} aria-labelledby="type">
         <h2 id="type">Typography</h2>
         <p className={styles.note}>
-          Display: Bricolage Grotesque (variable, optical size axis) for headings, numbers and the
-          wordmark. Text: Instrument Sans for everything else. Both self-hosted through next/font
-          with size-adjusted fallbacks, so nothing shifts when they load. Data uses tabular
-          numerals.
+          One family: Inter (variable, optical size axis), self-hosted through next/font with a
+          size-adjusted fallback, so nothing shifts when it loads. Body 300, UI labels 400, headings
+          300 with tight tracking, 500 at most. Data uses tabular numerals.
         </p>
         {SCALE.map(([n, spec, fam]) => (
           <div key={n} className={styles.specimen}>
@@ -208,7 +207,12 @@ export default function BrandStyle() {
                 style={{
                   fontFamily: fam,
                   fontSize: SIZE[n],
-                  fontWeight: n.startsWith('Head') || n === 'Display' ? 700 : 400,
+                  fontWeight:
+                    n === 'Display' || n.startsWith('Heading 1') || n.startsWith('Heading 2')
+                      ? 300
+                      : n === 'Heading 3'
+                        ? 400
+                        : 300,
                   letterSpacing: n === 'Display' ? '-0.04em' : undefined,
                   lineHeight: 1.15,
                 }}

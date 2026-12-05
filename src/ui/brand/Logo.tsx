@@ -68,12 +68,12 @@ export function Logo({
           fontSize: size * 0.68,
           lineHeight: 1,
           letterSpacing: '-0.02em',
-          fontWeight: 800,
+          fontWeight: 500,
           whiteSpace: 'nowrap',
         }}
       >
         Klyroo
-        <span style={{ fontWeight: 400, opacity: 0.78 }}> Watch</span>
+        <span style={{ fontWeight: 300 }}> Watch</span>
         {showParent ? <span className="kw-sr-only"> by Klyroo</span> : null}
       </span>
     </span>

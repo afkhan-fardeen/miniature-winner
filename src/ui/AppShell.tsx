@@ -6,6 +6,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { FormDialog } from './FormDialog';
 import { Icon, type IconName } from './brand/Icon';
 import { Logo } from './brand/Logo';
+import { ThemeToggle } from './ThemeToggle';
 import styles from './ui.module.css';
 
 export interface NavItem {
@@ -324,6 +325,7 @@ export function AppShell({
             </span>
             <span className={styles.accountMail}>{email}</span>
           </div>
+          <ThemeToggle />
           {account}
         </nav>
       </aside>

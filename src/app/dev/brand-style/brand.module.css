@@ -78,15 +78,15 @@
   }
   .tbl th {
     color: var(--kw-ink-3);
-    font-weight: 600;
+    font-weight: 500;
   }
   .pass {
     color: var(--kw-ok-fg);
-    font-weight: 650;
+    font-weight: 500;
   }
   .fail {
     color: var(--kw-crit-fg);
-    font-weight: 650;
+    font-weight: 500;
   }
   .specimen {
     display: grid;

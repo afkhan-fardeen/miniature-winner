@@ -219,7 +219,7 @@ test.describe('brand assets (BRAND-01)', () => {
       'content',
       /og\/home\.png/,
     );
-    await expect(page.locator('meta[name="theme-color"]')).toHaveCount(2);
+    await expect(page.locator('meta[name="theme-color"]')).toHaveCount(1);
   });
 
   test('home has a product preview, five check kinds and the D7 plans', async ({ page }) => {
@@ -238,4 +238,40 @@ test.describe('brand assets (BRAND-01)', () => {
       await expect(page.getByRole('heading', { name: p, exact: true })).toBeVisible();
     }
   });
+});
+
+test.describe('theme (default light, runtime toggle)', () => {
+  test.use({ colorScheme: 'dark' });
+  test('light by default regardless of OS, toggle persists without a flash', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.locator('html')).not.toHaveAttribute('data-kw-theme', /dark|system/);
+    expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe(
+      'rgb(250, 250, 248)',
+    );
+    // Retry the click: it may land before hydration attaches the handler.
+    await expect(async () => {
+      await page.getByRole('radio', { name: 'Dark' }).last().click();
+      await expect(page.locator('html')).toHaveAttribute('data-kw-theme', 'dark', { timeout: 500 });
+    }).toPass();
+    await page.reload();
+    // The pre-paint script applies the stored choice before hydration.
+    await expect(page.locator('html')).toHaveAttribute('data-kw-theme', 'dark');
+    await expect(page.getByRole('radio', { name: 'Dark' }).last()).toHaveAttribute(
+      'aria-checked',
+      'true',
+    );
+    await page.getByRole('radio', { name: 'System' }).last().click();
+    await expect(page.locator('html')).toHaveAttribute('data-kw-theme', 'system');
+  });
+});
+
+test('marketing pages do not scroll horizontally at 360px', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 780 });
+  for (const path of ['/', '/pricing', '/docs/verify-domain', '/login']) {
+    await page.goto(path);
+    const over = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(over, path).toBeLessThanOrEqual(0);
+  }
 });

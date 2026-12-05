@@ -7,7 +7,7 @@ import { addSiteAction, type FormState } from '../../actions';
 export function AddSiteForm({ initialDomain, usage }: { initialDomain: string; usage?: string }) {
   const [state, action] = useActionState<FormState, FormData>(addSiteAction, {});
   return (
-    <form action={action} style={{ display: 'grid', gap: 14, maxInlineSize: 480 }} noValidate>
+    <form action={action} style={{ display: 'grid', gap: 16 }} noValidate>
       <FormError>{state.error}</FormError>
       <Input
         label="Store domain"

@@ -70,7 +70,7 @@
     font-weight: 400;
   }
   .tableView thead th {
-    font-weight: 600;
+    font-weight: 500;
   }
 
   .hero {
@@ -108,7 +108,7 @@
   .eyebrow {
     margin: 0;
     font-size: 12px;
-    font-weight: 650;
+    font-weight: 500;
     letter-spacing: 0.08em;
     text-transform: uppercase;
     color: var(--kw-ink-3);
@@ -117,7 +117,7 @@
     margin: 0;
     font-family: var(--kw-font-display);
     font-size: clamp(20px, 2.6vw, 26px);
-    font-weight: 650;
+    font-weight: 300;
     letter-spacing: -0.02em;
     line-height: 1.2;
   }
@@ -126,7 +126,7 @@
     align-items: center;
     gap: 4px;
     font-size: 13px;
-    font-weight: 600;
+    font-weight: 500;
     padding: 2px 8px;
     border-radius: 999px;
   }
@@ -148,7 +148,7 @@
     display: inline-flex;
     align-items: center;
     color: var(--kw-accent);
-    font-weight: 600;
+    font-weight: 500;
   }
   .why ul {
     margin: 4px 0 0;
@@ -191,7 +191,7 @@
   }
   .monState {
     font-size: 12px;
-    font-weight: 600;
+    font-weight: 500;
     padding: 2px 9px;
     border-radius: 999px;
     background: var(--kw-ok-bg);

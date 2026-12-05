@@ -183,9 +183,40 @@ export default async function OverviewPage({ params }: { params: Promise<{ siteI
           />
         </StatGrid>
         <Split>
-          <Card title="Checks in the last 7 days">
-            <ActivityChart data={o.checks7d} />
-          </Card>
+          <Stack>
+            <Card title="Checks in the last 7 days">
+              <ActivityChart data={o.checks7d} />
+            </Card>
+            <Card title="Recent activity">
+              {o.activity.length === 0 ? (
+                <p>No data yet.</p>
+              ) : (
+                <Timeline
+                  items={o.activity.map((a) => ({
+                    id: a.id,
+                    at: a.at,
+                    tone: tone(a.text),
+                    icon:
+                      tone(a.text) === 'ok'
+                        ? 'check'
+                        : tone(a.text) === 'crit'
+                          ? 'critical'
+                          : 'info',
+                    text: a.issueId ? (
+                      <Link
+                        className={styles.activityLink}
+                        href={`/sites/${siteId}/issues/${a.issueId}`}
+                      >
+                        {a.text}
+                      </Link>
+                    ) : (
+                      a.text
+                    ),
+                  }))}
+                />
+              )}
+            </Card>
+          </Stack>
           <Stack>
             <Card title="Active issues by severity">
               <SeverityBar critical={counts.critical} warning={counts.warning} info={info} />
@@ -212,31 +243,6 @@ export default async function OverviewPage({ params }: { params: Promise<{ siteI
             </Card>
           </Stack>
         </Split>
-        <Card title="Recent activity">
-          {o.activity.length === 0 ? (
-            <p>No data yet.</p>
-          ) : (
-            <Timeline
-              items={o.activity.map((a) => ({
-                id: a.id,
-                at: a.at,
-                tone: tone(a.text),
-                icon:
-                  tone(a.text) === 'ok' ? 'check' : tone(a.text) === 'crit' ? 'critical' : 'info',
-                text: a.issueId ? (
-                  <Link
-                    className={styles.activityLink}
-                    href={`/sites/${siteId}/issues/${a.issueId}`}
-                  >
-                    {a.text}
-                  </Link>
-                ) : (
-                  a.text
-                ),
-              }))}
-            />
-          )}
-        </Card>
       </Stack>
     </>
   );

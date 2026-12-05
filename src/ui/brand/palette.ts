@@ -5,12 +5,12 @@
 export type Pair = { light: string; dark: string };
 
 export const PALETTE = {
-  bg: { light: '#f1f1ed', dark: '#0e0f12' },
+  bg: { light: '#fafaf8', dark: '#0e0f12' },
   surface: { light: '#ffffff', dark: '#17181c' },
-  surface2: { light: '#f7f7f4', dark: '#1d1e23' },
-  ink: { light: '#17171a', dark: '#f2f1ee' },
-  ink2: { light: '#4d4d55', dark: '#b4b4bc' },
-  ink3: { light: '#6b6b74', dark: '#8f8f99' },
+  surface2: { light: '#f6f6f3', dark: '#1d1e23' },
+  ink: { light: '#0f0f12', dark: '#f2f1ee' },
+  ink2: { light: '#3a3a42', dark: '#b4b4bc' },
+  ink3: { light: '#55555e', dark: '#8f8f99' },
   accent: { light: '#3a36d6', dark: '#8f8dff' },
   accentFill: { light: '#3a36d6', dark: '#5b58ee' },
   accentSoft: { light: '#ecebff', dark: '#1f2048' },

@@ -251,7 +251,7 @@ export function Meter({ label, value, max }: { label: string; value: number; max
   return (
     <div>
       <div className={styles.row} style={{ justifyContent: 'space-between' }}>
-        <span style={{ fontWeight: 600 }}>{label}</span>
+        <span style={{ fontWeight: 500 }}>{label}</span>
         <span style={{ color: 'var(--kw-ink-2)' }}>
           {value.toLocaleString('en-GB')} of {max.toLocaleString('en-GB')}
         </span>

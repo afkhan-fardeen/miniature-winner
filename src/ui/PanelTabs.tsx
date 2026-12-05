@@ -69,7 +69,7 @@ export function PanelTabs({
             onClick={() => setValue(t.value)}
             onKeyDown={(e) => onKey(e, i)}
             className={`${styles.linkButton} ${value === t.value ? styles.linkButtonPrimary : ''}`}
-            style={{ cursor: 'pointer', font: 'inherit', fontWeight: 600 }}
+            style={{ cursor: 'pointer', font: 'inherit', fontWeight: 500 }}
           >
             {t.label}
           </button>

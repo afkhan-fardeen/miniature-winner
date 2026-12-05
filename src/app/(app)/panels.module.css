@@ -1,0 +1,276 @@
+@layer product {
+  /* Shared building blocks for account, organisation, help, add-site, notifications and scan. */
+  .profile {
+    display: flex;
+    align-items: center;
+    gap: var(--kw-s4);
+  }
+  .bigAvatar {
+    display: grid;
+    place-items: center;
+    flex: none;
+    inline-size: 52px;
+    block-size: 52px;
+    border-radius: 50%;
+    background: var(--kw-accent-soft);
+    color: var(--kw-accent-strong);
+    font-size: 20px;
+    font-weight: 400;
+  }
+  .profile strong {
+    display: block;
+    font-weight: 400;
+    font-size: 17px;
+  }
+  .profile small {
+    color: var(--kw-ink-2);
+    font-size: 14px;
+  }
+  .rows {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .rows > li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: var(--kw-s3) var(--kw-s4);
+    padding-block: 14px;
+    border-block-start: 1px solid var(--kw-line);
+  }
+  .rows > li:first-child {
+    border-block-start: 0;
+    padding-block-start: 0;
+  }
+  .rows > li:last-child {
+    padding-block-end: 0;
+  }
+  .rowText {
+    flex: 1 1 220px;
+    min-inline-size: 0;
+    display: grid;
+    gap: 2px;
+  }
+  .rowText strong {
+    font-weight: 400;
+  }
+  .muted {
+    color: var(--kw-ink-2);
+    font-size: 14px;
+    margin: 0;
+  }
+  .twoCol {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    gap: var(--kw-s4);
+    align-items: start;
+  }
+  .helpGrid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: var(--kw-s4);
+  }
+  .helpCard {
+    display: grid;
+    gap: var(--kw-s3);
+    align-content: start;
+  }
+  .helpIcon {
+    display: grid;
+    place-items: center;
+    inline-size: 36px;
+    block-size: 36px;
+    border-radius: var(--kw-r-md);
+    background: var(--kw-accent-soft);
+    color: var(--kw-accent-strong);
+  }
+  .helpCard h2 {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 400;
+  }
+  .helpCard p {
+    margin: 0;
+    color: var(--kw-ink-2);
+  }
+  .table {
+    inline-size: 100%;
+    border-collapse: collapse;
+  }
+  .table th {
+    text-align: start;
+    font-size: 12.5px;
+    font-weight: 400;
+    color: var(--kw-ink-2);
+    padding: 0 0 10px;
+    border-block-end: 1px solid var(--kw-line);
+  }
+  .table td {
+    padding-block: 14px;
+    border-block-end: 1px solid var(--kw-line);
+  }
+  .table tr:last-child td {
+    border-block-end: 0;
+  }
+  .who {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .miniAvatar {
+    display: grid;
+    place-items: center;
+    inline-size: 28px;
+    block-size: 28px;
+    border-radius: 50%;
+    background: var(--kw-surface-3);
+    color: var(--kw-ink);
+    font-size: 12px;
+  }
+  .steps {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: var(--kw-s4);
+    counter-reset: s;
+  }
+  .steps li {
+    counter-increment: s;
+    display: grid;
+    grid-template-columns: 28px 1fr;
+    gap: 12px;
+  }
+  .steps li::before {
+    content: counter(s);
+    display: grid;
+    place-items: center;
+    inline-size: 28px;
+    block-size: 28px;
+    border-radius: 50%;
+    border: 1px solid var(--kw-line-strong);
+    font-size: 13px;
+  }
+  .steps strong {
+    display: block;
+    font-weight: 400;
+  }
+  .steps span {
+    color: var(--kw-ink-2);
+    font-size: 14px;
+  }
+  .reassure {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    margin: var(--kw-s4) 0 0;
+    padding-block-start: var(--kw-s4);
+    border-block-start: 1px solid var(--kw-line);
+    color: var(--kw-ink-2);
+    font-size: 14px;
+  }
+  .reassure svg {
+    flex: none;
+    color: var(--kw-ok);
+  }
+  /* notifications */
+  .addRow {
+    display: flex;
+    gap: var(--kw-s2);
+    align-items: end;
+    flex-wrap: wrap;
+  }
+  .email {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+  .switches {
+    display: grid;
+  }
+  .switches > * {
+    padding-block: 14px;
+    border-block-start: 1px solid var(--kw-line);
+  }
+  .switches > *:first-child {
+    border-block-start: 0;
+    padding-block-start: 0;
+  }
+  /* scan */
+  .scanHead {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--kw-s4);
+    flex-wrap: wrap;
+    margin-block-end: var(--kw-s3);
+  }
+  .scanBig {
+    font-size: 40px;
+    font-weight: 300;
+    letter-spacing: -0.03em;
+    line-height: 1;
+  }
+  .bar {
+    block-size: 6px;
+    border-radius: 999px;
+    background: var(--kw-surface-3);
+    overflow: hidden;
+    margin-block-end: var(--kw-s5);
+  }
+  .barFill {
+    block-size: 100%;
+    background: var(--kw-accent-fill);
+    border-radius: inherit;
+    transition: inline-size 400ms var(--kw-ease);
+  }
+  .rows > li.stage {
+    display: grid;
+    flex-wrap: nowrap;
+    grid-template-columns: 24px 1fr auto;
+    align-items: center;
+    gap: 12px;
+  }
+  .dot {
+    display: grid;
+    place-items: center;
+    inline-size: 22px;
+    block-size: 22px;
+    border-radius: 50%;
+    border: 1px solid var(--kw-line-strong);
+    color: var(--kw-ink-2);
+  }
+  .dotRunning {
+    border-color: var(--kw-accent);
+    color: var(--kw-accent);
+    box-shadow: var(--kw-ring);
+  }
+  .dotDone {
+    background: var(--kw-ok-bg);
+    border-color: var(--kw-ok-line);
+    color: var(--kw-ok-fg);
+  }
+  .dotFailed {
+    background: var(--kw-crit-bg);
+    border-color: var(--kw-crit-line);
+    color: var(--kw-crit-fg);
+  }
+  .stageState {
+    font-size: 13.5px;
+    color: var(--kw-ink-2);
+  }
+  .doneBox {
+    display: grid;
+    gap: var(--kw-s3);
+    justify-items: start;
+  }
+  @media (max-width: 900px) {
+    .twoCol {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+}

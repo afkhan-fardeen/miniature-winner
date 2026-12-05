@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
-import { AppShell, Button, type NavItem, type ShellSite } from '@/ui';
+import { headers } from 'next/headers';
+import { AppShell, Button, ThemeScript, type NavItem, type ShellSite } from '@/ui';
 import { getServices } from '@/app/_data';
 import { signOut } from '../(auth)/actions';
 
@@ -24,6 +25,7 @@ const FOOTER: NavItem[] = [
 ];
 
 export default async function AppLayout({ children }: { children: ReactNode }) {
+  const nonce = (await headers()).get('x-nonce') ?? undefined;
   const { repo, session } = await getServices();
   const [sites, billing] = await Promise.all([
     repo.listSites(),
@@ -43,20 +45,23 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
   }));
   const atLimit = billing ? sites.length >= billing.plan.maxSites : false;
   return (
-    <AppShell
-      nav={NAV}
-      footerNav={FOOTER}
-      sites={shellSites}
-      canAddSite={!atLimit}
-      limitHint={atLimit ? 'plan limit reached' : undefined}
-      email={session.email}
-      account={
-        <form action={signOut} style={{ display: 'grid' }}>
-          <Button type="submit" label="Sign out" variant="ghost" size="sm" />
-        </form>
-      }
-    >
-      {children}
-    </AppShell>
+    <>
+      <ThemeScript nonce={nonce} />
+      <AppShell
+        nav={NAV}
+        footerNav={FOOTER}
+        sites={shellSites}
+        canAddSite={!atLimit}
+        limitHint={atLimit ? 'plan limit reached' : undefined}
+        email={session.email}
+        account={
+          <form action={signOut} style={{ display: 'grid' }}>
+            <Button type="submit" label="Sign out" variant="ghost" size="sm" />
+          </form>
+        }
+      >
+        {children}
+      </AppShell>
+    </>
   );
 }

@@ -1,14 +1,17 @@
 import type { ReactNode } from 'react';
 import Link from 'next/link';
-import { Icon, Logo, SeverityBadge } from '@/ui';
+import { headers } from 'next/headers';
+import { Icon, Logo, SeverityBadge, ThemeScript, ThemeToggle } from '@/ui';
 import styles from './auth.module.css';
 
 // Nonce CSP requires per-request rendering (05-security.md).
 export const dynamic = 'force-dynamic';
 
-export default function AuthLayout({ children }: { children: ReactNode }) {
+export default async function AuthLayout({ children }: { children: ReactNode }) {
+  const nonce = (await headers()).get('x-nonce') ?? undefined;
   return (
     <div className={styles.split}>
+      <ThemeScript nonce={nonce} />
       <aside className={styles.panel} aria-label="About Klyroo Watch">
         <Link href="/login" className={styles.panelBrand} aria-label="Klyroo Watch">
           <Logo size={32} />
@@ -46,6 +49,9 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
             <Icon name="shield" size={16} />
             Klyroo only reads public pages. We never ask for store access.
           </p>
+          <div className={styles.themeRow}>
+            <ThemeToggle />
+          </div>
         </div>
       </main>
     </div>

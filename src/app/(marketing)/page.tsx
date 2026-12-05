@@ -146,7 +146,7 @@ export default function MarketingHome() {
                 <button
                   type="submit"
                   className="kw-btn kw-btn-primary"
-                  style={{ border: 0, font: 'inherit', fontWeight: 650 }}
+                  style={{ border: 0, font: 'inherit', fontWeight: 500 }}
                 >
                   Monitor My Store
                 </button>
@@ -373,7 +373,7 @@ export default function MarketingHome() {
           </div>
           <h2 id="cta-h">Find out first, before your customers do.</h2>
           <p>Add your domain, verify it and get your first scan within minutes.</p>
-          <a href={`${appUrl}/signup`} className="kw-btn kw-btn-light">
+          <a href={`${appUrl}/signup`} className="kw-btn kw-btn-primary">
             Monitor my store
           </a>
         </section>

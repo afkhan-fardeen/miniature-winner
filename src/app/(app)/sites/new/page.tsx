@@ -1,7 +1,8 @@
 import type { Metadata } from 'next';
-import { Card, LinkButton, PageHeader, StepList, Banner } from '@/ui';
+import { Card, Icon, LinkButton, PageHeader, StepList, Banner } from '@/ui';
 import { getServices } from '@/app/_data';
 import { AddSiteForm } from './AddSiteForm';
+import styles from '../../panels.module.css';
 
 export const metadata: Metadata = { title: 'Add a site' };
 
@@ -41,12 +42,40 @@ export default async function NewSitePage({
           </p>
         </Card>
       ) : (
-        <Card>
-          <AddSiteForm
-            initialDomain={sp.domain?.slice(0, 253) ?? ''}
-            usage={billing ? `${sites.length} of ${billing.plan.maxSites} sites used` : undefined}
-          />
-        </Card>
+        <div className={styles.twoCol}>
+          <Card title="Your store domain">
+            <AddSiteForm
+              initialDomain={sp.domain?.slice(0, 253) ?? ''}
+              usage={billing ? `${sites.length} of ${billing.plan.maxSites} sites used` : undefined}
+            />
+          </Card>
+          <Card title="What happens next">
+            <ol className={styles.steps}>
+              <li>
+                <div>
+                  <strong>Verify ownership</strong>
+                  <span>Add a DNS TXT record or a meta tag. Takes about two minutes.</span>
+                </div>
+              </li>
+              <li>
+                <div>
+                  <strong>Choose your watchlist</strong>
+                  <span>Pick the products and pages that matter most.</span>
+                </div>
+              </li>
+              <li>
+                <div>
+                  <strong>First scan</strong>
+                  <span>We check public pages and email you if something is wrong.</span>
+                </div>
+              </li>
+            </ol>
+            <p className={styles.reassure}>
+              <Icon name="shield" size={18} />
+              Public pages only. We never ask for store access.
+            </p>
+          </Card>
+        </div>
       )}
     </>
   );

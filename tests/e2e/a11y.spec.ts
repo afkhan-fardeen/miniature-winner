@@ -4,6 +4,7 @@ import { firstSiteId, login } from './helpers';
 
 /** A11Y-01: zero serious or critical axe violations on key screens, light and dark. */
 async function scan(page: Page, label: string) {
+  await page.waitForTimeout(400); // let colour transitions settle so axe samples final colours
   const results = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
     .analyze();
@@ -21,7 +22,10 @@ async function scan(page: Page, label: string) {
 
 for (const scheme of ['light', 'dark'] as const) {
   test.describe(`axe, ${scheme}`, () => {
-    test.use({ colorScheme: scheme });
+    test.beforeEach(async ({ page }) => {
+      // Light is the default; dark is opt-in through the stored theme choice.
+      await page.addInitScript((t) => localStorage.setItem('kw-theme', t), scheme);
+    });
 
     test('public pages', async ({ page }) => {
       for (const path of [
@@ -53,6 +57,7 @@ for (const scheme of ['light', 'dark'] as const) {
         'notifications?tab=preferences',
         'settings/general',
         'verify',
+        'scan',
       ]) {
         await page.goto(`/sites/${id}/${path}`);
         await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible();
@@ -60,8 +65,10 @@ for (const scheme of ['light', 'dark'] as const) {
       }
       await page.goto('/settings/billing');
       await scan(page, '/settings/billing');
-      await page.goto('/sites/new');
-      await scan(page, '/sites/new');
+      for (const path of ['/sites/new', '/settings/account', '/settings/organisation', '/help']) {
+        await page.goto(path);
+        await scan(page, path);
+      }
     });
 
     test('issue detail, dialogs and wizard verify', async ({ page }) => {

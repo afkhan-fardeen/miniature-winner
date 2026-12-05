@@ -3,6 +3,8 @@
  * (and src/app/providers.tsx); see docs/plan/07-ux.md, Component wrapping strategy.
  */
 export { Button, type ButtonProps } from './Button';
+export { ThemeToggle } from './ThemeToggle';
+export { ThemeScript } from './ThemeScript';
 export {
   SeverityBadge,
   StatusPill,

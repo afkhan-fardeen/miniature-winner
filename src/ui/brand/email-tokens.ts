@@ -6,16 +6,16 @@
  */
 export const emailTokens = {
   font: {
-    display: "'Avenir Next', 'Segoe UI', Helvetica, Arial, sans-serif",
-    text: "-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif",
+    display: "Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif",
+    text: "Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif",
     mono: "ui-monospace, 'SF Mono', Menlo, Consolas, monospace",
   },
   light: {
-    bg: '#f1f1ed',
+    bg: '#fafaf8',
     surface: '#ffffff',
-    line: '#e1e1da',
-    ink: '#17171a',
-    ink2: '#4d4d55',
+    line: '#e8e8e3',
+    ink: '#0f0f12',
+    ink2: '#3a3a42',
     accent: '#3a36d6',
     onAccent: '#ffffff',
     critical: { solid: '#d92d20', fg: '#b42318', bg: '#fdecea' },
@@ -30,7 +30,7 @@ export const emailTokens = {
     ink: '#f2f1ee',
     ink2: '#b4b4bc',
     accent: '#8f8dff',
-    onAccent: '#17171a',
+    onAccent: '#0f0f12',
     critical: { solid: '#ff6b5e', fg: '#ffa79e', bg: '#3a1714' },
     warning: { solid: '#f2b13e', fg: '#f6cb7a', bg: '#342509' },
     info: { solid: '#54b0ea', fg: '#92cff4', bg: '#0f2a3a' },
