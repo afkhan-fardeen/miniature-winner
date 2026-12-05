@@ -54,11 +54,12 @@ export const ENGINE = {
   SCORE_CAP_WARNING_CODE: 12,
   SCORE_STALE_FACTOR: 2,
   // worker and tick (02-architecture.md)
-  WORKER_MAX_DURATION_S: 300,
-  WORKER_STOP_CLAIMING_S: 240,
+  // Vercel Hobby caps a function at 60 s. Stop claiming at 25 s; a job is capped at 30 s, so 55 s worst case.
+  WORKER_MAX_DURATION_S: 60,
+  WORKER_STOP_CLAIMING_S: 25,
   WORKER_CLAIM_BATCH: 25,
   WORKER_PARALLEL: 5,
-  JOBS_PER_WORKER: 400,
+  JOBS_PER_WORKER: 150,
   MAX_WORKERS: 10,
   WATCHLIST_CAPS: { starter: 25, growth: 100, scale: 250 },
 } as const;

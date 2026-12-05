@@ -2,7 +2,8 @@ import { NextResponse } from 'next/server';
 import { isAuthorizedCron } from '@/lib/auth/cron';
 import { createRuntimeDeps, newWorkerId, runWorker } from '@/lib/engine';
 
-export const maxDuration = 300;
+// Vercel Hobby limit. The worker stops claiming at WORKER_STOP_CLAIMING_S (25 s) so every job finishes inside 60 s.
+export const maxDuration = 60;
 export const dynamic = 'force-dynamic';
 
 async function handle(request: Request) {
@@ -15,7 +16,7 @@ async function handle(request: Request) {
     return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
   }
   try {
-    // Stops claiming at 240 s of the 300 s budget (02-architecture.md); every job is under 30 s.
+    // Stops claiming at 25 s of the 60 s Hobby budget; every job is capped at 30 s.
     const summary = await runWorker(createRuntimeDeps(), { workerId: newWorkerId() });
     return NextResponse.json({ ok: true, ...summary });
   } catch {

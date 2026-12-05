@@ -169,7 +169,7 @@ export async function runTick(deps: EngineDeps, opts: TickOptions = {}): Promise
   const out: TickSummary = { ...res, workers: 0 };
   if (opts.drain) {
     try {
-      out.drain = await opts.drain.drain({ limit: 200, now: deps.now() });
+      out.drain = await opts.drain.drain({ limit: 100, now: deps.now() });
     } catch (e) {
       out.drain = { error: e instanceof Error ? e.message : String(e) };
     }

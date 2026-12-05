@@ -33,3 +33,5 @@ export {
   type EngineScanService,
   type ScanProgressView,
 } from './scan-service';
+export * from './maintenance';
+export { createCanary, controlUrlsFromEnv, globalOutageTripped, GLOBAL_BREAKER } from './canary';

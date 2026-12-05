@@ -37,7 +37,10 @@ async function release(deps: EngineDeps, job: JobRow, worker: string): Promise<v
 export async function runWorker(deps: EngineDeps, opts: WorkerOptions): Promise<WorkerSummary> {
   const started = deps.now().getTime();
   const stopAt = started + (opts.stopClaimingMs ?? deps.cfg.WORKER_STOP_CLAIMING_S * 1000);
-  const hardStop = stopAt + 30_000;
+  // Unstarted claimed jobs are handed back this long after claiming stops, 10 s before the function limit.
+  const hardStop =
+    stopAt +
+    Math.max(0, deps.cfg.WORKER_MAX_DURATION_S - deps.cfg.WORKER_STOP_CLAIMING_S - 10) * 1000;
   const parallel = Math.max(1, opts.parallel ?? deps.cfg.WORKER_PARALLEL);
   const sum: WorkerSummary = {
     workerId: opts.workerId,

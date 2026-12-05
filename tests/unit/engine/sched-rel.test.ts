@@ -1,3 +1,4 @@
+import { brand } from '@/config/brand';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { engineDb } from '@/lib/db';
 import { backoffDelaySeconds } from '@/lib/engine/backoff';
@@ -71,7 +72,7 @@ describe('Scheduling (pure)', () => {
     expect(all).not.toContain(PRIORITY.P0);
     expect(all).not.toContain(PRIORITY.confirmation);
     expect(workersFor(0)).toBe(0);
-    expect(workersFor(401)).toBe(2);
+    expect(workersFor(151)).toBe(2);
     expect(workersFor(100_000)).toBe(10);
   });
 
@@ -165,11 +166,7 @@ describe('Scheduler, worker and reliability (integration)', () => {
     expect(sorted.length).toBeGreaterThanOrEqual(6); // all but the first job had to wait for a slot
     const gaps = sorted.slice(1).map((t, i) => t - sorted[i]!);
     expect(Math.min(...gaps)).toBeGreaterThanOrEqual(245); // 250 ms spacing, 5 ms clock-sampling slack
-    expect(
-      reqs.every(
-        (r) => r.headers['user-agent'] === 'KlyrooWatch/1.0 (+https://watch.useklyroo.com/bot)',
-      ),
-    ).toBe(true);
+    expect(reqs.every((r) => r.headers['user-agent'] === brand.userAgent)).toBe(true);
   }, 30_000);
 
   it('SCH-05 paused site: a job already queued is skipped without fetching', async () => {

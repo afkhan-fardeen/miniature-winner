@@ -10,7 +10,7 @@ beforeEach(async () => {
 }, 60_000);
 afterEach(async () => env.pg.close());
 
-const svc = (canAccess = async () => true) =>
+const svc = (canAccess: (id: string) => Promise<boolean> = async () => true) =>
   createEngineScanService(env.deps.db, { canAccess, now: () => new Date() });
 
 describe('engine scan service (first scan, progress, scan now)', () => {
@@ -52,7 +52,9 @@ describe('engine scan service (first scan, progress, scan now)', () => {
       `update public.sites set status = 'pending_verification' where id = '${SITE_A}'`,
     );
     expect(await svc().startFirstScan(SITE_A)).toEqual({ started: false });
-    expect(await svc().startFirstScan(SITE_B)).toEqual({ started: false });
+    expect(await svc(async (id: string) => id === SITE_A).startFirstScan(SITE_B)).toEqual({
+      started: false,
+    });
   });
 
   it('SCH-10 scan now makes checks due once per 10 minutes', async () => {

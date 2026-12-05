@@ -101,7 +101,7 @@ export function shedPriorities(queueDepth: number, threshold: number): number[] 
   return [PRIORITY.P3, PRIORITY.P2, PRIORITY.P1];
 }
 
-/** Workers for a tick: min(10, ceil(queued / 400)). */
+/** Workers for a tick: min(10, ceil(queued / 150)). */
 export function workersFor(queued: number): number {
   return Math.min(ENGINE.MAX_WORKERS, Math.ceil(Math.max(0, queued) / ENGINE.JOBS_PER_WORKER));
 }

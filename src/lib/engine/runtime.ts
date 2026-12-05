@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { getEnginePool } from '@/lib/db';
+import { createCanary } from './canary';
 import { engineConfig } from './config';
 import { fromPool } from './db';
 import { defaultDeps, type EngineDeps } from './deps';
@@ -7,7 +8,9 @@ import type { OutboxDrain } from './tick';
 
 /** Production wiring: engine-role pool, default config, real fetcher. Used by the internal routes only. */
 export function createRuntimeDeps(overrides: Partial<EngineDeps> = {}): EngineDeps {
-  return defaultDeps({ db: fromPool(getEnginePool()), cfg: engineConfig(), ...overrides });
+  const db = fromPool(getEnginePool());
+  // Control probes plus the cross-site outage breaker (CANARY_URLS=off disables the probes, not the breaker).
+  return defaultDeps({ db, cfg: engineConfig(), canary: createCanary({ db }), ...overrides });
 }
 
 export function newWorkerId(): string {
