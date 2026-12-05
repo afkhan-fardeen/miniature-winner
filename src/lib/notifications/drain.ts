@@ -329,14 +329,18 @@ export async function drainOutbox(deps: DrainDeps): Promise<DrainSummary> {
 
     // 6. Recipients and suppression.
     const extraTo = Array.isArray(lead.payload.to) ? (lead.payload.to as string[]) : [];
-    const all = await resolveRecipientEmails(
-      db,
-      deps.lookupEmails,
-      lead.org_id,
-      lead.site_id,
-      lead.kind,
-      extraTo,
-    );
+    // `only_to` (invitations): the message goes to the listed addresses and never to the org's owners or admins.
+    const all =
+      lead.payload.only_to === true
+        ? [...new Set(extraTo.map((e) => e.toLowerCase()))]
+        : await resolveRecipientEmails(
+            db,
+            deps.lookupEmails,
+            lead.org_id,
+            lead.site_id,
+            lead.kind,
+            extraTo,
+          );
     const blocked = await deps.suppressions.suppressed(all);
     const to = all.filter((e) => !blocked.has(e));
     if (to.length === 0) {

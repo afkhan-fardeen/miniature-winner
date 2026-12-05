@@ -41,6 +41,26 @@ function flag(
   }
 }
 
+/** Member emails plus unexpired pending invitation addresses of the org. */
+async function allowedExtraRecipients(
+  db: Queryable,
+  lookupEmails: (ids: string[]) => Promise<Map<string, string>>,
+  orgId: string,
+  memberIds: string[],
+): Promise<Set<string>> {
+  const out = new Set<string>();
+  const emails = memberIds.length ? await lookupEmails(memberIds) : new Map<string, string>();
+  for (const e of emails.values()) out.add(e.toLowerCase());
+  const inv = await db
+    .query<{ email: string }>(
+      `select email from public.org_invites where org_id = $1::uuid and status = 'pending' and expires_at > now()`,
+      [orgId],
+    )
+    .catch(() => ({ rows: [] as { email: string }[] }));
+  for (const r of inv.rows) out.add(r.email.toLowerCase());
+  return out;
+}
+
 /**
  * Precedence per member: (site,user) > (org,user) > (site,*) > (org,*) > defaults.
  * `system` mail always goes to owners and admins; viewers only get what they opted into.
@@ -83,9 +103,18 @@ export async function resolveRecipientEmails(
     if (e) out.add(e.toLowerCase());
   }
   if (kind !== 'system') {
+    // SEC-38: extra recipients only count while they are still members of the org or hold a pending invitation.
+    let allowed: Set<string> | null = null;
     for (const p of prefs.rows) {
-      if (p.user_id === null && flag(p, kind))
-        for (const e of p.extra_recipients) out.add(e.toLowerCase());
+      if (p.user_id !== null || !flag(p, kind) || p.extra_recipients.length === 0) continue;
+      allowed ??= await allowedExtraRecipients(
+        db,
+        lookupEmails,
+        orgId,
+        members.rows.map((m) => m.user_id),
+      );
+      for (const e of p.extra_recipients)
+        if (allowed.has(e.toLowerCase())) out.add(e.toLowerCase());
     }
   }
   for (const e of extra) out.add(e.toLowerCase());
