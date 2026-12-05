@@ -173,3 +173,22 @@ describe('cross-site outage breaker (URL-08 global)', () => {
     expect(await canary()).toBe(true);
   });
 });
+
+describe('canary configuration', () => {
+  it('REL-12 control URLs come from CANARY_URLS (https only), off disables, default otherwise', async () => {
+    const { controlUrlsFromEnv, DEFAULT_CONTROL_URLS, globalOutageTripped } =
+      await import('@/lib/engine/canary');
+    expect(controlUrlsFromEnv({})).toEqual(DEFAULT_CONTROL_URLS);
+    expect(controlUrlsFromEnv({ CANARY_URLS: 'off' })).toEqual([]);
+    expect(controlUrlsFromEnv({ CANARY_URLS: 'http://a.test, https://b.test/x' })).toEqual([
+      'https://b.test/x',
+    ]);
+    expect(controlUrlsFromEnv({ CANARY_URLS: 'http://a.test' })).toEqual(DEFAULT_CONTROL_URLS);
+    const fresh = await makeEnv();
+    expect(await globalOutageTripped(fresh.deps.db, new Date())).toMatchObject({
+      tripped: false,
+      sites: 0,
+    });
+    await fresh.pg.close();
+  });
+});

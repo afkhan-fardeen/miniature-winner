@@ -66,3 +66,31 @@ describe('SEC-01/02 isBlockedAddress', () => {
     expect(parseIPv6('1:2:3:4:5:6:7:8:9')).toBeNull();
   });
 });
+
+describe('SEC-01 parser edge cases', () => {
+  it('parseIPv4 rejects non-canonical forms', async () => {
+    const { parseIPv4 } = await import('@/lib/security/ip');
+    for (const s of ['1.2.3', '1.2.3.4.5', '01.2.3.4', '256.1.1.1', '1.2.3.x', '1..2.3', ''])
+      expect(parseIPv4(s)).toBeNull();
+    expect(parseIPv4('1.2.3.4')).toEqual([1, 2, 3, 4]);
+  });
+  it('parseIPv6 handles brackets, zones, embedded v4 and malformed input', () => {
+    expect(parseIPv6('[::1]')).toHaveLength(16);
+    expect(parseIPv6('fe80::1%eth0')).toHaveLength(16);
+    expect(parseIPv6('::ffff:1.2.3.4')!.slice(12)).toEqual([1, 2, 3, 4]);
+    expect(parseIPv6('::ffff:1.2.3.999')).toBeNull();
+    expect(parseIPv6('1.2.3.4')).toBeNull();
+    expect(parseIPv6('1:2:3:4:5:6:7:8')).toHaveLength(16);
+    expect(parseIPv6('1::2::3')).toBeNull();
+  });
+  it('isBlockedAddress unwraps mapped/NAT64, handles brackets and rejects garbage', () => {
+    expect(isBlockedAddress('::ffff:127.0.0.1')).toBe(true);
+    expect(isBlockedAddress('::ffff:8.8.8.8')).toBe(false);
+    expect(isBlockedAddress('64:ff9b::7f00:1')).toBe(true);
+    expect(isBlockedAddress('64:ff9b::808:808')).toBe(false);
+    expect(isBlockedAddress('[::1]')).toBe(true);
+    expect(isBlockedAddress('2606:4700:4700::1111')).toBe(false);
+    expect(isBlockedAddress('not-an-ip')).toBe(true);
+    expect(isBlockedAddress('8.8.8.8')).toBe(false);
+  });
+});
