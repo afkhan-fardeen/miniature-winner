@@ -122,14 +122,12 @@ export async function addIssueNote(
   userId: string,
   text: string,
 ): Promise<void> {
-  const { error } = await db
-    .from('issue_events')
-    .insert({
-      issue_id: issue.id,
-      org_id: issue.org_id,
-      actor_user_id: userId,
-      event: 'note',
-      data: { text: text.slice(0, 2000) },
-    });
+  const { error } = await db.from('issue_events').insert({
+    issue_id: issue.id,
+    org_id: issue.org_id,
+    actor_user_id: userId,
+    event: 'note',
+    data: { text: text.slice(0, 2000) },
+  });
   fail(error);
 }
