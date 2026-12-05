@@ -4,13 +4,15 @@ import { cookies, headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import {
   FIXTURE_COOKIE,
-  allowAuthAttempt,
+  hostConfigFromEnv,
   isFixtureMode,
   isSupabaseConfigured,
   safeNext,
 } from '@/lib/auth';
 import { createSupabaseServer } from '@/lib/auth/supabase-server';
 import { ensureOrg } from '@/lib/auth/org';
+import { allowAuthAttemptDb } from '@/lib/ratelimit';
+import { clientIpFrom } from '@/lib/security';
 import { track } from '@/app/_data/analytics';
 
 export interface AuthState {
@@ -28,14 +30,12 @@ const GENERIC_LOGIN_ERROR = 'Email or password is incorrect.';
 
 async function clientIp(): Promise<string> {
   const h = await headers();
-  return (h.get('x-forwarded-for') ?? '').split(',')[0]?.trim() || 'unknown';
+  return clientIpFrom((n) => h.get(n));
 }
 
+/** Redirect base for auth emails comes from configuration only, never the Host header (SEC-41). */
 async function appUrl(): Promise<string> {
-  const h = await headers();
-  const host = h.get('host');
-  const proto = h.get('x-forwarded-proto') ?? (host?.startsWith('localhost') ? 'http' : 'https');
-  return process.env.NEXT_PUBLIC_APP_URL || `${proto}://${host}`;
+  return hostConfigFromEnv().appUrl.replace(/\/+$/, '');
 }
 
 function read(form: FormData) {
@@ -65,7 +65,7 @@ async function fixtureLogin(email: string) {
 /** Fixture mode skips the in-memory throttle so repeated test sign-ins from one IP work. */
 async function throttled(email: string): Promise<boolean> {
   if (isFixtureMode()) return false;
-  return !allowAuthAttempt(await clientIp(), email);
+  return !(await allowAuthAttemptDb(await clientIp(), email));
 }
 
 export async function signInWithPassword(_prev: AuthState, form: FormData): Promise<AuthState> {
