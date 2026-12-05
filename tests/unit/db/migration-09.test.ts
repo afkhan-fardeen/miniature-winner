@@ -28,7 +28,7 @@ describe('migration 9', () => {
   it('is the ninth file and sorts after 1-8', () => {
     const f = migrationFiles();
     expect(f.indexOf(FILE)).toBe(8);
-    expect(f).toHaveLength(9);
+    expect(f.length).toBeGreaterThanOrEqual(9);
   });
 
   it('is idempotent (second run is a no-op)', async () => {

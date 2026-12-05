@@ -18,11 +18,8 @@ async function handle(request: Request) {
     // Stops claiming at 240 s of the 300 s budget (02-architecture.md); every job is under 30 s.
     const summary = await runWorker(createRuntimeDeps(), { workerId: newWorkerId() });
     return NextResponse.json({ ok: true, ...summary });
-  } catch (e) {
-    return NextResponse.json(
-      { ok: false, error: e instanceof Error ? e.message : 'worker_failed' },
-      { status: 500 },
-    );
+  } catch {
+    return NextResponse.json({ ok: false, error: 'worker_failed' }, { status: 500 });
   }
 }
 

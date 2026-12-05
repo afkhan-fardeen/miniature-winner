@@ -53,6 +53,14 @@ async function resolveOrg(
   data: Obj,
   subscriptionId: string | null,
 ): Promise<string | null> {
+  // A known subscription is authoritative: payload ids can never move it to another org.
+  if (subscriptionId) {
+    const r = await tx.query<{ org_id: string }>(
+      'select org_id from public.subscriptions where polar_subscription_id = $1::text',
+      [subscriptionId],
+    );
+    if (r.rows[0]) return r.rows[0].org_id;
+  }
   const customer = obj(data.customer);
   const candidates = [s(customer.external_id), s(data.external_id), s(obj(data.metadata).org_id)];
   for (const c of candidates) {
@@ -62,13 +70,6 @@ async function resolveOrg(
       ]);
       if (r.rows[0]) return r.rows[0].id;
     }
-  }
-  if (subscriptionId) {
-    const r = await tx.query<{ org_id: string }>(
-      'select org_id from public.subscriptions where polar_subscription_id = $1::text',
-      [subscriptionId],
-    );
-    if (r.rows[0]) return r.rows[0].org_id;
   }
   return null;
 }

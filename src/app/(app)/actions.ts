@@ -3,6 +3,7 @@
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { can } from '@/lib/auth';
+import { allowVerificationCheck } from '@/lib/security';
 import { getServices } from '@/app/_data';
 import { track } from '@/app/_data/analytics';
 import type {
@@ -57,6 +58,8 @@ export async function checkVerificationAction(
   const info = await repo.getVerification(siteId);
   if (!info)
     return { status: 'error', message: 'This site was removed or you no longer have access.' };
+  if (!allowVerificationCheck(siteId))
+    return { status: 'error', message: 'Too many checks. Try again in a few minutes.' };
   const r = await verification.check({
     host: info.host,
     token: info.token,

@@ -310,6 +310,19 @@ describe('BIL webhook', () => {
   });
 });
 
+describe('SEC-30 webhook org resolution', () => {
+  it('a known subscription stays with its org even if the payload names another org', async () => {
+    const owner = await newOrg();
+    const victim = await newOrg();
+    const subId = `sub_${randomUUID()}`;
+    await send(sub('subscription.active', { org: owner, subId }));
+    const before = await ent(victim);
+    await send(sub('subscription.revoked', { org: victim, subId, status: 'canceled' }));
+    expect(await ent(victim)).toEqual(before);
+    expect((await ent(owner))?.state).toBe('restricted');
+  });
+});
+
 describe('BIL checkout authorisation and entitlement boundary', () => {
   const products = PRODUCTS;
   it('only an owner of the org can start checkout or open the portal; metadata carries the org', async () => {

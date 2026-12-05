@@ -14,7 +14,10 @@ async function handle(request: Request) {
   }
   const deps = createRuntimeDeps();
   const token = process.env.INTERNAL_WORKER_TOKEN ?? process.env.CRON_SECRET ?? '';
-  const origin = new URL(request.url).origin;
+  // Never derive the self-call target (which carries the worker token) from request headers.
+  const origin = process.env.NEXT_PUBLIC_APP_URL
+    ? new URL(process.env.NEXT_PUBLIC_APP_URL).origin
+    : new URL(request.url).origin;
   try {
     const summary = await runTick(deps, {
       drain: createOutboxDrain(deps.db),
@@ -32,11 +35,8 @@ async function handle(request: Request) {
       () => ({ error: 'billing_housekeeping_failed' }),
     );
     return NextResponse.json({ ok: true, ...summary, billing });
-  } catch (e) {
-    return NextResponse.json(
-      { ok: false, error: e instanceof Error ? e.message : 'tick_failed' },
-      { status: 500 },
-    );
+  } catch {
+    return NextResponse.json({ ok: false, error: 'tick_failed' }, { status: 500 });
   }
 }
 

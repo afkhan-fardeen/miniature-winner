@@ -31,7 +31,7 @@ import type {
   SiteView,
 } from './types';
 import { PLANS } from './plans';
-import { normaliseSiteHost } from '@/lib/security';
+import { isSiteHostForbidden, normaliseSiteHost } from '@/lib/security';
 
 export class NotWiredError extends Error {
   constructor(what: string) {
@@ -313,6 +313,8 @@ export function createSupabaseRepository(accessToken: string, email: string): Re
     async addSite(domain): Promise<AddSiteResult> {
       const n = normaliseSiteHost(domain);
       if (!n.ok)
+        return { ok: false, error: 'invalid', message: "That doesn't look like a store domain." };
+      if (isSiteHostForbidden(n.host))
         return { ok: false, error: 'invalid', message: "That doesn't look like a store domain." };
       const o = await getOrg();
       try {
