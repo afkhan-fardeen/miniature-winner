@@ -12,7 +12,8 @@ export const dynamic = 'force-dynamic';
 /** Canonical URL, no redirects (Polar counts a redirect as failed). Signature is verified before any DB work. */
 export async function POST(request: Request) {
   const secret = process.env.POLAR_WEBHOOK_SECRET;
-  if (!secret) return NextResponse.json({ ok: false, result: 'not_configured' }, { status: 500 });
+  if (!secret || !process.env.DATABASE_URL_BILLING || !process.env.DATABASE_URL_ENGINE)
+    return NextResponse.json({ ok: false, result: 'not_configured' }, { status: 500 });
   const rawBody = await request.text();
   const res = await handlePolarWebhook(
     {

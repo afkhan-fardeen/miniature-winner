@@ -98,8 +98,6 @@ beforeAll(async () => {
   pg = await createDb();
   await seedTwoTenants(pg);
   await pg.exec(`
-    create table public.email_suppressions (email text primary key, reason text not null, source text not null, created_at timestamptz not null default now());
-    grant select, insert, update, delete on public.email_suppressions to engine;
     insert into public.issues (id, org_id, site_id, issue_type, severity, status, fingerprint, title)
       values ('${ISSUE}', '${ORG_A}', '${SITE_A}', 'url_broken', 'critical', 'open', 'url_broken:/products/x', 'Broken product');`);
   db = { query: async (t, v) => ({ rows: (await pg.query(t, v as unknown[])).rows as never[] }) };

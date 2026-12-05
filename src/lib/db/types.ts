@@ -39,7 +39,17 @@ export type IssueEventName =
 export type AlertChannel = 'email' | 'in_app';
 export type AlertKind =
   'critical' | 'warning' | 'info' | 'daily_summary' | 'weekly_summary' | 'system';
-export type AlertStatus = 'pending' | 'sending' | 'sent' | 'failed' | 'suppressed';
+export type AlertStatus =
+  | 'pending'
+  | 'sending'
+  | 'sent'
+  | 'failed'
+  | 'suppressed'
+  // Added in migration 9.
+  | 'delivered'
+  | 'bounced'
+  | 'complained'
+  | 'cancelled';
 
 export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[];
 
@@ -183,8 +193,16 @@ export type EntitlementRow = {
   min_interval_seconds: number;
   source_subscription_id: string | null;
   history_prune_after: string | null;
+  /** Migration 9: set by trigger when state is 'grace' (7 days), null otherwise. */
+  grace_until: string | null;
   created_at: string;
   updated_at: string;
+};
+export type EmailSuppressionRow = {
+  email: string;
+  reason: 'bounce' | 'complaint' | 'suppressed';
+  source: string;
+  created_at: string;
 };
 export type CheckResultRow = {
   id: string;

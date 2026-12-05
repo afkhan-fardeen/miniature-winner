@@ -382,14 +382,12 @@ export function createFixtureRepository(email: string): Repository {
           { code: 'RDR', status: 'attention', note: 'Last check timed out' },
           { code: 'SEO', status: 'active' },
         ],
-        activity: issues
-          .slice(0, 10)
-          .map((i) => ({
-            id: i.id,
-            at: i.lastDetectedAt,
-            text: `${i.title}: ${i.resourcePath}`,
-            issueId: i.id,
-          })),
+        activity: issues.slice(0, 10).map((i) => ({
+          id: i.id,
+          at: i.lastDetectedAt,
+          text: `${i.title}: ${i.resourcePath}`,
+          issueId: i.id,
+        })),
         checks7d: Array.from({ length: 7 }, (_, d) => ({
           day: new Date(Date.now() - (6 - d) * 86400000).toISOString().slice(0, 10),
           checks: 900 + d * 12,

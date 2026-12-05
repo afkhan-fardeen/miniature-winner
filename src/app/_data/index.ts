@@ -16,6 +16,12 @@ import {
   type VerificationService,
 } from './ports';
 import { createSupabaseRepository } from './supabase-repo';
+import {
+  HttpPolarClient,
+  openCustomerPortal,
+  productMapFromEnv,
+  startCheckout,
+} from '@/lib/billing';
 import type { Repository } from './types';
 
 export interface Services {
@@ -67,6 +73,40 @@ export function registerPorts(p: typeof override): void {
   override = { ...override, ...p };
 }
 
+/** Polar-backed links. Fails closed: no token (or no product for the plan) means no link. Owner-only (enforced in lib). */
+function polarCheckout(session: AppSession, repo: Repository): CheckoutLinks {
+  const accessToken = process.env.POLAR_ACCESS_TOKEN;
+  if (!accessToken) return unwiredCheckout;
+  const polar = new HttpPolarClient({
+    accessToken,
+    sandbox: process.env.POLAR_SERVER === 'sandbox' || process.env.NODE_ENV !== 'production',
+  });
+  const actor = async (orgId: string) => {
+    const org = await repo.getOrg();
+    return { userId: session.userId, role: org.role, orgId: org.id === orgId ? orgId : '' };
+  };
+  return {
+    async checkoutUrl(plan, orgId) {
+      try {
+        const r = await startCheckout(
+          { polar, products: productMapFromEnv() },
+          { actor: await actor(orgId), orgId, plan, email: session.email },
+        );
+        return r.url;
+      } catch {
+        return null;
+      }
+    },
+    async portalUrl(orgId) {
+      try {
+        return (await openCustomerPortal({ polar }, { actor: await actor(orgId), orgId })).url;
+      } catch {
+        return null;
+      }
+    },
+  };
+}
+
 export async function getServices(next?: string): Promise<Services> {
   const session = await requireSession(next);
   if (isFixtureMode()) {
@@ -79,12 +119,13 @@ export async function getServices(next?: string): Promise<Services> {
       testEmail: override.testEmail ?? fixtureTestEmail,
     };
   }
+  const repo = createSupabaseRepository(session.accessToken ?? '', session.email);
   return {
     session,
-    repo: createSupabaseRepository(session.accessToken ?? '', session.email),
+    repo,
     scans: override.scans ?? unwiredScans,
     verification: createVerificationService(),
-    checkout: override.checkout ?? unwiredCheckout,
+    checkout: override.checkout ?? polarCheckout(session, repo),
     testEmail: override.testEmail ?? unwiredTestEmail,
   };
 }

@@ -1,6 +1,7 @@
 /** Alert outbox draining and Resend email transport. */
 export { drainOutbox, backoffFor } from './drain';
 export { enqueueDueDigests, localParts, digestWindowOpen } from './digest';
+export { createOutboxDrain, dbLookupEmails } from './runtime';
 export { ResendMailer } from './resend';
 export { PgSuppressionStore } from './suppressions';
 export { handleResendWebhook } from './resend-webhook';
