@@ -8,6 +8,7 @@ import {
   Button,
   Checkbox,
   FormDialog,
+  IconButton,
   KindTag,
   Select,
   SeverityBadge,
@@ -117,8 +118,9 @@ export function IssuesTable({
           <thead>
             <tr>
               {canTriage ? (
-                <th scope="col" style={{ inlineSize: 44 }}>
+                <th scope="col" className={styles.checkCol}>
                   <Checkbox
+                    hideLabel
                     label="Select all on this page"
                     checked={allOnPage}
                     onChange={(on) => setSelected(on ? new Set(rows.map((r) => r.id)) : new Set())}
@@ -141,10 +143,11 @@ export function IssuesTable({
             {rows.map((r) => {
               const status = override[r.id] ?? r.status;
               return (
-                <tr key={r.id}>
+                <tr key={r.id} className={selected.has(r.id) ? styles.rowSelected : undefined}>
                   {canTriage ? (
-                    <td>
+                    <td className={styles.checkCol}>
                       <Checkbox
+                        hideLabel
                         label={`Select ${r.title} ${r.resourcePath}`}
                         checked={selected.has(r.id)}
                         onChange={(on) => toggle(r.id, on)}
@@ -156,8 +159,8 @@ export function IssuesTable({
                   </td>
                   <td>
                     <div className={styles.title}>
-                      <span>
-                        <KindTag kind={r.kind} />{' '}
+                      <span className={styles.titleLine}>
+                        <KindTag kind={r.kind} />
                         <Link href={`/sites/${siteId}/issues/${r.id}`}>{r.title}</Link>
                       </span>
                       <span className={styles.path}>{r.resourcePath}</span>
@@ -176,23 +179,23 @@ export function IssuesTable({
                     <td>
                       <div className={styles.actions}>
                         {status !== 'acknowledged' && status !== 'resolved' ? (
-                          <Button
+                          <IconButton
                             label={`Acknowledge ${r.resourcePath}`}
-                            variant="ghost"
+                            icon="watchlist"
                             onClick={() => run([r.id], { type: 'acknowledge' }, 'row')}
                           />
                         ) : null}
                         {status !== 'resolved' ? (
-                          <Button
+                          <IconButton
                             label={`Resolve ${r.resourcePath}`}
-                            variant="ghost"
+                            icon="check"
                             onClick={() => run([r.id], { type: 'resolve' }, 'row')}
                           />
                         ) : null}
                         {status !== 'ignored' ? (
-                          <Button
+                          <IconButton
                             label={`Ignore ${r.resourcePath}`}
-                            variant="ghost"
+                            icon="close"
                             onClick={() => setIgnoreFor([r.id])}
                           />
                         ) : null}

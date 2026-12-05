@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { Banner, Card, LinkButton, PageHeader, Stack, Time } from '@/ui';
+import { Banner, Card, LinkButton, NavTabs, PageHeader, Stack, Time } from '@/ui';
 import { getServices } from '@/app/_data';
 import { can } from '@/lib/auth';
 import { DeleteSite } from './DeleteSite';
@@ -31,21 +31,14 @@ export default async function SiteSettingsPage({
   return (
     <>
       <PageHeader title="Settings" description={site.domain} />
-      <nav
-        aria-label="Settings sections"
-        style={{ display: 'flex', gap: 16, flexWrap: 'wrap', marginBlockEnd: 16 }}
-      >
-        {TABS.map(([t, label]) => (
-          <Link
-            key={t}
-            href={`/sites/${siteId}/settings/${t}`}
-            aria-current={tab === t ? 'page' : undefined}
-            style={{ fontWeight: tab === t ? 700 : 400 }}
-          >
-            {label}
-          </Link>
-        ))}
-      </nav>
+      <NavTabs
+        label="Settings sections"
+        items={TABS.map(([t, label]) => ({
+          href: `/sites/${siteId}/settings/${t}`,
+          label,
+          current: tab === t,
+        }))}
+      />
       <Stack>
         {tab === 'general' ? (
           <>

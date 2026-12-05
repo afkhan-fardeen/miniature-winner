@@ -3,6 +3,7 @@
 import { useFormStatus } from 'react-dom';
 import { useId, useState, type ReactNode } from 'react';
 import { Button } from './Button';
+import { Icon, type IconName } from './brand/Icon';
 import styles from './ui.module.css';
 
 /** Native input: visible label, error linked via aria-describedby (A11Y-08), password-manager friendly. */
@@ -20,9 +21,12 @@ export function Input({
   inputMode,
   placeholder,
   maxLength,
+  validate,
 }: {
   label: string;
   name: string;
+  /** Inline validation on blur; return a message or undefined. Server errors still win. */
+  validate?: (value: string) => string | undefined;
   type?: 'text' | 'email' | 'password' | 'search';
   defaultValue?: string;
   value?: string;
@@ -36,7 +40,9 @@ export function Input({
   maxLength?: number;
 }) {
   const id = useId();
-  const describedBy = [hint ? `${id}-hint` : '', error ? `${id}-err` : '']
+  const [local, setLocal] = useState<string | undefined>();
+  const shown = error ?? local;
+  const describedBy = [hint ? `${id}-hint` : '', shown ? `${id}-err` : '']
     .filter(Boolean)
     .join(' ');
   return (
@@ -55,18 +61,28 @@ export function Input({
         type={type}
         className={styles.input}
         {...(value !== undefined ? { value } : { defaultValue })}
-        onChange={onChange ? (e) => onChange(e.target.value) : undefined}
+        onChange={(e) => {
+          onChange?.(e.target.value);
+          if (local && validate) setLocal(validate(e.target.value));
+        }}
+        onBlur={validate ? (e) => setLocal(validate(e.target.value)) : undefined}
         required={required}
         autoComplete={autoComplete}
         inputMode={inputMode}
         placeholder={placeholder}
         maxLength={maxLength}
-        aria-invalid={error ? true : undefined}
+        aria-invalid={shown ? true : undefined}
         aria-describedby={describedBy || undefined}
       />
-      {error ? (
+      {shown ? (
         <span id={`${id}-err`} className={styles.error}>
-          {error}
+          <Icon
+            name="critical"
+            size={15}
+            strokeWidth={2}
+            style={{ flex: 'none', marginBlockStart: 2 }}
+          />
+          {shown}
         </span>
       ) : null}
     </div>
@@ -119,8 +135,10 @@ export function Checkbox({
   defaultChecked,
   onChange,
   disabled,
+  hideLabel,
 }: {
   label: string;
+  hideLabel?: boolean;
   name?: string;
   value?: string;
   checked?: boolean;
@@ -129,7 +147,7 @@ export function Checkbox({
   disabled?: boolean;
 }) {
   return (
-    <label className={styles.row} style={{ minBlockSize: 44, gap: 10 }}>
+    <label className={styles.row} style={{ minBlockSize: hideLabel ? 32 : 44, gap: 10 }}>
       <input
         type="checkbox"
         name={name}
@@ -139,7 +157,7 @@ export function Checkbox({
         onChange={onChange ? (e) => onChange(e.target.checked) : undefined}
         disabled={disabled}
       />
-      <span>{label}</span>
+      <span className={hideLabel ? styles.srOnly : undefined}>{label}</span>
     </label>
   );
 }
@@ -210,7 +228,13 @@ export function FormError({ children }: { children: ReactNode }) {
   if (!children) return null;
   return (
     <div role="alert" className={styles.error} style={{ fontSize: 14 }}>
-      {children}
+      <Icon
+        name="critical"
+        size={16}
+        strokeWidth={2}
+        style={{ flex: 'none', marginBlockStart: 2 }}
+      />
+      <span>{children}</span>
     </div>
   );
 }
@@ -226,7 +250,7 @@ export function CopyField({ label, value }: { label: string; value: string }) {
         </pre>
         <button
           type="button"
-          className={styles.copyBtn}
+          className={`${styles.btn} ${styles.btn_secondary}`}
           onClick={async () => {
             try {
               await navigator.clipboard.writeText(value);
@@ -237,6 +261,7 @@ export function CopyField({ label, value }: { label: string; value: string }) {
             }
           }}
         >
+          <Icon name={copied ? 'check' : 'copy'} size={15} strokeWidth={2} />
           {copied ? 'Copied' : 'Copy'}
         </button>
       </div>
@@ -249,3 +274,28 @@ export function CopyField({ label, value }: { label: string; value: string }) {
 
 /** Dialog hosting a form body. Focus trap and return come from the Astryx Dialog. */
 export { FormDialog } from './FormDialog';
+
+/** Icon-only button. `label` is the accessible name and the tooltip. */
+export function IconButton({
+  label,
+  icon,
+  onClick,
+  variant = 'ghost',
+}: {
+  label: string;
+  icon: IconName;
+  onClick?: () => void;
+  variant?: 'ghost' | 'secondary';
+}) {
+  return (
+    <button
+      type="button"
+      className={`${styles.iconBtn} ${variant === 'secondary' ? styles.btn_secondary : ''}`}
+      aria-label={label}
+      title={label}
+      onClick={onClick}
+    >
+      <Icon name={icon} size={16} strokeWidth={2} />
+    </button>
+  );
+}

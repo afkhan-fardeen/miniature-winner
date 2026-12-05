@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { Card, EmptyState, LinkButton, PageHeader } from '@/ui';
+import { DataTable, EmptyState, LinkButton, PageHeader, Pill } from '@/ui';
 import { getServices } from '@/app/_data';
 import { can } from '@/lib/auth';
 import { UnpinButton } from './UnpinButton';
@@ -35,43 +35,46 @@ export default async function WatchlistPage({ params }: { params: Promise<{ site
           Pin the products you cannot afford to lose and we alert you the moment one breaks.
         </EmptyState>
       ) : (
-        <Card>
-          <table aria-label="Watchlist" style={{ inlineSize: '100%', borderCollapse: 'collapse' }}>
-            <thead>
-              <tr>
-                <th scope="col" style={{ textAlign: 'start' }}>
-                  Resource
-                </th>
-                <th scope="col" style={{ textAlign: 'start' }}>
-                  Last status
-                </th>
-                {can(org.role, 'edit_watchlist') ? (
-                  <th scope="col" style={{ textAlign: 'start' }}>
-                    Actions
-                  </th>
-                ) : null}
-              </tr>
-            </thead>
-            <tbody>
-              {resources.map((r) => (
-                <tr
-                  key={r.id}
-                  style={{ blockSize: 44, borderBlockStart: '1px solid var(--color-border, #ddd)' }}
+        <DataTable
+          label="Watchlist"
+          rows={resources}
+          idKey="id"
+          columns={[
+            {
+              key: 'path',
+              header: 'Resource',
+              render: (r) => (
+                <Link href={`/sites/${siteId}/resources/${r.id}`}>
+                  <code>{r.path}</code>
+                </Link>
+              ),
+            },
+            {
+              key: 'lastStatus',
+              header: 'Last status',
+              render: (r) => (
+                <Pill
+                  tone={
+                    r.lastStatus && r.lastStatus < 400 ? 'ok' : r.lastStatus ? 'crit' : 'neutral'
+                  }
                 >
-                  <td>
-                    <Link href={`/sites/${siteId}/resources/${r.id}`}>{r.path}</Link>
-                  </td>
-                  <td>{r.lastStatus ?? 'Not checked yet'}</td>
-                  {can(org.role, 'edit_watchlist') ? (
-                    <td>
+                  {r.lastStatus ?? 'Not checked yet'}
+                </Pill>
+              ),
+            },
+            ...(can(org.role, 'edit_watchlist')
+              ? [
+                  {
+                    key: 'actions',
+                    header: 'Actions',
+                    render: (r: (typeof resources)[number]) => (
                       <UnpinButton siteId={siteId} resourceId={r.id} path={r.path} />
-                    </td>
-                  ) : null}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </Card>
+                    ),
+                  },
+                ]
+              : []),
+          ]}
+        />
       )}
     </>
   );

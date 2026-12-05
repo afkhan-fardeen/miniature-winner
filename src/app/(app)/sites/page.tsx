@@ -1,7 +1,8 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { Card, EmptyState, LinkButton, PageHeader, Time } from '@/ui';
+import { EmptyState, LinkButton, PageHeader, Time } from '@/ui';
 import { getServices } from '@/app/_data';
+import styles from './sites.module.css';
 
 export const metadata: Metadata = { title: 'Sites' };
 
@@ -33,6 +34,7 @@ export default async function SitesPage() {
       />
       {sites.length === 0 ? (
         <EmptyState
+          illustration="empty"
           title="No sites yet"
           action={
             <LinkButton href="/sites/new" primary>
@@ -43,47 +45,49 @@ export default async function SitesPage() {
           Add your store domain, prove it is yours, and we start monitoring.
         </EmptyState>
       ) : (
-        <Card>
-          <table
-            aria-label="Monitored sites"
-            style={{ inlineSize: '100%', borderCollapse: 'collapse' }}
-          >
-            <thead>
-              <tr>
-                {['Domain', 'Status', 'Open issues', 'Last scan'].map((h) => (
-                  <th key={h} scope="col" style={{ textAlign: 'start', paddingBlock: 8 }}>
-                    {h}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {sites.map((s) => (
-                <tr
-                  key={s.id}
-                  style={{ borderBlockStart: '1px solid var(--color-border, #ddd)', blockSize: 40 }}
-                >
-                  <td>
+        <ul className={styles.grid} aria-label="Monitored sites">
+          {sites.map((s) => {
+            const pending = s.status === 'pending_verification';
+            const tone = pending ? styles.dotWarn : s.criticalIssues > 0 ? styles.dotBad : '';
+            return (
+              <li key={s.id} className={styles.site}>
+                <div className={styles.head}>
+                  <span className={styles.fav} aria-hidden>
+                    {s.domain[0]}
+                  </span>
+                  <div style={{ minInlineSize: 0 }}>
                     <Link
-                      href={
-                        s.status === 'pending_verification'
-                          ? `/sites/${s.id}/verify`
-                          : `/sites/${s.id}/overview`
-                      }
+                      className={styles.domain}
+                      href={pending ? `/sites/${s.id}/verify` : `/sites/${s.id}/overview`}
                     >
                       {s.domain}
                     </Link>
-                  </td>
-                  <td>{s.status === 'verified' ? 'Monitoring' : 'Waiting for verification'}</td>
-                  <td>{s.openIssues}</td>
-                  <td>
-                    <Time iso={s.lastScanAt} />
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </Card>
+                    <span className={styles.state}>
+                      <span className={`${styles.dot} ${tone}`} aria-hidden />
+                      {pending
+                        ? 'Waiting for verification'
+                        : s.criticalIssues > 0
+                          ? 'Monitoring, critical issues'
+                          : 'Monitoring'}
+                    </span>
+                  </div>
+                </div>
+                <dl className={styles.nums}>
+                  <div>
+                    <dt>Open issues</dt>
+                    <dd>{s.openIssues}</dd>
+                  </div>
+                  <div>
+                    <dt>Last scan</dt>
+                    <dd style={{ fontSize: 16, lineHeight: '30px' }}>
+                      <Time iso={s.lastScanAt} />
+                    </dd>
+                  </div>
+                </dl>
+              </li>
+            );
+          })}
+        </ul>
       )}
     </>
   );

@@ -102,7 +102,7 @@ test.describe('issues', () => {
     await page.goto(`/sites/${id}/issues?kind=SEO&severity=warning`);
     await page.getByRole('link', { name: 'Page title changed' }).click();
     await expect(page.getByText('Before', { exact: true })).toBeVisible();
-    await expect(page.getByText('Linen Shirt - SALE | Example Store')).toBeVisible();
+    await expect(page.getByText('Linen Shirt - SALE | Example Store').first()).toBeVisible();
     const issueUrl = page.url();
 
     // A second user does not see the first user's data.
@@ -177,16 +177,65 @@ test.describe('keyboard (A11Y-02)', () => {
 });
 
 test.describe('responsive (UI-06)', () => {
-  for (const width of [375, 768, 1280]) {
+  for (const width of [360, 375, 768, 1280]) {
     test(`no horizontal page scroll at ${width}px`, async ({ page }) => {
       await page.setViewportSize({ width, height: 800 });
       await login(page);
       const id = await firstSiteId(page);
-      await page.goto(`/sites/${id}/issues`);
-      const overflow = await page.evaluate(
-        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-      );
-      expect(overflow).toBeLessThanOrEqual(0);
+      for (const path of ['issues', 'overview']) {
+        await page.goto(`/sites/${id}/${path}`);
+        const overflow = await page.evaluate(
+          () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        );
+        expect(overflow).toBeLessThanOrEqual(0);
+      }
     });
   }
+});
+
+test.describe('brand assets (BRAND-01)', () => {
+  test('favicons, manifest and share images are served and wired into the head', async ({
+    request,
+    page,
+  }) => {
+    for (const path of [
+      '/icon.svg',
+      '/favicon.ico',
+      '/apple-touch-icon.png',
+      '/icon-192.png',
+      '/icon-512.png',
+      '/site.webmanifest',
+      '/og/default.png',
+      '/og/home.png',
+      '/og/pricing.png',
+    ]) {
+      const res = await request.get(path, { maxRedirects: 0 });
+      expect(res.status(), path).toBe(200);
+    }
+    await page.goto('/');
+    await expect(page.locator('link[rel="manifest"]')).toHaveAttribute('href', '/site.webmanifest');
+    await expect(page.locator('link[rel="apple-touch-icon"]')).toHaveCount(1);
+    await expect(page.locator('meta[property="og:image"]').first()).toHaveAttribute(
+      'content',
+      /og\/home\.png/,
+    );
+    await expect(page.locator('meta[name="theme-color"]')).toHaveCount(2);
+  });
+
+  test('home has a product preview, five check kinds and the D7 plans', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.getByRole('list', { name: 'Example issue feed' })).toBeVisible();
+    for (const t of [
+      'Broken URLs',
+      'Missing images',
+      'Unpublished or missing products',
+      'Redirect problems',
+      'SEO changes',
+    ]) {
+      await expect(page.getByRole('heading', { name: t })).toBeVisible();
+    }
+    for (const p of ['Starter', 'Growth', 'Scale']) {
+      await expect(page.getByRole('heading', { name: p, exact: true })).toBeVisible();
+    }
+  });
 });

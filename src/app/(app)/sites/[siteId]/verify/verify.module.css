@@ -1,0 +1,76 @@
+@layer product {
+  .live {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 16px;
+    border-radius: var(--kw-r-lg);
+    border: 1px solid var(--kw-accent-line);
+    background: var(--kw-accent-soft);
+  }
+  .liveOk {
+    border-color: var(--kw-ok-line);
+    background: var(--kw-ok-bg);
+  }
+  .liveBad {
+    border-color: var(--kw-crit-line);
+    background: var(--kw-crit-bg);
+  }
+  .liveIcon {
+    display: grid;
+    place-items: center;
+    inline-size: 36px;
+    block-size: 36px;
+    border-radius: 50%;
+    background: var(--kw-surface);
+    color: var(--kw-ok-fg);
+    flex: none;
+  }
+  .liveText {
+    display: grid;
+    flex: 1;
+    min-inline-size: 200px;
+  }
+  .liveText span {
+    color: var(--kw-ink-2);
+  }
+  .beacon {
+    position: relative;
+    inline-size: 10px;
+    block-size: 10px;
+    border-radius: 50%;
+    background: var(--kw-accent);
+  }
+  .beacon::after {
+    content: '';
+    position: absolute;
+    inset: -5px;
+    border-radius: 50%;
+    border: 2px solid var(--kw-accent);
+    animation: ping 1.8s var(--kw-ease) infinite;
+  }
+  @keyframes ping {
+    from {
+      transform: scale(0.5);
+      opacity: 0.9;
+    }
+    to {
+      transform: scale(1.4);
+      opacity: 0;
+    }
+  }
+  .spin {
+    inline-size: 16px;
+    block-size: 16px;
+    border-radius: 50%;
+    border: 2px solid var(--kw-accent);
+    border-inline-end-color: transparent;
+    animation: spin 700ms linear infinite;
+  }
+  @keyframes spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+}

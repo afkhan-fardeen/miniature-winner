@@ -1,0 +1,103 @@
+@layer product {
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 16px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .site {
+    position: relative;
+    display: grid;
+    gap: 14px;
+    padding: 18px;
+    border-radius: var(--kw-r-lg);
+    border: 1px solid var(--kw-line);
+    background: var(--kw-surface);
+    box-shadow: var(--kw-shadow-1);
+    transition:
+      transform 150ms var(--kw-ease),
+      box-shadow 150ms var(--kw-ease);
+  }
+  .site:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--kw-shadow-2);
+  }
+  .head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-inline-size: 0;
+  }
+  .fav {
+    display: grid;
+    place-items: center;
+    flex: none;
+    inline-size: 40px;
+    block-size: 40px;
+    border-radius: var(--kw-r-md);
+    background: var(--kw-accent-soft);
+    color: var(--kw-accent-strong);
+    font-family: var(--kw-font-display);
+    font-weight: 750;
+    font-size: 18px;
+    text-transform: uppercase;
+  }
+  .domain {
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-weight: 650;
+    font-size: 16px;
+    color: var(--kw-ink);
+    text-decoration: none;
+  }
+  .domain::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  .state {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    color: var(--kw-ink-2);
+  }
+  .nums {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    margin: 0;
+  }
+  .nums div {
+    padding: 8px 10px;
+    border-radius: var(--kw-r-md);
+    background: var(--kw-surface-2);
+  }
+  .nums dt {
+    font-size: 12px;
+    color: var(--kw-ink-2);
+  }
+  .nums dd {
+    margin: 0;
+    font-family: var(--kw-font-display);
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  .dot {
+    inline-size: 8px;
+    block-size: 8px;
+    border-radius: 50%;
+    background: var(--kw-ok);
+  }
+  .dotWarn {
+    background: var(--kw-warn);
+  }
+  .dotBad {
+    background: var(--kw-crit);
+  }
+}

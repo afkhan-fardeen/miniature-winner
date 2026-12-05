@@ -34,7 +34,20 @@ export {
   StatGrid,
   Time,
   LinkButton,
+  ScoreRing,
+  Sparkline,
+  SeverityBar,
+  Timeline,
+  KeyValue,
+  Split,
+  Pill,
+  NavTabs,
+  Toolbar,
+  type TimelineEntry,
 } from './layout-parts';
+export { Logo, LogoMark } from './brand/Logo';
+export { Icon, CHECK_KIND_ICON, type IconName } from './brand/Icon';
+export { Illustration, type IllustrationKind } from './brand/Illustration';
 export {
   Input,
   Select,
@@ -43,5 +56,6 @@ export {
   SubmitButton,
   FormError,
   CopyField,
+  IconButton,
   FormDialog,
 } from './forms';

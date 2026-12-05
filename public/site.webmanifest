@@ -1,0 +1,20 @@
+{
+  "name": "Klyroo Watch",
+  "short_name": "Klyroo Watch",
+  "description": "Know when something breaks in your Shopify store.",
+  "start_url": "/sites",
+  "display": "standalone",
+  "background_color": "#f1f1ed",
+  "theme_color": "#3a36d6",
+  "icons": [
+    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml" },
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    {
+      "src": "/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

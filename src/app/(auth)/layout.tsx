@@ -1,4 +1,6 @@
 import type { ReactNode } from 'react';
+import Link from 'next/link';
+import { Icon, Logo, SeverityBadge } from '@/ui';
 import styles from './auth.module.css';
 
 // Nonce CSP requires per-request rendering (05-security.md).
@@ -6,14 +8,46 @@ export const dynamic = 'force-dynamic';
 
 export default function AuthLayout({ children }: { children: ReactNode }) {
   return (
-    <main className={styles.wrap}>
-      <div className={styles.card}>
-        <p className={styles.brand}>Klyroo Watch</p>
-        {children}
-        <p className={styles.fine}>
+    <div className={styles.split}>
+      <aside className={styles.panel} aria-label="About Klyroo Watch">
+        <Link href="/login" className={styles.panelBrand} aria-label="Klyroo Watch">
+          <Logo size={32} />
+        </Link>
+        <div>
+          <h2 className={styles.panelTitle}>Find out first, before your customers do.</h2>
+          <p className={styles.panelLead}>
+            Klyroo Watch checks your public storefront and emails you when a product, page, image,
+            redirect or title changes for the worse.
+          </p>
+        </div>
+        <ul className={styles.miniFeed} aria-label="Example alerts">
+          <li style={{ ['--i' as string]: 0 }}>
+            <SeverityBadge severity="critical" /> Product returns 404 <code>/products/...</code>
+          </li>
+          <li style={{ ['--i' as string]: 1 }}>
+            <SeverityBadge severity="warning" /> Redirect changed <code>/collections/sale</code>
+          </li>
+          <li style={{ ['--i' as string]: 2 }}>
+            <SeverityBadge severity="info" /> Meta description updated
+          </li>
+        </ul>
+        <p className={styles.reassure}>
+          <Icon name="shield" size={18} />
           Klyroo only reads public pages. We never ask for store access.
         </p>
-      </div>
-    </main>
+      </aside>
+      <main id="main" className={styles.formCol}>
+        <div className={styles.card}>
+          <Link href="/login" className={styles.mobileBrand} aria-label="Klyroo Watch">
+            <Logo size={28} />
+          </Link>
+          {children}
+          <p className={styles.fine}>
+            <Icon name="shield" size={16} />
+            Klyroo only reads public pages. We never ask for store access.
+          </p>
+        </div>
+      </main>
+    </div>
   );
 }

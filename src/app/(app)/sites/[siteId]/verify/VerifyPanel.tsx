@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Banner, Button, Card, CopyField, PanelTabs, Stack } from '@/ui';
+import { Banner, Button, Card, CopyField, Icon, PanelTabs, Stack } from '@/ui';
+import styles from './verify.module.css';
 import { checkVerificationAction, type VerifyState } from '../../../actions';
 
 const AUTO_MS = 10_000;
@@ -97,20 +98,42 @@ export function VerifyPanel({
           onValueChange={(v) => setMethod(v === 'meta' ? 'meta' : 'dns')}
         />
       </Card>
-      <div style={{ display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap' }}>
+      <div
+        className={`${styles.live} ${state.status === 'verified' ? styles.liveOk : state.status === 'error' ? styles.liveBad : ''}`}
+      >
+        <span className={styles.liveIcon} aria-hidden>
+          {state.status === 'verified' ? (
+            <Icon name="check" size={18} strokeWidth={2.5} />
+          ) : busy ? (
+            <span className={styles.spin} />
+          ) : (
+            <span className={styles.beacon} />
+          )}
+        </span>
+        <div className={styles.liveText}>
+          <strong>
+            {state.status === 'verified'
+              ? 'Verified'
+              : busy
+                ? 'Checking now'
+                : autoOn
+                  ? 'Waiting for the record'
+                  : 'Automatic checks stopped'}
+          </strong>
+          <span role="status" aria-live="polite">
+            {state.message}
+            {!state.message && autoOn ? 'We re-check every 10 seconds for 5 minutes.' : ''}
+            {!autoOn && state.status !== 'verified'
+              ? ' Automatic checks stopped. Press Check now after you add the record.'
+              : ''}
+          </span>
+        </div>
         <Button
           label={busy ? 'Checking' : 'Check now'}
           variant="primary"
           onClick={() => check(method)}
           isDisabled={busy}
         />
-        <span role="status" aria-live="polite">
-          {state.message}
-          {!state.message && autoOn ? 'We re-check every 10 seconds for 5 minutes.' : ''}
-          {!autoOn && state.status !== 'verified'
-            ? ' Automatic checks stopped. Press Check now after you add the record.'
-            : ''}
-        </span>
       </div>
     </Stack>
   );

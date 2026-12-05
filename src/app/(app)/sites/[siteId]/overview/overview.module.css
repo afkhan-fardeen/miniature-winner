@@ -1,0 +1,223 @@
+@layer product {
+  .figure {
+    margin: 0;
+  }
+  .chart {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+    overflow: visible;
+  }
+  .bar {
+    outline: none;
+  }
+  .bar rect:not(:first-of-type) {
+    transition: opacity 120ms;
+  }
+  .bar:hover rect:not(:first-of-type),
+  .bar:focus-visible rect:not(:first-of-type) {
+    filter: brightness(1.15);
+  }
+  .bar:focus-visible rect:first-of-type {
+    stroke: var(--kw-accent);
+    stroke-width: 2;
+  }
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 16px;
+    margin: 10px 0 0;
+    padding: 0;
+    list-style: none;
+    font-size: 13px;
+    color: var(--kw-ink-2);
+  }
+  .legend li {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .legendTotal {
+    margin-inline-start: auto;
+    color: var(--kw-ink-3);
+  }
+  .sw {
+    inline-size: 10px;
+    block-size: 10px;
+    border-radius: 3px;
+  }
+  .tableView {
+    margin-block-start: 8px;
+    font-size: 13px;
+  }
+  .tableView summary {
+    cursor: pointer;
+    color: var(--kw-ink-2);
+    min-block-size: 28px;
+    display: flex;
+    align-items: center;
+  }
+  .tableView table {
+    inline-size: 100%;
+    border-collapse: collapse;
+    margin-block-start: 6px;
+  }
+  .tableView th,
+  .tableView td {
+    text-align: start;
+    padding: 4px 8px;
+    border-block-end: 1px solid var(--kw-line);
+    font-weight: 400;
+  }
+  .tableView thead th {
+    font-weight: 600;
+  }
+
+  .hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 24px;
+    align-items: center;
+    position: relative;
+    margin: calc(-1 * var(--kw-s4)) calc(-1 * var(--kw-s5)) calc(-1 * var(--kw-s5));
+    padding: var(--kw-s5);
+    overflow: hidden;
+    border-radius: var(--kw-r-lg);
+  }
+  .heroBg {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(60% 120% at 100% 0%, var(--kw-accent-soft), transparent 70%),
+      repeating-linear-gradient(
+        0deg,
+        transparent 0 23px,
+        light-dark(rgb(24 22 15 / 0.035), rgb(255 255 255 / 0.03)) 23px 24px
+      );
+    pointer-events: none;
+  }
+  .heroBody {
+    position: relative;
+    display: grid;
+    gap: 6px;
+    min-inline-size: 0;
+  }
+  .heroRing {
+    position: relative;
+  }
+  .eyebrow {
+    margin: 0;
+    font-size: 12px;
+    font-weight: 650;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--kw-ink-3);
+  }
+  .heroLine {
+    margin: 0;
+    font-family: var(--kw-font-display);
+    font-size: clamp(20px, 2.6vw, 26px);
+    font-weight: 650;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+  }
+  .delta {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+  .deltaDown {
+    background: var(--kw-crit-bg);
+    color: var(--kw-crit-fg);
+  }
+  .deltaUp {
+    background: var(--kw-ok-bg);
+    color: var(--kw-ok-fg);
+  }
+  .deltaFlat {
+    background: var(--kw-surface-3);
+    color: var(--kw-ink-2);
+  }
+  .why summary {
+    cursor: pointer;
+    min-block-size: 32px;
+    display: inline-flex;
+    align-items: center;
+    color: var(--kw-accent);
+    font-weight: 600;
+  }
+  .why ul {
+    margin: 4px 0 0;
+    padding-inline-start: 18px;
+  }
+  .monitors {
+    display: grid;
+    gap: 2px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .monitor {
+    display: grid;
+    grid-template-columns: 32px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 0;
+    border-block-end: 1px solid var(--kw-line);
+  }
+  .monitor:last-child {
+    border-block-end: 0;
+  }
+  .monIcon {
+    display: grid;
+    place-items: center;
+    inline-size: 32px;
+    block-size: 32px;
+    border-radius: var(--kw-r-md);
+    background: var(--kw-accent-soft);
+    color: var(--kw-accent-strong);
+  }
+  .monName {
+    display: grid;
+    line-height: 1.25;
+  }
+  .monName small {
+    color: var(--kw-ink-3);
+    font-size: 12px;
+  }
+  .monState {
+    font-size: 12px;
+    font-weight: 600;
+    padding: 2px 9px;
+    border-radius: 999px;
+    background: var(--kw-ok-bg);
+    color: var(--kw-ok-fg);
+  }
+  .monAttention {
+    background: var(--kw-warn-bg);
+    color: var(--kw-warn-fg);
+  }
+  .monPaused {
+    background: var(--kw-surface-3);
+    color: var(--kw-ink-2);
+  }
+  .activityLink {
+    color: var(--kw-ink);
+    text-decoration: none;
+    font-weight: 500;
+  }
+  .activityLink:hover {
+    color: var(--kw-accent);
+    text-decoration: underline;
+  }
+  @media (max-width: 560px) {
+    .hero {
+      grid-template-columns: minmax(0, 1fr);
+      justify-items: start;
+    }
+  }
+}

@@ -4,7 +4,13 @@ import {
   Banner,
   Card,
   DiffView,
+  Icon,
+  type IconName,
+  KeyValue,
   KindTag,
+  Split,
+  Timeline,
+  type TimelineEntry,
   PageHeader,
   SeverityBadge,
   Stack,
@@ -14,6 +20,7 @@ import {
 import { getServices } from '@/app/_data';
 import { can } from '@/lib/auth';
 import { IssueActions } from './IssueActions';
+import styles from './detail.module.css';
 
 export const metadata: Metadata = { title: 'Issue' };
 
@@ -33,15 +40,19 @@ export default async function IssueDetailPage({
   if (!site || !issue) notFound();
   const storefrontUrl = `https://${site.domain}${issue.resourcePath}`;
 
+  const evidence = issue.evidenceExpired ? null : issue.evidence;
+  const tl = (items: { at: string; text: string }[], icon: IconName): TimelineEntry[] =>
+    items.map((h, i) => ({ id: `${h.at}-${i}`, at: h.at, text: h.text, icon }));
   return (
     <>
       <PageHeader
         breadcrumbs={[{ label: 'Issues', href: `/sites/${siteId}/issues` }, { label: issue.title }]}
         title={issue.title}
         description={
-          <>
-            <KindTag kind={issue.kind} /> {issue.resourcePath}
-          </>
+          <span className={styles.meta}>
+            <KindTag kind={issue.kind} />
+            <span className={styles.path}>{issue.resourcePath}</span>
+          </span>
         }
         actions={
           <>
@@ -62,64 +73,79 @@ export default async function IssueDetailPage({
           canTriage={can(org.role, 'triage_issues')}
           canWatch={can(org.role, 'edit_watchlist')}
         />
-        <Card title="What happened">
-          <p>
-            First detected <Time iso={issue.firstDetectedAt} />, last detected{' '}
-            <Time iso={issue.lastDetectedAt} />.
-          </p>
-          {issue.why ? <p>Why it matters: {issue.why}</p> : null}
-          {issue.suggestion ? <p>Suggested action: {issue.suggestion}</p> : null}
-        </Card>
-        {issue.before !== undefined && issue.after !== undefined ? (
-          <Card title="Before and after">
-            <DiffView before={issue.before} after={issue.after} />
-          </Card>
-        ) : null}
-        <Card title="Evidence">
-          {issue.evidenceExpired ? (
-            <Banner status="info" title="Evidence expired after the retention period" />
-          ) : issue.evidence.length === 0 ? (
-            <p>No evidence recorded.</p>
-          ) : (
-            <dl
-              style={{
-                display: 'grid',
-                gridTemplateColumns: 'auto 1fr',
-                gap: '6px 16px',
-                margin: 0,
-              }}
-            >
-              {issue.evidence.map((e) => (
-                <div key={e.label} style={{ display: 'contents' }}>
-                  <dt style={{ fontWeight: 600 }}>{e.label}</dt>
-                  <dd style={{ margin: 0, overflowWrap: 'anywhere' }}>{e.value}</dd>
+        <Split>
+          <Stack>
+            <Card title="What happened">
+              <p style={{ margin: '0 0 12px' }}>
+                First detected <Time iso={issue.firstDetectedAt} />, last detected{' '}
+                <Time iso={issue.lastDetectedAt} />.
+              </p>
+              {issue.why ? (
+                <div className={styles.callout}>
+                  <Icon name="info" size={18} />
+                  <p>
+                    <strong>Why it matters</strong>
+                    {issue.why}
+                  </p>
                 </div>
-              ))}
-            </dl>
-          )}
-        </Card>
-        <Card title="Attempts">
-          {issue.attempts.length === 0 ? (
-            <p>No attempts recorded.</p>
-          ) : (
-            <ol>
-              {issue.attempts.map((a) => (
-                <li key={a.at}>
-                  <Time iso={a.at} />: {a.result}
-                </li>
-              ))}
-            </ol>
-          )}
-        </Card>
-        <Card title="History">
-          <ol>
-            {issue.history.map((h) => (
-              <li key={h.at + h.text}>
-                <Time iso={h.at} />: {h.text}
-              </li>
-            ))}
-          </ol>
-        </Card>
+              ) : null}
+              {issue.suggestion ? (
+                <div className={`${styles.callout} ${styles.suggest}`}>
+                  <Icon name="check" size={18} />
+                  <p>
+                    <strong>Suggested action</strong>
+                    {issue.suggestion}
+                  </p>
+                </div>
+              ) : null}
+            </Card>
+            {issue.before !== undefined && issue.after !== undefined ? (
+              <Card title="Before and after">
+                <DiffView before={issue.before} after={issue.after} />
+                {issue.kind === 'SEO' ? (
+                  <div className={styles.serp} aria-hidden>
+                    <span className={styles.serpUrl}>
+                      {site.domain}
+                      {issue.resourcePath}
+                    </span>
+                    <span className={styles.serpTitle}>{issue.after || issue.before}</span>
+                  </div>
+                ) : null}
+              </Card>
+            ) : null}
+            <Card title="Evidence">
+              {issue.evidenceExpired ? (
+                <Banner status="info" title="Evidence expired after the retention period" />
+              ) : evidence && evidence.length === 0 ? (
+                <p>No evidence recorded.</p>
+              ) : (
+                <KeyValue
+                  items={(evidence ?? []).map((e) => ({ label: e.label, value: e.value }))}
+                />
+              )}
+            </Card>
+          </Stack>
+          <Stack>
+            <Card title="Attempts">
+              {issue.attempts.length === 0 ? (
+                <p>No attempts recorded.</p>
+              ) : (
+                <Timeline
+                  items={issue.attempts.map((a, i) => ({
+                    id: `${a.at}-${i}`,
+                    at: a.at,
+                    text: a.result,
+                    icon: /ok|200|pass/i.test(a.result) ? 'check' : 'critical',
+                    tone: /ok|200|pass/i.test(a.result) ? 'ok' : 'crit',
+                  }))}
+                />
+              )}
+            </Card>
+            <Card title="History">
+              <Timeline items={tl(issue.history, 'clock')} />
+            </Card>
+          </Stack>
+        </Split>
       </Stack>
     </>
   );

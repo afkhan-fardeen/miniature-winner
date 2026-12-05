@@ -1,40 +1,172 @@
 @layer product {
-  .wrap {
+  .split {
     min-block-size: 100dvh;
     display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+    background: var(--kw-bg);
+  }
+  .panel {
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 32px;
+    padding: 40px 48px;
+    color: #fff;
+    background:
+      radial-gradient(90% 60% at 100% 0%, rgb(143 141 255 / 0.5), transparent 60%),
+      radial-gradient(70% 50% at 0% 100%, rgb(58 54 214 / 0.55), transparent 60%), #14143a;
+  }
+  .panel::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(rgb(255 255 255 / 0.05) 1px, transparent 1px) 0 0 / 100% 40px,
+      linear-gradient(90deg, rgb(255 255 255 / 0.05) 1px, transparent 1px) 0 0 / 40px 100%;
+    mask-image: linear-gradient(to bottom, #000, transparent 80%);
+    pointer-events: none;
+  }
+  .panel > * {
+    position: relative;
+  }
+  .panelBrand {
+    color: #fff;
+    text-decoration: none;
+    display: inline-flex;
+  }
+  .panelTitle {
+    margin: 0;
+    font-size: clamp(28px, 3.4vw, 42px);
+    line-height: 1.08;
+    letter-spacing: -0.035em;
+    font-weight: 740;
+    color: #fff;
+    max-inline-size: 16ch;
+  }
+  .panelLead {
+    margin: 14px 0 0;
+    color: #cfcff0;
+    max-inline-size: 40ch;
+    font-size: 16px;
+    line-height: 25px;
+  }
+  .miniFeed {
+    display: grid;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    max-inline-size: 420px;
+  }
+  .miniFeed li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 14px;
+    border-radius: var(--kw-r-md);
+    background: rgb(255 255 255 / 0.08);
+    border: 1px solid rgb(255 255 255 / 0.12);
+    backdrop-filter: blur(6px);
+    font-size: 14px;
+    animation: rise 500ms var(--kw-ease) both;
+    animation-delay: calc(var(--i) * 120ms + 150ms);
+  }
+  .miniFeed code {
+    font-family: var(--kw-font-mono);
+    font-size: 12px;
+    color: #cfcff0;
+    margin-inline-start: auto;
+  }
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+  }
+  .reassure {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    margin: 0;
+    font-size: 14px;
+    color: #cfcff0;
+  }
+  .formCol {
+    display: grid;
     place-items: center;
-    padding: 24px;
+    padding: 32px 24px;
   }
   .card {
     inline-size: min(100%, 420px);
     display: grid;
-    gap: 16px;
-    padding: 24px;
-    border: 1px solid var(--color-border, #ddd);
-    border-radius: 12px;
-    background: var(--color-background-card, #fff);
+    gap: 20px;
   }
-  .brand {
-    margin: 0;
-    font-weight: 700;
-  }
-  .fine {
-    margin: 0;
-    font-size: 13px;
-    color: var(--color-text-secondary, #555);
+  .mobileBrand {
+    display: none;
+    color: var(--kw-ink);
+    text-decoration: none;
   }
   .title {
     margin: 0;
-    font-size: 22px;
+    font-size: 32px;
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+    font-weight: 720;
+  }
+  .title:focus {
+    outline: none;
+  }
+  .sub {
+    margin: -10px 0 0;
+    color: var(--kw-ink-2);
+  }
+  .fine {
+    margin: 0;
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    font-size: 13px;
+    color: var(--kw-ink-3);
   }
   .form {
     display: grid;
-    gap: 14px;
+    gap: 16px;
+  }
+  .or {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: var(--kw-ink-3);
+    font-size: 13px;
+  }
+  .or::before,
+  .or::after {
+    content: '';
+    flex: 1;
+    block-size: 1px;
+    background: var(--kw-line);
   }
   .alt {
     display: flex;
     flex-wrap: wrap;
-    gap: 12px;
+    gap: 8px 20px;
     font-size: 14px;
+  }
+  @media (max-width: 899px) {
+    .split {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .panel {
+      display: none;
+    }
+    .mobileBrand {
+      display: inline-flex;
+    }
+    .formCol {
+      place-items: start center;
+      padding-block: 28px;
+    }
   }
 }

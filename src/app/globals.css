@@ -1,21 +1,161 @@
 @layer reset, astryx-base, astryx-theme, product;
 
-@import '@astryxdesign/theme-neutral/fonts.css';
+/* Astryx fonts.css is intentionally not imported: Klyroo ships its own self-hosted pair via next/font. */
 @import '@astryxdesign/core/reset.css';
 @import '@astryxdesign/core/astryx.css';
 @import '@astryxdesign/theme-neutral/theme.css';
 
 @layer product {
+  /* ------------------------------------------------------------------
+   * Klyroo Watch design tokens.
+   * Palette: bone paper + ink, one ultramarine "beacon" accent, semantic
+   * Critical / Warning / Info / Success that pass 4.5:1 for text.
+   * Every colour is a light-dark() pair so the theme follows the OS with no
+   * script and therefore no flash on first paint.
+   * ------------------------------------------------------------------ */
+  :root {
+    color-scheme: light dark;
+
+    --kw-font-display: var(--font-display), 'Avenir Next', 'Segoe UI', system-ui, sans-serif;
+    --kw-font-text: var(--font-text), system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --kw-font-mono: ui-monospace, 'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace;
+
+    /* surfaces */
+    --kw-bg: light-dark(#f1f1ed, #0e0f12);
+    --kw-bg-sunk: light-dark(#e9e9e4, #0a0b0d);
+    --kw-surface: light-dark(#ffffff, #17181c);
+    --kw-surface-2: light-dark(#f7f7f4, #1d1e23);
+    --kw-surface-3: light-dark(#eeeee9, #25262c);
+    --kw-line: light-dark(#e1e1da, #2a2b32);
+    --kw-line-strong: light-dark(#c9c9c0, #3b3c45);
+    --kw-hover: light-dark(rgb(24 22 15 / 0.045), rgb(255 255 255 / 0.05));
+    --kw-selected: light-dark(#ecebff, #22234a);
+
+    /* text */
+    --kw-ink: light-dark(#17171a, #f2f1ee);
+    --kw-ink-2: light-dark(#4d4d55, #b4b4bc);
+    --kw-ink-3: light-dark(#6b6b74, #8f8f99);
+
+    /* accent: the beacon */
+    --kw-accent: light-dark(#3a36d6, #8f8dff);
+    --kw-accent-strong: light-dark(#2b27b8, #a9a7ff);
+    --kw-accent-fill: light-dark(#3a36d6, #5b58ee);
+    --kw-on-accent: #ffffff;
+    --kw-accent-soft: light-dark(#ecebff, #1f2048);
+    --kw-accent-line: light-dark(#c9c7fb, #3a3b82);
+
+    /* semantic */
+    --kw-crit: light-dark(#d92d20, #ff6b5e);
+    --kw-crit-fg: light-dark(#b42318, #ffa79e);
+    --kw-crit-bg: light-dark(#fdecea, #3a1714);
+    --kw-crit-line: light-dark(#f4b8b1, #6b2a24);
+    --kw-warn: light-dark(#c47400, #f2b13e);
+    --kw-warn-fg: light-dark(#8a5000, #f6cb7a);
+    --kw-warn-bg: light-dark(#fff3d9, #342509);
+    --kw-warn-line: light-dark(#f0cf8c, #6a4a12);
+    --kw-info: light-dark(#1b84c4, #54b0ea);
+    --kw-info-fg: light-dark(#0a5a8a, #92cff4);
+    --kw-info-bg: light-dark(#e3f1fa, #0f2a3a);
+    --kw-info-line: light-dark(#a9d3ec, #1d4a66);
+    --kw-ok: light-dark(#2a9d57, #4ccf84);
+    --kw-ok-fg: light-dark(#17673a, #86dba9);
+    --kw-ok-bg: light-dark(#e3f5ea, #10301d);
+    --kw-ok-line: light-dark(#a8dbbb, #1f5a38);
+
+    /* spacing, radius, elevation */
+    --kw-s1: 4px;
+    --kw-s2: 8px;
+    --kw-s3: 12px;
+    --kw-s4: 16px;
+    --kw-s5: 24px;
+    --kw-s6: 32px;
+    --kw-s7: 48px;
+    --kw-s8: 72px;
+    --kw-r-sm: 6px;
+    --kw-r-md: 10px;
+    --kw-r-lg: 14px;
+    --kw-r-xl: 22px;
+    --kw-shadow-1:
+      0 1px 0 light-dark(rgb(24 22 15 / 0.04), rgb(0 0 0 / 0.4)),
+      0 1px 2px light-dark(rgb(24 22 15 / 0.06), rgb(0 0 0 / 0.3));
+    --kw-shadow-2:
+      0 1px 2px light-dark(rgb(24 22 15 / 0.06), rgb(0 0 0 / 0.4)),
+      0 8px 24px -8px light-dark(rgb(24 22 15 / 0.14), rgb(0 0 0 / 0.6));
+    --kw-shadow-3:
+      0 2px 4px light-dark(rgb(24 22 15 / 0.06), rgb(0 0 0 / 0.4)),
+      0 24px 60px -16px light-dark(rgb(40 36 120 / 0.28), rgb(0 0 0 / 0.75));
+    --kw-ring: 0 0 0 3px light-dark(rgb(58 54 214 / 0.28), rgb(143 141 255 / 0.4));
+    --kw-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  /* Map Astryx component tokens onto the brand so wrapped components match. */
+  [data-astryx-theme] {
+    --font-family-body: var(--kw-font-text);
+    --font-family-heading: var(--kw-font-display);
+    --font-family-code: var(--kw-font-mono);
+    --color-accent: var(--kw-accent-fill);
+    --color-on-accent: #fff;
+    --color-accent-muted: var(--kw-accent-soft);
+    --color-text-accent: var(--kw-accent);
+    --color-icon-accent: var(--kw-accent);
+    --color-background-body: var(--kw-bg);
+    --color-background-surface: var(--kw-surface);
+    --color-background-card: var(--kw-surface);
+    --color-background-popover: var(--kw-surface);
+    --color-background-muted: var(--kw-surface-3);
+    --color-border: var(--kw-line);
+    --color-border-emphasized: var(--kw-line-strong);
+    --color-text-primary: var(--kw-ink);
+    --color-text-secondary: var(--kw-ink-2);
+    --color-tint-hover: var(--kw-hover);
+    --color-error: var(--kw-crit);
+    --color-error-muted: var(--kw-crit-bg);
+    --color-on-error-muted: var(--kw-crit-fg);
+    --color-text-error: var(--kw-crit-fg);
+    --color-border-error: var(--kw-crit-line);
+    --color-warning: var(--kw-warn);
+    --color-warning-muted: var(--kw-warn-bg);
+    --color-on-warning-muted: var(--kw-warn-fg);
+    --color-text-warning: var(--kw-warn-fg);
+    --color-border-warning: var(--kw-warn-line);
+    --color-info: var(--kw-info);
+    --color-info-muted: var(--kw-info-bg);
+    --color-on-info-muted: var(--kw-info-fg);
+    --color-text-info: var(--kw-info-fg);
+    --color-border-info: var(--kw-info-line);
+    --color-success: var(--kw-ok);
+    --color-success-muted: var(--kw-ok-bg);
+    --color-on-success-muted: var(--kw-ok-fg);
+    --color-text-success: var(--kw-ok-fg);
+    --color-border-success: var(--kw-ok-line);
+    --color-skeleton: var(--kw-surface-3);
+  }
+
+  html {
+    background: var(--kw-bg);
+    -webkit-text-size-adjust: 100%;
+  }
   body {
     margin: 0;
+    font-family: var(--kw-font-text);
     font-size: 14px;
     line-height: 20px;
-    background: var(--color-background-body);
-    color: var(--color-text-primary);
+    background: var(--kw-bg);
+    color: var(--kw-ink);
     font-variant-numeric: tabular-nums;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--kw-font-display);
+    letter-spacing: -0.015em;
+    text-wrap: balance;
   }
   a {
-    color: var(--color-text-accent, var(--color-accent, #2563eb));
+    color: var(--kw-accent);
+    text-underline-offset: 3px;
   }
   /* Links inside running text are underlined so they are not distinguished by colour alone. */
   p a:not([class]),
@@ -23,12 +163,98 @@
   dd a:not([class]) {
     text-decoration: underline;
   }
+  code,
+  kbd,
+  pre {
+    font-family: var(--kw-font-mono);
+  }
+  kbd {
+    display: inline-block;
+    min-inline-size: 22px;
+    padding: 1px 6px;
+    text-align: center;
+    font-size: 12px;
+    border: 1px solid var(--kw-line-strong);
+    border-block-end-width: 2px;
+    border-radius: var(--kw-r-sm);
+    background: var(--kw-surface-2);
+  }
+  .kw-sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .kw-skip {
+    position: absolute;
+    inset-inline-start: 8px;
+    inset-block-start: -64px;
+    z-index: 100;
+    padding: 10px 14px;
+    background: var(--kw-surface);
+    border: 2px solid var(--kw-accent);
+    border-radius: var(--kw-r-md);
+  }
+  .kw-skip:focus {
+    inset-block-start: 8px;
+  }
+  .kw-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-block-size: 44px;
+    padding-inline: 20px;
+    border-radius: var(--kw-r-md);
+    border: 1px solid transparent;
+    font-weight: 650;
+    line-height: 1;
+    text-decoration: none;
+    transition:
+      background-color 120ms var(--kw-ease),
+      transform 120ms var(--kw-ease);
+  }
+  .kw-btn:active {
+    transform: translateY(1px);
+  }
+  .kw-btn-primary {
+    background: var(--kw-accent-fill);
+    color: var(--kw-on-accent);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.22),
+      0 1px 2px rgb(30 27 120 / 0.35);
+  }
+  .kw-btn-primary:hover {
+    background: light-dark(#2f2bc0, #6d6af5);
+  }
+  .kw-btn-secondary {
+    background: var(--kw-surface);
+    color: var(--kw-ink);
+    border-color: var(--kw-line-strong);
+    box-shadow: var(--kw-shadow-1);
+  }
+  .kw-btn-secondary:hover {
+    background: var(--kw-surface-2);
+  }
+  .kw-btn-light {
+    background: #fff;
+    color: #1f1d6b;
+  }
+  ::selection {
+    background: var(--kw-accent-line);
+    color: var(--kw-ink);
+  }
   a:focus-visible,
   button:focus-visible,
   summary:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
   [tabindex]:focus-visible {
-    outline: 2px solid var(--color-accent, #2563eb);
+    outline: 2px solid var(--kw-accent);
     outline-offset: 2px;
+    border-radius: var(--kw-r-sm);
   }
   @media (prefers-reduced-motion: reduce) {
     *,
@@ -36,6 +262,7 @@
     *::after {
       transition-duration: 0.01ms !important;
       animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
       scroll-behavior: auto !important;
     }
   }

@@ -15,13 +15,13 @@ export function BillingActions({
   portal?: boolean;
 }) {
   const [error, setError] = useState<string | undefined>();
-  if (current) return <span>Current plan</span>;
+  if (current) return <Button label="Current plan" variant="ghost" isDisabled />;
   return (
     <div style={{ display: 'grid', gap: 6 }}>
       <FormError>{error}</FormError>
       <Button
         label={portal ? 'Open billing portal' : 'Choose plan'}
-        variant={portal ? 'secondary' : 'primary'}
+        variant="secondary"
         onClick={async () => {
           const r = portal
             ? await openPortalAction()

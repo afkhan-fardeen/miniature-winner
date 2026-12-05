@@ -4,11 +4,14 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { FormDialog } from './FormDialog';
+import { Icon, type IconName } from './brand/Icon';
+import { Logo } from './brand/Logo';
 import styles from './ui.module.css';
 
 export interface NavItem {
   href: string;
   label: string;
+  icon?: IconName;
   /** Second key of the `g` chord. */
   shortcut?: string;
   count?: number;
@@ -29,6 +32,10 @@ export interface ShellSite {
   issues: number;
 }
 
+function dotClass(t: ShellSite['tone']) {
+  return `${styles.statusDot} ${t === 'warn' ? styles.dotWarn : t === 'bad' ? styles.dotBad : ''}`;
+}
+
 function SiteSwitcher({
   sites,
   currentId,
@@ -41,25 +48,36 @@ function SiteSwitcher({
   limitHint?: string;
 }) {
   const [q, setQ] = useState('');
+  const ref = useRef<HTMLDetailsElement>(null);
   const current = sites.find((s) => s.id === currentId) ?? sites[0];
   const shown = sites.filter((s) => s.domain.includes(q.toLowerCase()));
   return (
-    <details>
-      <summary className={styles.navLink} style={{ cursor: 'pointer', listStyle: 'none' }}>
-        <span>
-          {current ? (
-            <>
-              <span
-                className={`${styles.statusDot} ${current.tone === 'warn' ? styles.dotWarn : current.tone === 'bad' ? styles.dotBad : ''}`}
-                aria-hidden
-              />
-              <span className={styles.srOnly}>Status: {current.statusText}. Site: </span>
-              {current.domain}
-            </>
-          ) : (
-            'No sites yet'
-          )}
-        </span>
+    <details className={styles.siteSwitch} ref={ref}>
+      <summary aria-label="Switch site">
+        {current ? (
+          <>
+            <span className={styles.siteFav} aria-hidden>
+              {current.domain[0]}
+            </span>
+            <span className={styles.siteMeta}>
+              <span className={styles.siteName}>
+                <span className={styles.srOnly}>Site: </span>
+                {current.domain}
+              </span>
+              <span className={styles.siteState}>
+                <span className={dotClass(current.tone)} aria-hidden />
+                {current.statusText}
+              </span>
+            </span>
+            <Icon
+              name="chevronDown"
+              size={14}
+              style={{ marginInlineStart: 'auto', opacity: 0.7 }}
+            />
+          </>
+        ) : (
+          <span className={styles.siteName}>No sites yet</span>
+        )}
       </summary>
       {sites.length > 8 ? (
         <input
@@ -68,20 +86,19 @@ function SiteSwitcher({
           className={styles.input}
           value={q}
           onChange={(e) => setQ(e.target.value)}
-          style={{ inlineSize: '100%', marginBlock: 6 }}
+          style={{ inlineSize: 'calc(100% - 12px)', margin: 6 }}
         />
       ) : null}
       <ul className={styles.nav} aria-label="Sites">
         {shown.map((s) => (
           <li key={s.id}>
-            <Link href={`/sites/${s.id}/overview`} className={styles.navLink}>
-              <span>
-                <span
-                  className={`${styles.statusDot} ${s.tone === 'warn' ? styles.dotWarn : s.tone === 'bad' ? styles.dotBad : ''}`}
-                  aria-hidden
-                />
-                {s.domain}
-              </span>
+            <Link
+              href={`/sites/${s.id}/overview`}
+              className={styles.navLink}
+              onClick={() => ref.current?.removeAttribute('open')}
+            >
+              <span className={dotClass(s.tone)} aria-hidden />
+              <span className={styles.navLabel}>{s.domain}</span>
               <span className={styles.srOnly}>{s.statusText}</span>
             </Link>
           </li>
@@ -89,11 +106,13 @@ function SiteSwitcher({
         <li>
           {canAdd ? (
             <Link href="/sites/new" className={styles.navLink}>
-              Add site
+              <Icon name="plus" size={16} />
+              <span className={styles.navLabel}>Add site</span>
             </Link>
           ) : (
             <span className={styles.navLink} aria-disabled="true">
-              Add site{limitHint ? ` (${limitHint})` : ''}
+              <Icon name="plus" size={16} />
+              <span className={styles.navLabel}>Add site{limitHint ? ` (${limitHint})` : ''}</span>
             </span>
           )}
         </li>
@@ -109,6 +128,7 @@ export function AppShell({
   canAddSite,
   limitHint,
   account,
+  email,
   children,
 }: {
   /** hrefs may contain `:site`, replaced with the current site id. */
@@ -118,6 +138,7 @@ export function AppShell({
   canAddSite: boolean;
   limitHint?: string;
   account: ReactNode;
+  email?: string;
   children: ReactNode;
 }) {
   const pathname = usePathname();
@@ -140,6 +161,8 @@ export function AppShell({
   const setOpen = (v: boolean | ((o: boolean) => boolean)) =>
     setOpenPath((cur) => ((typeof v === 'function' ? v(cur === pathname) : v) ? pathname : null));
   const [help, setHelp] = useState(false);
+  const [palette, setPalette] = useState(false);
+  const [pq, setPq] = useState('');
   const first = useRef(true);
   const chord = useRef(0);
 
@@ -177,6 +200,12 @@ export function AppShell({
   // Keyboard shortcuts: g then a letter; ? for help; off while typing.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setPq('');
+        setPalette(true);
+        return;
+      }
       if (e.metaKey || e.ctrlKey || e.altKey || isTypingTarget(e.target)) return;
       if (e.key === '?') {
         setHelp(true);
@@ -210,10 +239,12 @@ export function AppShell({
     <li key={n.href}>
       <Link
         href={n.href}
+        title={n.label}
         className={`${styles.navLink} ${active(n.href) ? styles.navActive : ''}`}
         aria-current={active(n.href) ? 'page' : undefined}
       >
-        <span>{n.label}</span>
+        {n.icon ? <Icon name={n.icon} size={18} /> : null}
+        <span className={styles.navLabel}>{n.label}</span>
         {n.count ? (
           <span className={styles.count}>
             {n.count}
@@ -223,34 +254,46 @@ export function AppShell({
       </Link>
     </li>
   );
+  const targets = [
+    ...navItems.map((n) => ({
+      href: n.href,
+      label: n.label,
+      icon: n.icon ?? ('arrow' as IconName),
+      group: 'Pages',
+    })),
+    ...footerItems.map((n) => ({
+      href: n.href,
+      label: n.label,
+      icon: n.icon ?? ('arrow' as IconName),
+      group: 'Pages',
+    })),
+    ...sites.map((x) => ({
+      href: `/sites/${x.id}/overview`,
+      label: `Open ${x.domain}`,
+      icon: 'overview' as IconName,
+      group: 'Sites',
+    })),
+    { href: '/help', label: 'Help', icon: 'help' as IconName, group: 'Pages' },
+  ].filter((t) => t.label.toLowerCase().includes(pq.toLowerCase()));
+  const initial = (email ?? '?')[0]?.toUpperCase();
 
   return (
     <div className={styles.shell}>
       <a href="#main" className={styles.skip}>
         Skip to content
       </a>
-      <div className={styles.topbar}>
-        <button
-          type="button"
-          className={styles.menuBtn}
-          aria-expanded={open}
-          aria-controls="app-sidebar"
-          onClick={() => setOpen((o) => !o)}
-        >
-          {open ? 'Close menu' : 'Menu'}
-        </button>
-        <strong>Klyroo Watch</strong>
-      </div>
       <div
         className={open ? styles.scrimOpen : styles.scrim}
         onClick={() => setOpen(false)}
         aria-hidden
       />
       <aside id="app-sidebar" className={`${styles.sidebar} ${open ? styles.sidebarOpen : ''}`}>
-        <Link href="/sites" className={styles.brand}>
-          Klyroo Watch
+        <Link href="/sites" className={styles.brand} aria-label="Klyroo Watch home">
+          <span className={styles.brandWord}>
+            <Logo size={26} />
+          </span>
         </Link>
-        <div className={styles.siteSwitch}>
+        <div>
           <SiteSwitcher
             sites={sites}
             currentId={currentId}
@@ -264,18 +307,107 @@ export function AppShell({
         <nav aria-label="Account and help" className={styles.sidebarFooter}>
           <ul className={styles.nav}>
             <li>
-              <Link href="/help" className={styles.navLink}>
-                Help
+              <Link
+                href="/help"
+                title="Help"
+                className={`${styles.navLink} ${active('/help') ? styles.navActive : ''}`}
+              >
+                <Icon name="help" size={18} />
+                <span className={styles.navLabel}>Help</span>
               </Link>
             </li>
             {footerItems.map(renderItem)}
           </ul>
+          <div className={styles.account}>
+            <span className={styles.avatar} aria-hidden>
+              {initial}
+            </span>
+            <span className={styles.accountMail}>{email}</span>
+          </div>
           {account}
         </nav>
       </aside>
-      <main id="main" className={styles.main}>
-        {children}
-      </main>
+      <div className={styles.contentCol}>
+        <div className={styles.topbar}>
+          <button
+            type="button"
+            className={styles.menuBtn}
+            aria-expanded={open}
+            aria-controls="app-sidebar"
+            aria-label={open ? 'Close menu' : 'Open menu'}
+            onClick={() => setOpen((o) => !o)}
+          >
+            <Icon name={open ? 'close' : 'menu'} size={20} />
+          </button>
+          <Link href="/sites" className={styles.topbarBrand} aria-label="Klyroo Watch home">
+            <Logo size={24} />
+          </Link>
+          <span className={styles.topbarSpacer} />
+          <button
+            type="button"
+            className={styles.jump}
+            onClick={() => {
+              setPq('');
+              setPalette(true);
+            }}
+            aria-label="Jump to a page or site"
+          >
+            <Icon name="search" size={16} />
+            <span className={styles.jumpText}>Jump to...</span>
+            <kbd aria-hidden>Ctrl K</kbd>
+          </button>
+          {currentSite ? (
+            <Link
+              href={`/sites/${currentSite.id}/notifications`}
+              className={styles.menuBtn}
+              style={{ display: 'grid' }}
+              aria-label="Notifications"
+            >
+              <Icon name="notifications" size={18} />
+            </Link>
+          ) : null}
+        </div>
+        <main id="main" className={styles.main}>
+          {children}
+        </main>
+      </div>
+      <FormDialog isOpen={palette} onOpenChange={setPalette} title="Jump to">
+        <div className={styles.palette}>
+          <input
+            type="search"
+            aria-label="Search pages and sites"
+            className={styles.input}
+            value={pq}
+            onChange={(e) => setPq(e.target.value)}
+            autoFocus
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' && targets[0]) {
+                setPalette(false);
+                router.push(targets[0].href);
+              }
+            }}
+          />
+          <ul className={styles.paletteList}>
+            {targets.length === 0 ? <li style={{ padding: 10 }}>No matches</li> : null}
+            {targets.map((t, i) => (
+              <li key={t.href + t.label}>
+                <button
+                  type="button"
+                  className={styles.paletteItem}
+                  data-first={i === 0 ? '' : undefined}
+                  onClick={() => {
+                    setPalette(false);
+                    router.push(t.href);
+                  }}
+                >
+                  <Icon name={t.icon} size={17} />
+                  {t.label}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </FormDialog>
       <FormDialog isOpen={help} onOpenChange={setHelp} title="Keyboard shortcuts">
         <dl
           style={{ display: 'grid', gridTemplateColumns: 'auto 1fr', gap: '6px 16px', margin: 0 }}

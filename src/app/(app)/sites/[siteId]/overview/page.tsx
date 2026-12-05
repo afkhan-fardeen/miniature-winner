@@ -3,18 +3,33 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import {
   Banner,
+  CHECK_KIND_ICON,
   Card,
   EmptyState,
+  Icon,
   LinkButton,
   PageHeader,
+  ScoreRing,
+  SeverityBar,
+  Split,
   StatCard,
   StatGrid,
   Stack,
   Time,
+  Timeline,
 } from '@/ui';
 import { getServices } from '@/app/_data';
 import { ActivityChart } from './ActivityChart';
 import { RunScanButton } from './RunScanButton';
+import styles from './overview.module.css';
+
+const KIND_NAME: Record<string, string> = {
+  URL: 'Broken pages and redirect loops',
+  IMG: 'Missing or broken images',
+  PRS: 'Products that must stay live',
+  RDR: 'Redirect destinations and chains',
+  SEO: 'Titles, descriptions, canonicals',
+};
 
 export const metadata: Metadata = { title: 'Overview' };
 
@@ -56,6 +71,20 @@ export default async function OverviewPage({ params }: { params: Promise<{ siteI
       </>
     );
   }
+  const info = Math.max(0, counts.active - counts.critical - counts.warning);
+  const down = health.delta < 0;
+  const headline =
+    counts.critical > 0
+      ? `${counts.critical} critical ${counts.critical === 1 ? 'issue needs' : 'issues need'} attention`
+      : counts.active > 0
+        ? `${counts.active} open ${counts.active === 1 ? 'issue' : 'issues'}, nothing critical`
+        : 'Everything we check looks healthy';
+  const tone = (t: string): 'crit' | 'ok' | 'info' =>
+    /resolved|fixed|back|recover/i.test(t)
+      ? 'ok'
+      : /404|5\d\d|missing|disappear|critical/i.test(t)
+        ? 'crit'
+        : 'info';
   return (
     <>
       <PageHeader
@@ -71,18 +100,33 @@ export default async function OverviewPage({ params }: { params: Promise<{ siteI
             description={needsAttention[0]?.note ?? 'Check the monitoring status.'}
           />
         ) : null}
-        <StatGrid>
-          <div>
-            <Card title="Health score">
-              <p style={{ fontSize: 40, fontWeight: 700, margin: 0 }} aria-hidden>
-                {health.score}
-                <span style={{ fontSize: 16, fontWeight: 400 }}> / 100</span>
+        <Card as="div">
+          <div className={styles.hero}>
+            <div className={styles.heroBg} aria-hidden />
+            <div className={styles.heroBody}>
+              <p className={styles.eyebrow}>Storefront health</p>
+              <p className={styles.heroLine}>{headline}</p>
+              <p style={{ margin: 0 }}>
+                <span
+                  className={`${styles.delta} ${health.delta === 0 ? styles.deltaFlat : down ? styles.deltaDown : styles.deltaUp}`}
+                >
+                  <Icon
+                    name="arrow"
+                    size={13}
+                    strokeWidth={2.5}
+                    style={{
+                      transform:
+                        health.delta === 0 ? 'none' : down ? 'rotate(45deg)' : 'rotate(-45deg)',
+                    }}
+                  />
+                  {health.delta === 0
+                    ? 'Unchanged'
+                    : `${down ? 'Down' : 'Up'} ${Math.abs(health.delta)}`}{' '}
+                  since yesterday
+                </span>
               </p>
-              <p
-                style={{ margin: '4px 0' }}
-              >{`Health score ${health.score} out of 100, ${delta}`}</p>
-              <details>
-                <summary style={{ cursor: 'pointer', minBlockSize: 32 }}>Why this score</summary>
+              <details className={styles.why}>
+                <summary>Why this score</summary>
                 {health.deductions.length === 0 ? (
                   <p>No deductions. Everything we check looks healthy.</p>
                 ) : (
@@ -95,21 +139,41 @@ export default async function OverviewPage({ params }: { params: Promise<{ siteI
                   </ul>
                 )}
               </details>
-            </Card>
+            </div>
+            <div className={styles.heroRing}>
+              <ScoreRing
+                score={health.score}
+                label={`Health score ${health.score} out of 100, ${delta}`}
+              />
+            </div>
           </div>
-          <StatCard label="Active issues" value={counts.active} href={`/sites/${siteId}/issues`} />
+        </Card>
+        <StatGrid>
+          <StatCard
+            label="Active issues"
+            icon="issues"
+            value={counts.active}
+            href={`/sites/${siteId}/issues`}
+            tone="accent"
+          />
           <StatCard
             label="Critical"
+            icon="critical"
             value={counts.critical}
+            tone={counts.critical > 0 ? 'crit' : 'ok'}
             href={`/sites/${siteId}/issues?severity=critical`}
           />
           <StatCard
             label="Warnings"
+            icon="warning"
             value={counts.warning}
+            tone={counts.warning > 0 ? 'warn' : 'ok'}
             href={`/sites/${siteId}/issues?severity=warning`}
           />
           <StatCard
             label="Resolved in 7 days"
+            icon="resolved"
+            tone="ok"
             value={counts.resolved7d}
             hint={
               <>
@@ -118,46 +182,59 @@ export default async function OverviewPage({ params }: { params: Promise<{ siteI
             }
           />
         </StatGrid>
-        <Card title="Monitors">
-          <ul
-            style={{
-              listStyle: 'none',
-              padding: 0,
-              margin: 0,
-              display: 'grid',
-              gap: 8,
-              gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))',
-            }}
-          >
-            {o.monitors.map((m) => (
-              <li key={m.code}>
-                <strong>{m.code}</strong>: {MONITOR_LABEL[m.status]}
-              </li>
-            ))}
-          </ul>
-        </Card>
-        <Card title="Checks in the last 7 days">
-          <ActivityChart data={o.checks7d} />
-        </Card>
+        <Split>
+          <Card title="Checks in the last 7 days">
+            <ActivityChart data={o.checks7d} />
+          </Card>
+          <Stack>
+            <Card title="Active issues by severity">
+              <SeverityBar critical={counts.critical} warning={counts.warning} info={info} />
+            </Card>
+            <Card title="Monitors">
+              <ul className={styles.monitors}>
+                {o.monitors.map((m) => (
+                  <li key={m.code} className={styles.monitor}>
+                    <span className={styles.monIcon}>
+                      <Icon name={CHECK_KIND_ICON[m.code] ?? 'check'} size={17} />
+                    </span>
+                    <span className={styles.monName}>
+                      <strong>{m.code}</strong>
+                      <small>{KIND_NAME[m.code] ?? ''}</small>
+                    </span>
+                    <span
+                      className={`${styles.monState} ${m.status === 'attention' ? styles.monAttention : m.status === 'paused' ? styles.monPaused : ''}`}
+                    >
+                      {MONITOR_LABEL[m.status]}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </Card>
+          </Stack>
+        </Split>
         <Card title="Recent activity">
           {o.activity.length === 0 ? (
             <p>No data yet.</p>
           ) : (
-            <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'grid', gap: 8 }}>
-              {o.activity.map((a) => (
-                <li
-                  key={a.id}
-                  style={{ display: 'flex', justifyContent: 'space-between', gap: 12 }}
-                >
-                  {a.issueId ? (
-                    <Link href={`/sites/${siteId}/issues/${a.issueId}`}>{a.text}</Link>
-                  ) : (
-                    a.text
-                  )}
-                  <Time iso={a.at} />
-                </li>
-              ))}
-            </ul>
+            <Timeline
+              items={o.activity.map((a) => ({
+                id: a.id,
+                at: a.at,
+                tone: tone(a.text),
+                icon:
+                  tone(a.text) === 'ok' ? 'check' : tone(a.text) === 'crit' ? 'critical' : 'info',
+                text: a.issueId ? (
+                  <Link
+                    className={styles.activityLink}
+                    href={`/sites/${siteId}/issues/${a.issueId}`}
+                  >
+                    {a.text}
+                  </Link>
+                ) : (
+                  a.text
+                ),
+              }))}
+            />
           )}
         </Card>
       </Stack>

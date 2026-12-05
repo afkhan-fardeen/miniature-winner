@@ -7,14 +7,21 @@ import { signOut } from '../(auth)/actions';
 export const dynamic = 'force-dynamic';
 
 const NAV: NavItem[] = [
-  { href: '/sites/:site/overview', label: 'Overview', shortcut: 'o' },
-  { href: '/sites/:site/issues', label: 'Issues', shortcut: 'i' },
-  { href: '/sites/:site/watchlist', label: 'Watchlist', shortcut: 'w' },
-  { href: '/sites/:site/resources', label: 'Resources', shortcut: 'r' },
-  { href: '/sites/:site/notifications', label: 'Notifications', shortcut: 'n' },
-  { href: '/sites/:site/settings/general', label: 'Settings', shortcut: 's' },
+  { href: '/sites/:site/overview', label: 'Overview', icon: 'overview', shortcut: 'o' },
+  { href: '/sites/:site/issues', label: 'Issues', icon: 'issues', shortcut: 'i' },
+  { href: '/sites/:site/watchlist', label: 'Watchlist', icon: 'watchlist', shortcut: 'w' },
+  { href: '/sites/:site/resources', label: 'Resources', icon: 'resources', shortcut: 'r' },
+  {
+    href: '/sites/:site/notifications',
+    label: 'Notifications',
+    icon: 'notifications',
+    shortcut: 'n',
+  },
+  { href: '/sites/:site/settings/general', label: 'Settings', icon: 'settings', shortcut: 's' },
 ];
-const FOOTER: NavItem[] = [{ href: '/settings/billing', label: 'Billing', shortcut: 'b' }];
+const FOOTER: NavItem[] = [
+  { href: '/settings/billing', label: 'Billing', icon: 'billing', shortcut: 'b' },
+];
 
 export default async function AppLayout({ children }: { children: ReactNode }) {
   const { repo, session } = await getServices();
@@ -42,10 +49,10 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
       sites={shellSites}
       canAddSite={!atLimit}
       limitHint={atLimit ? 'plan limit reached' : undefined}
+      email={session.email}
       account={
-        <form action={signOut} style={{ display: 'grid', gap: 6, paddingInline: 10 }}>
-          <span style={{ fontSize: 12, overflowWrap: 'anywhere' }}>{session.email}</span>
-          <Button type="submit" label="Sign out" variant="ghost" />
+        <form action={signOut} style={{ display: 'grid' }}>
+          <Button type="submit" label="Sign out" variant="ghost" size="sm" />
         </form>
       }
     >

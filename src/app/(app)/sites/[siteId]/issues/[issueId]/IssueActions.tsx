@@ -1,5 +1,6 @@
 'use client';
 
+import styles from './detail.module.css';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { Button, ConfirmDialog, useNotify, type IssueStatus } from '@/ui';
@@ -49,14 +50,11 @@ export function IssueActions({
   };
 
   return (
-    <div
-      role="group"
-      aria-label="Issue actions"
-      style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}
-    >
-      <Button label="Open storefront page" href={storefrontUrl} />
+    <div role="group" aria-label="Issue actions" className={styles.actionBar}>
+      <Button label="Open storefront page" href={storefrontUrl} variant="secondary" />
       <Button
         label="Copy URL"
+        variant="ghost"
         onClick={async () => {
           try {
             await navigator.clipboard.writeText(storefrontUrl);
@@ -69,6 +67,7 @@ export function IssueActions({
       {resourceId ? (
         <Button
           label="Re-check now"
+          variant="secondary"
           isDisabled={busy}
           onClick={async () => {
             const r = await recheckAction(siteId, resourceId);
@@ -79,6 +78,7 @@ export function IssueActions({
       {canTriage && status !== 'acknowledged' && status !== 'resolved' ? (
         <Button
           label="Acknowledge"
+          variant="secondary"
           isDisabled={busy}
           onClick={() => act({ type: 'acknowledge' }, 'Acknowledged')}
         />
@@ -86,6 +86,7 @@ export function IssueActions({
       {canTriage && status !== 'resolved' ? (
         <Button
           label="Resolve"
+          variant="primary"
           isDisabled={busy}
           onClick={() =>
             act({ type: 'resolve' }, 'Marked resolved. It reopens if the problem is still there.')
@@ -98,6 +99,7 @@ export function IssueActions({
       {canTriage && (kind === 'RDR' || kind === 'SEO') && status !== 'resolved' ? (
         <Button
           label="Mark expected"
+          variant="secondary"
           isDisabled={busy}
           onClick={() =>
             act({ type: 'expected' }, 'Saved as expected. Future identical states raise no issue.')
@@ -107,6 +109,7 @@ export function IssueActions({
       {canWatch && resourceId && !isWatchlisted ? (
         <Button
           label="Pin to watchlist"
+          variant="secondary"
           isDisabled={busy}
           onClick={async () => {
             const r = await setWatchlistAction(siteId, resourceId, true, 'issue');

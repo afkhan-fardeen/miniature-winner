@@ -1,3 +1,4 @@
+import { CHECK_KIND_ICON, Icon } from './brand/Icon';
 import styles from './ui.module.css';
 
 export type Severity = 'critical' | 'warning' | 'info';
@@ -6,39 +7,10 @@ export type IssueStatus = 'new' | 'open' | 'acknowledged' | 'resolved' | 'ignore
 const LABEL = { critical: 'Critical', warning: 'Warning', info: 'Info' } as const;
 
 /** Distinct icon shape per severity (octagon, triangle, circle); colour only reinforces the text label. */
-function SeverityIcon({ severity }: { severity: Severity }) {
-  const common = {
-    width: 14,
-    height: 14,
-    viewBox: '0 0 16 16',
-    'aria-hidden': true,
-    focusable: false,
-  } as const;
-  if (severity === 'critical') {
-    return (
-      <svg {...common}>
-        <path d="M5 1h6l4 4v6l-4 4H5l-4-4V5z" fill="currentColor" />
-      </svg>
-    );
-  }
-  if (severity === 'warning') {
-    return (
-      <svg {...common}>
-        <path d="M8 1.5l7 12.5H1z" fill="currentColor" />
-      </svg>
-    );
-  }
-  return (
-    <svg {...common}>
-      <circle cx="8" cy="8" r="6.5" fill="currentColor" />
-    </svg>
-  );
-}
-
 export function SeverityBadge({ severity }: { severity: Severity }) {
   return (
     <span className={`${styles.badge} ${styles[`sev_${severity}`]}`}>
-      <SeverityIcon severity={severity} />
+      <Icon name={severity} size={14} strokeWidth={2} />
       <span className={styles.srOnly}>Severity: </span>
       {LABEL[severity]}
     </span>
@@ -64,5 +36,11 @@ export function StatusPill({ status, reopened }: { status: IssueStatus; reopened
 }
 
 export function KindTag({ kind }: { kind: string }) {
-  return <span className={styles.kind}>{kind.toUpperCase()}</span>;
+  const icon = CHECK_KIND_ICON[kind.toUpperCase()];
+  return (
+    <span className={styles.kind}>
+      {icon ? <Icon name={icon} size={12} strokeWidth={2} /> : null}
+      {kind.toUpperCase()}
+    </span>
+  );
 }

@@ -14,6 +14,14 @@ import {
 
 const initial: AuthState = {};
 
+const checkEmail = (v: string) =>
+  /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim())
+    ? undefined
+    : 'Enter an email like name@example.com.';
+const checkNewPassword = (v: string) =>
+  v.length >= 10 ? undefined : `Use at least 10 characters (${v.length} so far).`;
+const checkPassword = (v: string) => (v ? undefined : 'Enter your password.');
+
 function Notice({ state }: { state: AuthState }) {
   if (state.message) return <Banner status="success" title={state.message} />;
   return state.error ? <FormError>{state.error}</FormError> : null;
@@ -30,6 +38,7 @@ export function LoginForm({ next, notice }: { next: string; notice?: string }) {
         <Notice state={pw} />
         <Input
           label="Email"
+          validate={checkEmail}
           name="email"
           type="email"
           autoComplete="username"
@@ -41,6 +50,7 @@ export function LoginForm({ next, notice }: { next: string; notice?: string }) {
           label="Password"
           name="password"
           type="password"
+          validate={checkPassword}
           autoComplete="current-password"
           error={pw.fieldErrors?.password}
           required
@@ -57,6 +67,7 @@ export function LoginForm({ next, notice }: { next: string; notice?: string }) {
         <Notice state={ml} />
         <Input
           label="Email for a magic link"
+          validate={checkEmail}
           name="email"
           type="email"
           autoComplete="email"
@@ -79,6 +90,7 @@ export function SignupForm({ next, domain }: { next: string; domain?: string }) 
       <Notice state={s} />
       <Input
         label="Email"
+        validate={checkEmail}
         name="email"
         type="email"
         autoComplete="username"
@@ -90,6 +102,7 @@ export function SignupForm({ next, domain }: { next: string; domain?: string }) 
         label="Password"
         name="password"
         type="password"
+        validate={checkNewPassword}
         autoComplete="new-password"
         hint="At least 10 characters. A password manager works well here."
         error={s.fieldErrors?.password}
@@ -107,6 +120,7 @@ export function ForgotForm() {
       <Notice state={s} />
       <Input
         label="Email"
+        validate={checkEmail}
         name="email"
         type="email"
         autoComplete="email"
@@ -128,6 +142,7 @@ export function ResetForm() {
         label="New password"
         name="password"
         type="password"
+        validate={checkNewPassword}
         autoComplete="new-password"
         error={s.fieldErrors?.password}
         required

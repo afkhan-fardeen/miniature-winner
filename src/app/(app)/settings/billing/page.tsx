@@ -1,9 +1,10 @@
 import type { Metadata } from 'next';
-import { Banner, Card, Meter, PageHeader, Stack, Time } from '@/ui';
+import { Banner, Card, Icon, Meter, PageHeader, Stack, Time } from '@/ui';
 import { getServices } from '@/app/_data';
 import { PLANS } from '@/app/_data/plans';
 import { can } from '@/lib/auth';
 import { BillingActions } from './BillingActions';
+import styles from './billing.module.css';
 
 export const metadata: Metadata = { title: 'Billing' };
 
@@ -58,47 +59,56 @@ export default async function BillingPage({
           />
         ) : null}
         <Card title="Current plan">
-          <p style={{ fontSize: 20, fontWeight: 650, margin: 0 }}>
-            {billing.plan.name}, ${billing.plan.priceUsd} a month
-          </p>
-          {billing.renewsAt ? (
-            <p>
-              Renews <Time iso={billing.renewsAt} />.
-            </p>
-          ) : null}
-          <Stack>
-            <Meter label="Sites" value={billing.sitesUsed} max={billing.plan.maxSites} />
-            <Meter label="Monitored URLs" value={billing.urlsUsed} max={billing.plan.maxUrls} />
-          </Stack>
+          <div className={styles.current}>
+            <div>
+              <p className={styles.planName}>{billing.plan.name}</p>
+              <p style={{ margin: '4px 0 0', color: 'var(--kw-ink-2)' }}>
+                ${billing.plan.priceUsd} a month
+                {billing.renewsAt ? (
+                  <>
+                    . Renews <Time iso={billing.renewsAt} />.
+                  </>
+                ) : null}
+              </p>
+            </div>
+            <Stack>
+              <Meter label="Sites" value={billing.sitesUsed} max={billing.plan.maxSites} />
+              <Meter label="Monitored URLs" value={billing.urlsUsed} max={billing.plan.maxUrls} />
+            </Stack>
+          </div>
         </Card>
         <Card title="Plans">
-          <div
-            style={{
-              display: 'grid',
-              gap: 12,
-              gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
-            }}
-          >
-            {plans.map((p) => (
-              <div
-                key={p.tier}
-                style={{
-                  border: '1px solid var(--color-border, #ddd)',
-                  borderRadius: 10,
-                  padding: 12,
-                }}
-              >
-                <h3 style={{ margin: 0 }}>{p.name}</h3>
-                <p style={{ margin: '4px 0' }}>${p.priceUsd} a month</p>
-                <p style={{ margin: '4px 0', fontSize: 13 }}>
-                  {p.maxSites} {p.maxSites === 1 ? 'site' : 'sites'},{' '}
-                  {p.maxUrls.toLocaleString('en-GB')} URLs, {p.historyDays}-day history
-                </p>
-                {canManage ? (
-                  <BillingActions plan={p.tier} current={p.tier === billing.plan.tier} />
-                ) : null}
-              </div>
-            ))}
+          <div className={styles.plans}>
+            {plans.map((p) => {
+              const cur = p.tier === billing.plan.tier;
+              return (
+                <div key={p.tier} className={`${styles.plan} ${cur ? styles.planCurrent : ''}`}>
+                  <h3>
+                    {p.name}
+                    {cur ? <span className={styles.tag}>Current</span> : null}
+                  </h3>
+                  <p className={styles.price}>
+                    ${p.priceUsd}
+                    <small> a month</small>
+                  </p>
+                  <ul className={styles.facts}>
+                    <li>
+                      <Icon name="check" size={15} strokeWidth={2.25} />
+                      {p.maxSites} {p.maxSites === 1 ? 'site' : 'sites'}
+                    </li>
+                    <li>
+                      <Icon name="check" size={15} strokeWidth={2.25} />
+                      {p.maxUrls.toLocaleString('en-GB')} monitored URLs
+                    </li>
+                    <li>
+                      <Icon name="check" size={15} strokeWidth={2.25} />
+                      {p.historyDays}-day history
+                    </li>
+                  </ul>
+                  {canManage ? <BillingActions plan={p.tier} current={cur} /> : null}
+                </div>
+              );
+            })}
           </div>
           {!canManage ? <p>Only the organisation owner can change the plan.</p> : null}
         </Card>

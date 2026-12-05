@@ -1,7 +1,6 @@
-'use client';
-
-import { Button as AxButton } from '@astryxdesign/core/Button';
+import Link from 'next/link';
 import type { MouseEvent } from 'react';
+import styles from './ui.module.css';
 
 export type ButtonProps = {
   label: string;
@@ -15,7 +14,39 @@ export type ButtonProps = {
   href?: string;
 };
 
-export function Button({ size, ...rest }: ButtonProps) {
-  // Our size names map onto Astryx sizes; unknown values fall back to the default.
-  return <AxButton {...rest} {...(size ? ({ size } as object) : {})} />;
+/** Native button with brand styling. Loading keeps the label and announces busy state. */
+export function Button({
+  label,
+  variant = 'primary',
+  size = 'md',
+  type = 'button',
+  onClick,
+  isDisabled,
+  isLoading,
+  href,
+}: ButtonProps) {
+  const cls = [
+    styles.btn,
+    styles[`btn_${variant}`],
+    size === 'sm' ? styles.btnSm : size === 'lg' ? styles.btnLg : '',
+  ].join(' ');
+  if (href && !isDisabled) {
+    return (
+      <Link href={href} className={cls}>
+        {label}
+      </Link>
+    );
+  }
+  return (
+    <button
+      type={type}
+      className={cls}
+      onClick={onClick}
+      disabled={isDisabled || isLoading}
+      aria-busy={isLoading || undefined}
+    >
+      {isLoading ? <span className={styles.spinner} aria-hidden /> : null}
+      {label}
+    </button>
+  );
 }
