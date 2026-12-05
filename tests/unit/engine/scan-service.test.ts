@@ -1,7 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { createEngineScanService } from '@/lib/engine/scan-service';
 import { sitemapXml } from '../../fixtures/fakestore';
-import { SITE_A, SITE_B, makeEnv, type Env } from './env';
+import { SITE_B } from '../../db/harness';
+import { SITE_A, makeEnv, type Env } from './env';
 
 let env: Env;
 beforeEach(async () => {
