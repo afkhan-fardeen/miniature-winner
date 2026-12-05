@@ -2,7 +2,10 @@ import { brand } from '@/config/brand';
 import type { Metadata } from 'next';
 import styles from '../../marketing.module.css';
 
-export const metadata: Metadata = { title: 'Privacy policy' };
+export const metadata: Metadata = {
+  title: 'Privacy policy',
+  alternates: { canonical: '/legal/privacy' },
+};
 
 export default function Page() {
   return (

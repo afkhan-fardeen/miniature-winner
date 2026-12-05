@@ -5,6 +5,7 @@ import styles from '../../marketing.module.css';
 export const metadata: Metadata = {
   title: 'Verify your domain',
   description: 'Prove you own your store with a DNS TXT record or a meta tag.',
+  alternates: { canonical: '/docs/verify-domain' },
 };
 
 export default function VerifyDomainDocs() {

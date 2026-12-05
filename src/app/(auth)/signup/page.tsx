@@ -4,7 +4,7 @@ import { safeNext } from '@/lib/auth';
 import { SignupForm } from '../forms';
 import styles from '../auth.module.css';
 
-export const metadata: Metadata = { title: 'Create your account' };
+export const metadata: Metadata = { title: 'Create your account', robots: { index: false } };
 
 export default async function SignupPage({
   searchParams,
@@ -15,12 +15,18 @@ export default async function SignupPage({
   const domain = sp.domain?.slice(0, 253);
   return (
     <>
-      <h1 className={styles.title} tabIndex={-1} data-page-title>
-        Create your account
-      </h1>
-      <SignupForm next={safeNext(sp.next)} domain={domain} />
+      <div>
+        <h1 className={styles.title} tabIndex={-1} data-page-title>
+          Create your account
+        </h1>
+        <p className={styles.sub}>
+          Add your store next, prove it is yours and get your first scan.
+        </p>
+      </div>
+      <SignupForm next={safeNext(sp.next, '/onboarding')} domain={domain} />
       <div className={styles.alt}>
-        <Link href="/login">I already have an account</Link>
+        <span>Already have an account?</span>
+        <Link href="/login">Sign in</Link>
       </div>
     </>
   );

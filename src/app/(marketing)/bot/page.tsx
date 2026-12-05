@@ -1,11 +1,13 @@
-import { brand } from '@/config/brand';
 import type { Metadata } from 'next';
+import { brand } from '@/config/brand';
 import { Icon } from '@/ui';
 import styles from '../marketing.module.css';
+import x from '../_components/extra.module.css';
 
 export const metadata: Metadata = {
   title: `${brand.botName} crawler`,
-  description: `How the ${brand.productName} crawler behaves and how to contact us.`,
+  description: `How the ${brand.productName} crawler behaves, how to allowlist it and how to opt out.`,
+  alternates: { canonical: '/bot' },
 };
 
 export default function BotPage() {
@@ -46,8 +48,36 @@ export default function BotPage() {
               <th scope="row">Who is checked</th>
               <td>Recurring checks only run for domains whose owner verified them</td>
             </tr>
+            <tr>
+              <th scope="row">Free scan</th>
+              <td>A capped sample of at most 50 public URLs, rate limited</td>
+            </tr>
           </tbody>
         </table>
+        <h2 id="allowlist">How to allowlist us</h2>
+        <p>
+          If your store sits behind a firewall, bot protection or a CDN rule, allow requests whose
+          user agent contains <code>{brand.botName}</code>. Match on the user agent token, not on IP
+          addresses: our crawler runs on shared cloud infrastructure and addresses change.
+        </p>
+        <pre
+          className={x.codeBlock}
+        >{`User-agent contains: ${brand.botName}\nAction: allow, skip bot challenge`}</pre>
+        <p>
+          In Shopify, bot rules are managed by Shopify itself, so there is usually nothing to do. If
+          you use an extra firewall such as Cloudflare, add a rule that skips challenges for the
+          user agent above.
+        </p>
+        <h2 id="opt-out">How to opt out</h2>
+        <p>
+          Opting out is simple: you decide whether we monitor your store. Remove the domain from
+          your Klyroo account and checks stop immediately.
+        </p>
+        <p>
+          If you are not a customer and want requests to your domain to stop, email{' '}
+          <a href={`mailto:${brand.supportEmail}`}>{brand.supportEmail}</a> from an address on the
+          domain and we block it the same day.
+        </p>
         <h2>Contact</h2>
         <p>
           If our crawler causes a problem, email{' '}
@@ -56,9 +86,7 @@ export default function BotPage() {
         </p>
         <div className={styles.callout}>
           <Icon name="info" size={18} />
-          <span>
-            To stop all requests to your domain, tell us and we will pause it the same day.
-          </span>
+          <span>Sentinel never logs in, fills forms or visits checkout.</span>
         </div>
       </div>
     </div>

@@ -877,6 +877,11 @@
     inset-inline-end: -40px;
     inset-block-end: -60px;
     color: var(--kw-accent-soft);
+    pointer-events: none;
+  }
+  .band > :not(.bandMark) {
+    position: relative;
+    z-index: 1;
   }
   @media (max-width: 560px) {
     .band {

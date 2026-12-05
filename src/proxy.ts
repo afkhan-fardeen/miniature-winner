@@ -7,6 +7,7 @@ import {
   hostKind,
   isFixtureMode,
   isMarketingPath,
+  resolveHostRoute,
   isPublicAppPath,
   isSelfAuthenticatedPath,
   safeNext,
@@ -15,7 +16,8 @@ import { refreshSession } from '@/lib/auth/supabase-proxy';
 
 /**
  * Next.js 16 proxy (formerly middleware). Responsibilities:
- *  1. host structure: marketing routes on the marketing host, app routes on the app host (src/config/brand.ts)
+ *  1. host structure: company page on the apex, marketing routes on the marketing host, app routes on the app host
+ *     (src/config/brand.ts, decided by resolveHostRoute in src/lib/auth/hosts.ts)
  *  2. per-request nonce CSP for the app (marketing gets a static header policy from next.config.ts)
  *  3. Supabase session refresh and the authentication gate (AUTH-02)
  */
@@ -27,14 +29,12 @@ export async function proxy(request: NextRequest) {
   const kind = hostKind(request.headers.get('host'), cfg);
   const marketing = isMarketingPath(pathname);
 
-  if (kind === 'marketing' && !marketing) {
-    return NextResponse.redirect(new URL(`${pathname}${search}`, cfg.appUrl), 308);
+  const route = resolveHostRoute(kind, pathname, search, cfg);
+  if (route.action === 'rewrite') {
+    return NextResponse.rewrite(new URL(`${route.path}${search}`, request.url));
   }
-  if (kind === 'app' && marketing) {
-    const target = pathname === '/' ? '/sites' : null;
-    return target
-      ? NextResponse.redirect(new URL(target, request.url))
-      : NextResponse.redirect(new URL(`${pathname}${search}`, cfg.marketingUrl), 308);
+  if (route.action === 'redirect') {
+    return NextResponse.redirect(new URL(route.to, request.url), route.status);
   }
   if (marketing) return NextResponse.next();
 
@@ -74,7 +74,7 @@ export async function proxy(request: NextRequest) {
     return decorate(NextResponse.redirect(login));
   }
   if (signedIn && (pathname === '/login' || pathname === '/signup')) {
-    return decorate(NextResponse.redirect(new URL('/sites', request.url)));
+    return decorate(NextResponse.redirect(new URL('/onboarding', request.url)));
   }
   return decorate(response);
 }

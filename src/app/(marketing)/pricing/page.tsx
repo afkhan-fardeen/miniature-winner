@@ -1,13 +1,22 @@
-import { brand } from '@/config/brand';
 import type { Metadata } from 'next';
+import { brand } from '@/config/brand';
 import { hostConfigFromEnv } from '@/lib/auth';
 import { Icon } from '@/ui';
-import { PlanGrid } from '../PlanGrid';
+import { JsonLd } from '../_components/JsonLd';
+import { Faq, FinalCta, PageHero, PlanGrid, PlanTable, SectionHead } from '../_components/Sections';
 import styles from '../marketing.module.css';
+
+const DESC =
+  'Starter, Growth and Scale plans for Klyroo Sentinel, priced by monitored URLs, not products. Billed monthly in US dollars through Polar.';
 
 export const metadata: Metadata = {
   title: 'Pricing',
+  description: DESC,
+  alternates: { canonical: '/pricing' },
   openGraph: {
+    title: `Pricing | ${brand.productName}`,
+    description: DESC,
+    url: '/pricing',
     images: [
       {
         url: '/og/pricing.png',
@@ -18,29 +27,82 @@ export const metadata: Metadata = {
     ],
   },
   twitter: { card: 'summary_large_image', images: ['/og/pricing.png'] },
-  description: 'Starter, Growth and Scale plans. Priced by monitored URLs, not products.',
 };
+
+const BILLING_FAQ = [
+  [
+    'What is a monitored URL?',
+    'Any product, collection or page we check on a schedule. Images are checked as part of their product page and do not count separately.',
+  ],
+  [
+    'Who handles billing?',
+    'Polar is our billing provider and Merchant of Record. Polar takes your payment, issues the invoice and handles sales tax. Klyroo never sees your card details.',
+  ],
+  [
+    'Can I change plan or cancel?',
+    'Yes, any time from Settings, then Billing. Cancelling keeps your plan until the end of the period you paid for. Payment details and invoices are in the Polar customer portal.',
+  ],
+  [
+    'What happens if I go over my limits?',
+    'We tell you before it happens and say how to upgrade. Plan access only changes after Polar confirms a payment, never from a redirect or a browser request.',
+  ],
+  [
+    'What if a payment fails?',
+    'We email the account owner and give a grace period before monitoring is restricted. Your history is kept.',
+  ],
+  [
+    'Which currency and taxes?',
+    'Prices are in US dollars. As Merchant of Record, Polar adds any sales tax or VAT at checkout where it applies.',
+  ],
+] as const;
 
 export default function PricingPage() {
   const { appUrl } = hostConfigFromEnv();
   return (
-    <div className={styles.wrap}>
-      <header className={styles.pageHero}>
-        <p className={styles.kicker}>Pricing</p>
-        <h1>Pricing</h1>
-        <p className={styles.lead}>
-          Plans are sized by monitored URLs, not products. Change or cancel any time.
+    <>
+      <JsonLd
+        data={{
+          '@context': 'https://schema.org',
+          '@type': 'FAQPage',
+          mainEntity: BILLING_FAQ.map(([q, a]) => ({
+            '@type': 'Question',
+            name: q,
+            acceptedAnswer: { '@type': 'Answer', text: a },
+          })),
+        }}
+      />
+      <div className={styles.wrap}>
+        <PageHero kicker="Pricing" title="Plans sized by monitored URLs.">
+          Not by products, seats or alerts. Change or cancel any time.
+        </PageHero>
+        <PlanGrid href={`${appUrl}/signup`} />
+        <p className={styles.fineprint}>
+          Prices in US dollars. Sentinel only reads public pages and never asks for store access.
         </p>
-      </header>
-      <PlanGrid href={`${appUrl}/signup`} />
-      <p className={styles.fineprint}>
-        Prices in US dollars. A monitored URL is any product, collection or page we check on a
-        schedule.
-      </p>
-      <div className={styles.callout} style={{ marginBlock: 32 }}>
-        <Icon name="shield" size={18} />
-        <span>Sentinel only reads public pages. We never ask for store access.</span>
       </div>
-    </div>
+      <section className={styles.section} aria-labelledby="compare-h">
+        <div className={styles.wrap}>
+          <SectionHead kicker="Compare" id="compare-h" title="What each plan includes." />
+          <PlanTable />
+        </div>
+      </section>
+      <section className={`${styles.section} ${styles.sectionAlt}`} aria-labelledby="bill-h">
+        <div className={styles.wrap}>
+          <SectionHead kicker="Billing" id="bill-h" title="Billing questions." />
+          <Faq items={BILLING_FAQ} />
+          <div className={styles.callout} style={{ marginBlock: 32 }}>
+            <Icon name="mail" size={18} />
+            <span>
+              Something else? Email{' '}
+              <a href={`mailto:${brand.supportEmail}`} style={{ textDecoration: 'underline' }}>
+                {brand.supportEmail}
+              </a>
+              .
+            </span>
+          </div>
+        </div>
+      </section>
+      <FinalCta appUrl={appUrl} />
+    </>
   );
 }

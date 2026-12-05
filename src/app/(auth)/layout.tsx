@@ -15,7 +15,7 @@ export default async function AuthLayout({ children }: { children: ReactNode }) 
       <ThemeScript nonce={nonce} />
       <aside className={styles.panel} aria-label={`About ${brand.productName}`}>
         <Link href="/login" className={styles.panelBrand} aria-label={brand.productName}>
-          <Logo size={32} />
+          <Logo size={32} showParent />
         </Link>
         <div>
           <h2 className={styles.panelTitle}>Find out first, before your customers do.</h2>

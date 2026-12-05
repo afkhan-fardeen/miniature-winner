@@ -26,6 +26,8 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const NOT_CONFIGURED: AuthState = {
   error: 'Sign-in is not configured in this environment. Set the Supabase environment variables.',
 };
+/** Default destination after sign-in: /onboarding resumes the wizard (no site yet) or opens the overview (site exists). */
+const LANDING = '/onboarding';
 const GENERIC_LOGIN_ERROR = 'Email or password is incorrect.';
 
 async function clientIp(): Promise<string> {
@@ -45,7 +47,7 @@ function read(form: FormData) {
       .toLowerCase()
       .slice(0, 254),
     password: String(form.get('password') ?? ''),
-    next: safeNext(String(form.get('next') ?? ''), '/sites'),
+    next: safeNext(String(form.get('next') ?? ''), LANDING),
     domain: String(form.get('domain') ?? '')
       .trim()
       .slice(0, 253),
@@ -123,7 +125,7 @@ export async function signUp(_prev: AuthState, form: FormData): Promise<AuthStat
     redirect(landing);
   }
   // Same message whether or not the address already exists (no enumeration).
-  return { message: 'Check your email to confirm your account, then sign in.', email };
+  redirect('/check-email?kind=confirm');
 }
 
 export async function sendMagicLink(_prev: AuthState, form: FormData): Promise<AuthState> {
@@ -145,7 +147,7 @@ export async function sendMagicLink(_prev: AuthState, form: FormData): Promise<A
       emailRedirectTo: `${await appUrl()}/auth/callback?next=${encodeURIComponent(next)}`,
     },
   });
-  return { message: 'If that address can sign in, a link is on its way.', email };
+  redirect('/check-email?kind=magic');
 }
 
 export async function requestPasswordReset(_prev: AuthState, form: FormData): Promise<AuthState> {
@@ -162,18 +164,18 @@ export async function requestPasswordReset(_prev: AuthState, form: FormData): Pr
   await supabase.auth.resetPasswordForEmail(email, {
     redirectTo: `${await appUrl()}/auth/callback?next=/reset-password`,
   });
-  return generic;
+  redirect('/check-email?kind=reset');
 }
 
 export async function updatePassword(_prev: AuthState, form: FormData): Promise<AuthState> {
   const { password } = read(form);
   if (password.length < 10) return { fieldErrors: { password: 'Use at least 10 characters.' } };
-  if (isFixtureMode()) redirect('/sites');
+  if (isFixtureMode()) redirect(LANDING);
   if (!isSupabaseConfigured()) return NOT_CONFIGURED;
   const supabase = await createSupabaseServer();
   const { error } = await supabase.auth.updateUser({ password });
   if (error) return { error: "We couldn't update your password. Request a new reset link." };
-  redirect('/sites');
+  redirect(LANDING);
 }
 
 export async function signOut(): Promise<void> {

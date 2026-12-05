@@ -3,7 +3,7 @@ import { requireSession } from '@/lib/auth/session';
 import { ResetForm } from '../forms';
 import styles from '../auth.module.css';
 
-export const metadata: Metadata = { title: 'Choose a new password' };
+export const metadata: Metadata = { title: 'Choose a new password', robots: { index: false } };
 
 export default async function ResetPasswordPage() {
   await requireSession('/reset-password');

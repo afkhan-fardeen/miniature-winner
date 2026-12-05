@@ -5,7 +5,7 @@ import { isFixtureMode, isSupabaseConfigured } from '@/lib/auth/mode';
 import { LoginForm } from '../forms';
 import styles from '../auth.module.css';
 
-export const metadata: Metadata = { title: 'Sign in' };
+export const metadata: Metadata = { title: 'Sign in', robots: { index: false } };
 
 export default async function LoginPage({
   searchParams,
@@ -13,7 +13,7 @@ export default async function LoginPage({
   searchParams: Promise<Record<string, string | undefined>>;
 }) {
   const sp = await searchParams;
-  const next = safeNext(sp.next);
+  const next = safeNext(sp.next, '/onboarding');
   const notice =
     sp.error === 'callback'
       ? 'That sign-in link is invalid or has expired. Request a new one.'
@@ -22,15 +22,18 @@ export default async function LoginPage({
         : undefined;
   return (
     <>
-      <h1 className={styles.title} tabIndex={-1} data-page-title>
-        Sign in
-      </h1>
+      <div>
+        <h1 className={styles.title} tabIndex={-1} data-page-title>
+          Welcome back
+        </h1>
+        <p className={styles.sub}>Sign in to see what changed on your storefront.</p>
+      </div>
       <LoginForm next={next} notice={notice} />
       <div className={styles.alt}>
-        <Link href={`/signup${next !== '/sites' ? `?next=${encodeURIComponent(next)}` : ''}`}>
+        <span>New here?</span>
+        <Link href={`/signup${next !== '/onboarding' ? `?next=${encodeURIComponent(next)}` : ''}`}>
           Create an account
         </Link>
-        <Link href="/forgot-password">Forgot password</Link>
       </div>
     </>
   );

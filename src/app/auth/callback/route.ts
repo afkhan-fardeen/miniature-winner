@@ -9,8 +9,12 @@ export const dynamic = 'force-dynamic';
 export async function GET(request: NextRequest) {
   const { searchParams } = request.nextUrl;
   const code = searchParams.get('code');
-  const next = safeNext(searchParams.get('next'));
-  const fail = () => NextResponse.redirect(new URL('/login?error=callback', request.url));
+  const next = safeNext(searchParams.get('next'), '/onboarding');
+  const expired = searchParams.get('error_code') === 'otp_expired';
+  const fail = () =>
+    NextResponse.redirect(
+      new URL(`/verify-email?status=${expired ? 'expired' : 'invalid'}`, request.url),
+    );
   if (!code) return fail();
   try {
     const supabase = await createSupabaseServer();
