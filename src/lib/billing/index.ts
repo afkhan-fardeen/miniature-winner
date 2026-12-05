@@ -1,5 +1,16 @@
 /** Polar checkout and verified-webhook entitlements. */
-export { handlePolarWebhook, type BillingNotice, type PolarWebhookDeps } from './webhook';
+export {
+  handlePolarWebhook,
+  applyVerifiedPolarEvent,
+  type BillingNotice,
+  type PolarWebhookDeps,
+} from './webhook';
+export {
+  reconcilePolar,
+  HttpPolarReader,
+  type PolarReader,
+  type ReconcileSummary,
+} from './reconcile';
 export {
   startCheckout,
   openCustomerPortal,

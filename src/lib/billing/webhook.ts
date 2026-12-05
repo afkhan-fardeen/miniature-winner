@@ -286,39 +286,51 @@ export async function handlePolarWebhook(
   }
   const type = s(evt.type);
   if (!type) return { status: 400, body: { ok: false, result: 'missing_type' } };
-  const data = obj(evt.data);
-  const notices: BillingNotice[] = [];
-
   try {
-    const result = await deps.withTransaction(async (tx) => {
-      const first = await recordWebhookEvent(tx, {
-        provider: 'polar',
-        id: v.id,
-        type,
-        payload: { type, data: data as Json },
-      });
-      if (!first) {
-        const row = await tx.query<{ status: string }>(
-          `select status from public.webhook_events where provider = 'polar' and id = $1::text`,
-          [v.id],
-        );
-        if (row.rows[0]?.status === 'processed' || row.rows[0]?.status === 'ignored')
-          return 'duplicate';
-      }
-      const r = await process(tx, deps, v.id, type, data, notices);
-      await setLedger(tx, v.id, r.outcome === 'applied' ? 'processed' : 'ignored', r.error);
-      return r.outcome;
-    });
-    for (const n of notices) {
-      try {
-        await deps.notify?.(n);
-      } catch {
-        /* event already committed; operator sees missing mail via outbox monitoring */
-      }
-    }
+    const result = await applyVerifiedPolarEvent(deps, { id: v.id, type, data: obj(evt.data) });
     return { status: 200, body: { ok: true, result } };
   } catch {
     // transaction rolled back, ledger row gone: Polar retries with the same webhook-id
     return { status: 500, body: { ok: false, result: 'error' } };
   }
+}
+
+/**
+ * Ledger insert, processing and commit for an event whose authenticity was already established: either a verified
+ * webhook signature, or (nightly reconciliation) a subscription object read directly from the Polar API with our
+ * own access token. Idempotent per `id`. Throws on database errors so the caller can retry.
+ */
+export async function applyVerifiedPolarEvent(
+  deps: Pick<PolarWebhookDeps, 'withTransaction' | 'products' | 'notify' | 'operatorAlert'>,
+  event: { id: string; type: string; data: Record<string, unknown> },
+): Promise<string> {
+  const notices: BillingNotice[] = [];
+  const { id, type, data } = event;
+  const result = await deps.withTransaction(async (tx) => {
+    const first = await recordWebhookEvent(tx, {
+      provider: 'polar',
+      id,
+      type,
+      payload: { type, data: data as Json },
+    });
+    if (!first) {
+      const row = await tx.query<{ status: string }>(
+        `select status from public.webhook_events where provider = 'polar' and id = $1::text`,
+        [id],
+      );
+      if (row.rows[0]?.status === 'processed' || row.rows[0]?.status === 'ignored')
+        return 'duplicate';
+    }
+    const r = await process(tx, deps as PolarWebhookDeps, id, type, data, notices);
+    await setLedger(tx, id, r.outcome === 'applied' ? 'processed' : 'ignored', r.error);
+    return r.outcome;
+  });
+  for (const n of notices) {
+    try {
+      await deps.notify?.(n);
+    } catch {
+      /* event already committed; operator sees missing mail via outbox monitoring */
+    }
+  }
+  return result;
 }
