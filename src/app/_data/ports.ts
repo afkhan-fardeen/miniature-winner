@@ -15,6 +15,7 @@ import {
   type VerifyMethod,
 } from '@/lib/security';
 import { safeFetch, type FetchResult } from '@/lib/fetcher';
+import { logVerification } from '@/lib/observability';
 import type { PlanTier, ScanProgress } from './types';
 
 /** First-scan trigger (engine). */
@@ -57,7 +58,14 @@ export interface VerificationService {
     token: string;
     tokenCreatedAt: number;
     method: VerifyMethod;
-  }): Promise<{ outcome: CheckOutcome; method?: VerifyMethod; detail?: string }>;
+  }): Promise<{
+    outcome: CheckOutcome;
+    method?: VerifyMethod;
+    detail?: string;
+    /** Machine-readable reason when not verified: txt_absent, meta_absent, dns_unavailable, locked,
+     *  redirect_external, blocked, timeout, status_NNN, token_expired, or a fetch error reason. */
+    reason?: string;
+  }>;
 }
 
 /** Real implementation over src/lib/security: DNS TXT via two public resolvers, meta tag via safeFetch. */
@@ -82,7 +90,9 @@ export function createVerificationService(
         deps: { txtResolvers, fetchHomepage },
       });
       const detail = Object.values(r.results)[0]?.detail;
-      return { outcome: r.outcome, method: r.method, detail };
+      const reason = r.outcome === 'verified' ? undefined : (detail ?? r.reason);
+      logVerification({ method, outcome: r.outcome, reason });
+      return { outcome: r.outcome, method: r.method, detail, reason };
     },
   };
 }

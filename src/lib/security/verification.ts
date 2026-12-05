@@ -1,6 +1,7 @@
 import { randomBytes, timingSafeEqual } from 'node:crypto';
 import { Resolver } from 'node:dns/promises';
 import type { FetchResult } from '@/lib/fetcher/types';
+import { dohResolveTxt, DOH_ENDPOINTS, type DohFetch } from '@/lib/fetcher/doh';
 import { normaliseHostname } from './url';
 
 export const TOKEN_TTL_MS = 14 * 24 * 3600 * 1000;
@@ -44,8 +45,8 @@ const DEFINITE_MISS = new Set(['ENOTFOUND', 'ENODATA', 'NXDOMAIN']);
 
 /**
  * Passes if any resolver returns a TXT record exactly equal to `klyroo-verify=<token>`.
- * `missing` only when every resolver answered definitively (records without a match, or NXDOMAIN/NODATA);
- * SERVFAIL, timeouts and refusals make the result `inconclusive` (no strike).
+ * `missing` when at least one resolver answered definitively (records without a match, or NXDOMAIN/NODATA)
+ * and none matched; if every resolver failed (SERVFAIL, timeout, refusal) the result is `inconclusive`.
  */
 export async function checkDnsTxt(args: {
   host: string;
@@ -66,20 +67,30 @@ export async function checkDnsTxt(args: {
       definite++;
     }
   }
-  if (settled.length > 0 && definite === settled.length)
-    return { outcome: 'missing', detail: 'txt_absent' };
+  // One healthy resolver that answers definitively (records without a match, NXDOMAIN or NODATA) is
+  // enough for `missing`: the others may simply be unreachable from a serverless runtime.
+  if (definite > 0) return { outcome: 'missing', detail: 'txt_absent' };
   return { outcome: 'inconclusive', detail: 'dns_unavailable' };
 }
 
-/** Default TXT resolvers on two public servers (override via env/config in the app). */
+/**
+ * Default TXT resolvers: two public UDP servers plus two DNS-over-HTTPS endpoints (UDP DNS is often
+ * blocked or slow on serverless runtimes). Override via config in the app.
+ */
 export function createTxtResolvers(
   servers: string[][] = [['1.1.1.1'], ['8.8.8.8']],
+  opts: { doh?: boolean; dohFetch?: DohFetch } = {},
 ): TxtResolver[] {
-  return servers.map((s) => {
-    const r = new Resolver({ timeout: 3000, tries: 1 });
+  const udp = servers.map((s) => {
+    const r = new Resolver({ timeout: 4000, tries: 2 });
     r.setServers(s);
     return (name: string) => r.resolveTxt(name);
   });
+  const doh =
+    opts.doh === false
+      ? []
+      : DOH_ENDPOINTS.map((e) => (name: string) => dohResolveTxt(e, name, opts.dohFetch));
+  return [...udp, ...doh];
 }
 
 // ---- Meta tag ----------------------------------------------------------------------------
@@ -116,23 +127,66 @@ export function extractVerificationMetas(html: string): string[] {
 
 export type HomepageFetcher = (url: string, verifiedHosts: string[]) => Promise<FetchResult>;
 
+/** The apex and its `www.` counterpart: Shopify storefronts redirect between the two. */
+export function siteHostPair(host: string): [string, string] {
+  const h = normaliseHostname(host);
+  return h.startsWith('www.') ? [h, h.slice(4)] : [h, `www.${h}`];
+}
+
+const REASON_RANK = ['locked', 'redirect_external', 'blocked', 'timeout'];
+const rank = (d?: string) => {
+  const i = REASON_RANK.indexOf(d ?? '');
+  return i === -1 ? REASON_RANK.length : i;
+};
+
+async function checkMetaOnce(
+  url: string,
+  hosts: string[],
+  token: string,
+  fetchHomepage: HomepageFetcher,
+): Promise<CheckResult & { final?: string }> {
+  const r = await fetchHomepage(url, hosts);
+  if (!r.ok) return { outcome: 'inconclusive', detail: r.reason };
+  if (extractVerificationMetas(r.body).some((c) => tokensEqual(c, token))) {
+    return { outcome: 'verified' };
+  }
+  let final: string | undefined;
+  try {
+    final = new URL(r.url).hostname;
+  } catch {
+    final = undefined;
+  }
+  if (r.outcome === 'ok' && r.status === 200)
+    return { outcome: 'missing', detail: 'meta_absent', final };
+  return {
+    outcome: 'inconclusive',
+    detail: r.outcome === 'ok' ? `status_${r.status}` : r.outcome,
+  };
+}
+
 /**
  * Fetches the homepage through the injected SSRF-safe fetcher with the verified host set limited
- * to this one host (so only same-host redirects are followed) and requires an exact `content` match.
+ * to the apex and its `www.` counterpart (so redirects between the two are followed, nothing else),
+ * and requires an exact `content` match on the final same-site page. When the first URL is
+ * inconclusive the counterpart is tried too. Details: meta_absent, locked, redirect_external,
+ * blocked, status_NNN or a fetch error reason (timeout, dns_failed, ...).
  */
 export async function checkMetaTag(args: {
   host: string;
   token: string;
   fetchHomepage: HomepageFetcher;
 }): Promise<CheckResult> {
-  const host = normaliseHostname(args.host);
-  const r = await args.fetchHomepage(`https://${host}/`, [host]);
-  if (!r.ok) return { outcome: 'inconclusive', detail: r.reason };
-  if (extractVerificationMetas(r.body).some((c) => tokensEqual(c, args.token))) {
-    return { outcome: 'verified' };
+  const pair = siteHostPair(args.host);
+  const hosts = [...pair];
+  const first = await checkMetaOnce(`https://${pair[0]}/`, hosts, args.token, args.fetchHomepage);
+  if (first.outcome === 'verified' || first.outcome === 'missing') {
+    return { outcome: first.outcome, detail: first.detail };
   }
-  if (r.outcome === 'ok' && r.status === 200) return { outcome: 'missing', detail: 'meta_absent' };
-  return { outcome: 'inconclusive', detail: r.outcome === 'ok' ? `status_${r.status}` : r.outcome };
+  const second = await checkMetaOnce(`https://${pair[1]}/`, hosts, args.token, args.fetchHomepage);
+  if (second.outcome === 'verified') return { outcome: 'verified' };
+  if (second.outcome === 'missing') return { outcome: 'missing', detail: second.detail };
+  const best = rank(second.detail) < rank(first.detail) ? second : first;
+  return { outcome: 'inconclusive', detail: best.detail };
 }
 
 // ---- Orchestration and lifecycle ------------------------------------------------------------
@@ -154,9 +208,11 @@ export async function runVerification(args: {
   outcome: CheckOutcome;
   method?: VerifyMethod;
   results: Partial<Record<VerifyMethod, CheckResult>>;
+  /** Machine-readable reason when not verified (the last method's detail, or token_expired). */
+  reason?: string;
 }> {
   if (isTokenExpired(args.tokenCreatedAt, args.now)) {
-    return { outcome: 'inconclusive', results: {} };
+    return { outcome: 'inconclusive', results: {}, reason: 'token_expired' };
   }
   const results: Partial<Record<VerifyMethod, CheckResult>> = {};
   for (const m of args.methods ?? ['dns', 'meta']) {
@@ -178,7 +234,11 @@ export async function runVerification(args: {
   const all = Object.values(results);
   const outcome =
     all.length > 0 && all.every((r) => r.outcome === 'missing') ? 'missing' : 'inconclusive';
-  return { outcome, results };
+  const reason = Object.values(results)
+    .map((r) => r.detail)
+    .filter(Boolean)
+    .pop();
+  return { outcome, results, reason };
 }
 
 export type SiteVerificationState = 'verified' | 'lapsing' | 'lapsed';

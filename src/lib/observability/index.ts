@@ -37,3 +37,16 @@ export function captureJobError(
     area: 'engine',
   });
 }
+
+/** Server-side log of a domain-verification attempt (method, outcome, reason only; no host or token). */
+export function logVerification(e: { method: string; outcome: string; reason?: string }): void {
+  console.warn(`[verification] method=${e.method} outcome=${e.outcome} reason=${e.reason ?? '-'}`);
+  if (e.outcome === 'verified' || !Sentry.getClient()) return;
+  Sentry.withScope((scope) => {
+    scope.setTag('area', 'verification');
+    scope.setTag('verify_method', e.method);
+    scope.setTag('verify_reason', e.reason ?? 'none');
+    scope.setLevel('info');
+    Sentry.captureMessage(`verification ${e.outcome}`);
+  });
+}

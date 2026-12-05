@@ -99,8 +99,11 @@ describe('SEC-12 DNS TXT check', () => {
     const nx = async () => {
       throw Object.assign(new Error('x'), { code: 'ENOTFOUND' });
     };
-    expect((await checkDnsTxt({ host: 'a.com', token: TOKEN, resolvers: [sf, nx] })).outcome).toBe(
+    expect((await checkDnsTxt({ host: 'a.com', token: TOKEN, resolvers: [sf, sf] })).outcome).toBe(
       'inconclusive',
+    );
+    expect((await checkDnsTxt({ host: 'a.com', token: TOKEN, resolvers: [sf, nx] })).outcome).toBe(
+      'missing',
     );
     expect((await checkDnsTxt({ host: 'a.com', token: TOKEN, resolvers: [] })).outcome).toBe(
       'inconclusive',
@@ -122,7 +125,10 @@ describe('SEC-12 meta tag check', () => {
     const fetchHomepage = vi.fn(async () => okPage(`<html><head>${tag(TOKEN)}</head></html>`));
     const r = await checkMetaTag({ host: 'Shop.Example.com', token: TOKEN, fetchHomepage });
     expect(r.outcome).toBe('verified');
-    expect(fetchHomepage).toHaveBeenCalledWith('https://shop.example.com/', ['shop.example.com']);
+    expect(fetchHomepage).toHaveBeenCalledWith('https://shop.example.com/', [
+      'shop.example.com',
+      'www.shop.example.com',
+    ]);
   });
   it('different or partial token is missing', async () => {
     for (const c of [TOKEN + 'x', TOKEN.slice(1), generateVerificationToken(), '']) {
