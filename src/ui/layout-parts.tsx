@@ -186,20 +186,25 @@ export function StepList({
   current: number;
 }) {
   return (
-    <ol className={styles.steps} aria-label="Setup progress">
-      {steps.map((s, i) => (
-        <li
-          key={s}
-          aria-current={i === current ? 'step' : undefined}
-          className={`${styles.step} ${i === current ? styles.stepCurrent : ''} ${i < current ? styles.stepDone : ''}`}
-        >
-          <span>
-            {s}
-            {i < current ? <span className={styles.srOnly}> (done)</span> : null}
-          </span>
-        </li>
-      ))}
-    </ol>
+    <div className={styles.stepper}>
+      <p className={styles.stepSummary} aria-hidden>
+        Step {current + 1} of {steps.length}: {steps[current]}
+      </p>
+      <ol className={styles.steps} aria-label="Setup progress">
+        {steps.map((s, i) => (
+          <li
+            key={s}
+            aria-current={i === current ? 'step' : undefined}
+            className={`${styles.step} ${i === current ? styles.stepCurrent : ''} ${i < current ? styles.stepDone : ''}`}
+          >
+            <span className={styles.stepLabelMobile}>
+              {s}
+              {i < current ? <span className={styles.srOnly}> (done)</span> : null}
+            </span>
+          </li>
+        ))}
+      </ol>
+    </div>
   );
 }
 

@@ -6,8 +6,9 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { FormDialog } from './FormDialog';
 import { Icon, type IconName } from './brand/Icon';
-import { Logo } from './brand/Logo';
+import { Logo, LogoMark } from './brand/Logo';
 import { ThemeToggle } from './ThemeToggle';
+import { BottomTabBar, MobileSiteSwitcher, type MobileLink, type MobileTab } from './MobileNav';
 import styles from './ui.module.css';
 
 export interface NavItem {
@@ -131,6 +132,7 @@ export function AppShell({
   limitHint,
   account,
   email,
+  orgName,
   children,
 }: {
   /** hrefs may contain `:site`, replaced with the current site id. */
@@ -141,6 +143,8 @@ export function AppShell({
   limitHint?: string;
   account: ReactNode;
   email?: string;
+  /** Shown under the site switcher; links to organisation settings. */
+  orgName?: string;
   children: ReactNode;
 }) {
   const pathname = usePathname();
@@ -158,10 +162,6 @@ export function AppShell({
   const navItems = resolve(nav);
   const footerItems = resolve(footerNav);
   const router = useRouter();
-  const [openPath, setOpenPath] = useState<string | null>(null);
-  const open = openPath === pathname;
-  const setOpen = (v: boolean | ((o: boolean) => boolean)) =>
-    setOpenPath((cur) => ((typeof v === 'function' ? v(cur === pathname) : v) ? pathname : null));
   const [help, setHelp] = useState(false);
   const [palette, setPalette] = useState(false);
   const [pq, setPq] = useState('');
@@ -278,18 +278,37 @@ export function AppShell({
     { href: '/help', label: 'Help', icon: 'help' as IconName, group: 'Pages' },
   ].filter((t) => t.label.toLowerCase().includes(pq.toLowerCase()));
   const initial = (email ?? '?')[0]?.toUpperCase();
+  const TAB_LABELS = ['Overview', 'Issues', 'Watchlist', 'Resources'];
+  const tabs: MobileTab[] = TAB_LABELS.flatMap((l) => {
+    const n = navItems.find((x) => x.label === l);
+    return n
+      ? [
+          {
+            href: n.href,
+            label: n.label,
+            icon: n.icon ?? ('arrow' as IconName),
+            count: n.count,
+            countLabel: n.countLabel,
+          },
+        ]
+      : [];
+  });
+  const more: MobileLink[] = [
+    ...navItems.filter((n) => !TAB_LABELS.includes(n.label)),
+    ...footerItems,
+  ].map((n) => ({ href: n.href, label: n.label, icon: n.icon ?? ('arrow' as IconName) }));
+  more.push(
+    { href: '/settings/organisation', label: 'Organisation and members', icon: 'user' },
+    { href: '/settings/account', label: 'Account', icon: 'settings' },
+    { href: '/help', label: 'Help', icon: 'help' },
+  );
 
   return (
     <div className={styles.shell}>
       <a href="#main" className={styles.skip}>
         Skip to content
       </a>
-      <div
-        className={open ? styles.scrimOpen : styles.scrim}
-        onClick={() => setOpen(false)}
-        aria-hidden
-      />
-      <aside id="app-sidebar" className={`${styles.sidebar} ${open ? styles.sidebarOpen : ''}`}>
+      <aside id="app-sidebar" className={styles.sidebar}>
         <Link href="/sites" className={styles.brand} aria-label={`${brand.productName} home`}>
           <span className={styles.brandWord}>
             <Logo size={26} />
@@ -303,6 +322,17 @@ export function AppShell({
             limitHint={limitHint}
           />
         </div>
+        {orgName ? (
+          <Link
+            href="/settings/organisation"
+            className={styles.orgRow}
+            title="Organisation settings"
+          >
+            <span className={styles.srOnly}>Organisation: </span>
+            <Icon name="user" size={14} />
+            <span className={styles.navLabel}>{orgName}</span>
+          </Link>
+        ) : null}
         <nav aria-label="Primary">
           <ul className={styles.nav}>{navItems.map(renderItem)}</ul>
         </nav>
@@ -332,23 +362,21 @@ export function AppShell({
       </aside>
       <div className={styles.contentCol}>
         <div className={styles.topbar}>
-          <button
-            type="button"
-            className={styles.menuBtn}
-            aria-expanded={open}
-            aria-controls="app-sidebar"
-            aria-label={open ? 'Close menu' : 'Open menu'}
-            onClick={() => setOpen((o) => !o)}
-          >
-            <Icon name={open ? 'close' : 'menu'} size={20} />
-          </button>
           <Link
             href="/sites"
             className={styles.topbarBrand}
             aria-label={`${brand.productName} home`}
           >
-            <Logo size={24} />
+            <LogoMark size={26} />
           </Link>
+          <div className={styles.topbarSite}>
+            <MobileSiteSwitcher
+              sites={sites}
+              currentId={currentId}
+              canAdd={canAddSite}
+              limitHint={limitHint}
+            />
+          </div>
           <span className={styles.topbarSpacer} />
           <button
             type="button"
@@ -366,8 +394,7 @@ export function AppShell({
           {currentSite ? (
             <Link
               href={`/sites/${currentSite.id}/notifications`}
-              className={styles.menuBtn}
-              style={{ display: 'grid' }}
+              className={styles.bellBtn}
               aria-label="Notifications"
             >
               <Icon name="notifications" size={18} />
@@ -378,6 +405,7 @@ export function AppShell({
           {children}
         </main>
       </div>
+      <BottomTabBar tabs={tabs} more={more} account={account} email={email} />
       <FormDialog isOpen={palette} onOpenChange={setPalette} title="Jump to">
         <div className={styles.palette}>
           <input

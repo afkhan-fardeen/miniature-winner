@@ -20,6 +20,7 @@ export { ConfirmDialog } from './ConfirmDialog';
 export { TextField } from './TextField';
 export { useNotify, type NotifyOptions } from './Toast';
 export { Banner } from './Banner';
+export { Sheet } from './Sheet';
 export { AppShell, type NavItem, type ShellSite } from './AppShell';
 export {
   Card,

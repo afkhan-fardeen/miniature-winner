@@ -147,6 +147,7 @@ export default async function IssueDetailPage({
           </Stack>
         </Split>
       </Stack>
+      <div className={styles.endSpace} aria-hidden />
     </>
   );
 }

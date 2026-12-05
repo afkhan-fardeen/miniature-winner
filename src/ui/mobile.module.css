@@ -1,0 +1,353 @@
+@layer product {
+  /* ---------- platform baseline for the app (mobile-native fixes) ---------- */
+  :global(html) {
+    -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
+  }
+  :global(button),
+  :global(a),
+  :global([role='button']),
+  :global(summary),
+  :global(label) {
+    touch-action: manipulation;
+  }
+  :global(button),
+  :global([role='button']),
+  :global(summary) {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+  /* iOS zooms into inputs under 16 px */
+  @media (pointer: coarse) {
+    :global(input),
+    :global(textarea),
+    :global(select) {
+      font-size: 16px;
+    }
+  }
+
+  .srOnly {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* ---------- bottom tab bar ---------- */
+  .tabbar {
+    display: none;
+  }
+  .tabbar ul {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .tab {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    gap: 2px;
+    inline-size: 100%;
+    min-block-size: 56px;
+    padding: 6px 2px;
+    border: 0;
+    background: transparent;
+    color: var(--kw-ink-3);
+    font: inherit;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .tab:active {
+    background: var(--kw-hover);
+  }
+  .tab:focus-visible {
+    outline: 2px solid var(--kw-ink);
+    outline-offset: -4px;
+    border-radius: var(--kw-r-md);
+  }
+  .tabOn {
+    color: var(--kw-ink);
+  }
+  .tabOn::before {
+    content: '';
+    position: absolute;
+    inset-block-start: 0;
+    inline-size: 28px;
+    block-size: 3px;
+    border-radius: 0 0 3px 3px;
+    background: var(--kw-brand);
+  }
+  .tabIcon {
+    position: relative;
+    display: grid;
+    place-items: center;
+    block-size: 26px;
+  }
+  .tabLabel {
+    font-size: 11.5px;
+    line-height: 1.2;
+    font-weight: 500;
+    letter-spacing: 0.01em;
+  }
+  .tabCount {
+    position: absolute;
+    inset-block-start: -4px;
+    inset-inline-start: 55%;
+    min-inline-size: 18px;
+    padding: 1px 5px;
+    border-radius: 9px;
+    background: var(--kw-ink);
+    color: var(--kw-bg);
+    font-size: 10.5px;
+    font-weight: 600;
+    line-height: 16px;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+
+  @media (max-width: 1023px) {
+    .tabbar {
+      display: block;
+      position: fixed;
+      inset-inline: 0;
+      inset-block-end: 0;
+      z-index: 30;
+      padding-block-end: env(safe-area-inset-bottom, 0px);
+      padding-inline: env(safe-area-inset-left, 0px) env(safe-area-inset-right, 0px);
+      background: color-mix(in oklab, var(--kw-surface) 92%, transparent);
+      backdrop-filter: saturate(1.4) blur(14px);
+      border-block-start: 1px solid var(--kw-line);
+    }
+  }
+  @media (min-width: 1024px) {
+    .tabbar {
+      display: none;
+    }
+  }
+
+  /* ---------- top bar site switcher ---------- */
+  .siteBtn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-block-size: 44px;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    padding-inline: 12px;
+    border: 1px solid var(--kw-line);
+    border-radius: var(--kw-r-lg);
+    background: var(--kw-surface);
+    color: var(--kw-ink);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    box-shadow: var(--kw-shadow-1);
+  }
+  .siteBtn:active {
+    background: var(--kw-hover);
+  }
+  .siteBtnText {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .dot {
+    flex: none;
+    inline-size: 8px;
+    block-size: 8px;
+    border-radius: 50%;
+    background: var(--kw-ok);
+  }
+  .dotWarn {
+    background: var(--kw-warn);
+  }
+  .dotBad {
+    background: var(--kw-crit);
+  }
+
+  /* ---------- sheet ---------- */
+  .sheet {
+    padding: 0;
+    border: 0;
+    color: var(--kw-ink);
+    background: var(--kw-surface);
+    box-shadow: var(--kw-shadow-3);
+    overscroll-behavior: contain;
+  }
+  .sheet::backdrop {
+    background: rgb(0 0 0 / 0.45);
+  }
+  .sheet[open] {
+    display: block;
+    animation: sheet-up 240ms var(--kw-ease) both;
+  }
+  .sheet[open]::backdrop {
+    animation: sheet-fade 200ms both;
+  }
+  @keyframes sheet-up {
+    from {
+      transform: translateY(24px);
+      opacity: 0;
+    }
+  }
+  @keyframes sheet-fade {
+    from {
+      opacity: 0;
+    }
+  }
+  @media (max-width: 639px) {
+    .sheet {
+      margin: auto 0 0;
+      inline-size: 100%;
+      max-inline-size: none;
+      max-block-size: 88dvh;
+      border-radius: 20px 20px 0 0;
+    }
+  }
+  @media (min-width: 640px) {
+    .sheet {
+      margin: auto;
+      inline-size: min(480px, calc(100vw - 32px));
+      max-block-size: 84dvh;
+      border-radius: var(--kw-r-xl);
+    }
+  }
+  .sheetBody {
+    display: grid;
+    grid-template-rows: auto auto minmax(0, 1fr) auto;
+    max-block-size: inherit;
+    padding-block-end: env(safe-area-inset-bottom, 0px);
+  }
+  .grab {
+    justify-self: center;
+    inline-size: 36px;
+    block-size: 4px;
+    margin-block: 8px 2px;
+    border-radius: 2px;
+    background: var(--kw-line-strong);
+  }
+  @media (min-width: 640px) {
+    .grab {
+      display: none;
+    }
+  }
+  .sheetHead {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 8px 8px 8px 20px;
+  }
+  .sheetTitle {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 500;
+  }
+  .sheetClose {
+    display: grid;
+    place-items: center;
+    inline-size: 44px;
+    block-size: 44px;
+    border: 0;
+    border-radius: var(--kw-r-lg);
+    background: transparent;
+    color: var(--kw-ink-2);
+    cursor: pointer;
+  }
+  .sheetClose:active {
+    background: var(--kw-hover);
+  }
+  .sheetScroll {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 4px 16px 16px;
+    min-block-size: 0;
+  }
+  .sheetFoot {
+    display: flex;
+    gap: 8px;
+    padding: 12px 16px;
+    border-block-start: 1px solid var(--kw-line);
+    background: var(--kw-surface);
+  }
+  .sheetFoot > * {
+    flex: 1;
+  }
+  .sheetSearch {
+    inline-size: 100%;
+    min-block-size: 44px;
+    margin-block-end: 8px;
+    padding-inline: 12px;
+    border: 1px solid var(--kw-line-strong);
+    border-radius: var(--kw-r-md);
+    background: var(--kw-surface);
+    color: var(--kw-ink);
+    font: inherit;
+  }
+
+  .moreList {
+    display: grid;
+    gap: 2px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .moreItem {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 14px;
+    min-block-size: 52px;
+    padding: 6px 12px;
+    border-radius: var(--kw-r-lg);
+    color: var(--kw-ink);
+    font-size: 15px;
+    text-decoration: none;
+  }
+  .moreItem small {
+    display: block;
+    color: var(--kw-ink-3);
+    font-size: 12.5px;
+  }
+  .moreItem:active {
+    background: var(--kw-hover);
+  }
+  .moreItem[aria-current] {
+    background: var(--kw-selected);
+  }
+  .moreFoot {
+    display: grid;
+    gap: 12px;
+    margin-block-start: 12px;
+    padding-block-start: 12px;
+    border-block-start: 1px solid var(--kw-line);
+  }
+  .moreMail {
+    margin: 0;
+    color: var(--kw-ink-3);
+    font-size: 13px;
+    overflow-wrap: anywhere;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .moreItem:hover {
+      background: var(--kw-hover);
+    }
+    .tab:hover {
+      color: var(--kw-ink);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sheet[open],
+    .sheet[open]::backdrop {
+      animation: none;
+    }
+  }
+}

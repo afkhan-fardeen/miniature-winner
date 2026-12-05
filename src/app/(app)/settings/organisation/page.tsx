@@ -1,13 +1,19 @@
 import type { Metadata } from 'next';
-import { Card, EmptyState, PageHeader, Pill, Stack } from '@/ui';
+import { Card, PageHeader, Pill, Stack } from '@/ui';
+import { can } from '@/lib/auth';
+import { MembersPanel } from './MembersPanel';
 import { getServices } from '@/app/_data';
 import styles from '../../panels.module.css';
 
 export const metadata: Metadata = { title: 'Organisation' };
 
 export default async function OrganisationPage() {
-  const { repo, session } = await getServices();
+  const { repo, members: svc } = await getServices();
   const org = await repo.getOrg();
+  const [members, invites] = await Promise.all([
+    svc.listMembers().catch(() => []),
+    svc.listInvites().catch(() => []),
+  ]);
   return (
     <>
       <PageHeader
@@ -33,36 +39,11 @@ export default async function OrganisationPage() {
             </li>
           </ul>
         </Card>
-        <Card title="Members">
-          <table className={styles.table} aria-label="Members">
-            <thead>
-              <tr>
-                <th scope="col">Member</th>
-                <th scope="col">Role</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td>
-                  <span className={styles.who}>
-                    <span className={styles.miniAvatar} aria-hidden>
-                      {(session.email[0] ?? '?').toUpperCase()}
-                    </span>
-                    {session.email}
-                  </span>
-                </td>
-                <td>
-                  <Pill tone="info">{org.role}</Pill>
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </Card>
-        <Card title="Invitations">
-          <EmptyState title="Invitations are coming soon" illustration="empty">
-            For now your organisation has one member. Teammates will be invited by email.
-          </EmptyState>
-        </Card>
+        <MembersPanel
+          members={members}
+          invites={invites}
+          canManage={can(org.role, 'manage_members')}
+        />
       </Stack>
     </>
   );

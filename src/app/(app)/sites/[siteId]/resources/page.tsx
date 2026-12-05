@@ -9,6 +9,7 @@ import {
   Input,
   PageHeader,
   Pill,
+  Select,
   Time,
   Toolbar,
 } from '@/ui';
@@ -23,18 +24,22 @@ export default async function ResourcesPage({
   searchParams,
 }: {
   params: Promise<{ siteId: string }>;
-  searchParams: Promise<{ q?: string; page?: string }>;
+  searchParams: Promise<{ q?: string; page?: string; type?: string; state?: string }>;
 }) {
   const { siteId } = await params;
   const sp = await searchParams;
   const q = (sp.q ?? '').slice(0, 100);
+  const type = ['product', 'collection', 'page'].includes(sp.type ?? '') ? sp.type! : '';
+  const state = ['active', 'missing', 'excluded'].includes(sp.state ?? '') ? sp.state! : '';
   const page = Math.max(1, Number.parseInt(sp.page ?? '1', 10) || 1);
   const { repo } = await getServices();
   const site = await repo.getSite(siteId);
   if (!site) notFound();
   let rows;
   try {
-    rows = await repo.listResources(siteId, q || undefined);
+    rows = (await repo.listResources(siteId, q || undefined)).filter(
+      (r) => (!type || r.type === type) && (!state || r.state === state),
+    );
   } catch {
     rows = null;
   }
@@ -51,7 +56,33 @@ export default async function ResourcesPage({
           <div style={{ flex: '1 1 240px' }}>
             <Input label="Path contains" name="q" type="search" defaultValue={q} />
           </div>
-          <Button type="submit" label="Search" variant="primary" />
+          <div style={{ flex: '0 1 160px' }}>
+            <Select
+              label="Type"
+              name="type"
+              defaultValue={type}
+              options={[
+                { value: '', label: 'All types' },
+                { value: 'product', label: 'Products' },
+                { value: 'collection', label: 'Collections' },
+                { value: 'page', label: 'Pages' },
+              ]}
+            />
+          </div>
+          <div style={{ flex: '0 1 160px' }}>
+            <Select
+              label="State"
+              name="state"
+              defaultValue={state}
+              options={[
+                { value: '', label: 'Any state' },
+                { value: 'active', label: 'Active' },
+                { value: 'missing', label: 'Missing' },
+                { value: 'excluded', label: 'Excluded' },
+              ]}
+            />
+          </div>
+          <Button type="submit" label="Apply" variant="primary" />
         </form>
       </Toolbar>
       {rows === null ? (
@@ -62,8 +93,12 @@ export default async function ResourcesPage({
         />
       ) : rows.length === 0 ? (
         <EmptyState
-          illustration={q ? 'nomatch' : 'scanning'}
-          title={q ? 'No resources match this search' : 'Resources appear after your first scan'}
+          illustration={q || type || state ? 'nomatch' : 'scanning'}
+          title={
+            q || type || state
+              ? 'No resources match these filters'
+              : 'Resources appear after your first scan'
+          }
         />
       ) : (
         <>
@@ -107,7 +142,7 @@ export default async function ResourcesPage({
           <nav aria-label="Pagination" style={{ display: 'flex', gap: 12, marginBlockStart: 16 }}>
             {page > 1 ? (
               <Link
-                href={`?${new URLSearchParams({ ...(q ? { q } : {}), page: String(page - 1) })}`}
+                href={`?${new URLSearchParams({ ...(q ? { q } : {}), ...(type ? { type } : {}), ...(state ? { state } : {}), page: String(page - 1) })}`}
               >
                 Previous page
               </Link>
@@ -117,7 +152,7 @@ export default async function ResourcesPage({
             </span>
             {page * PAGE < rows.length ? (
               <Link
-                href={`?${new URLSearchParams({ ...(q ? { q } : {}), page: String(page + 1) })}`}
+                href={`?${new URLSearchParams({ ...(q ? { q } : {}), ...(type ? { type } : {}), ...(state ? { state } : {}), page: String(page + 1) })}`}
               >
                 Next page
               </Link>

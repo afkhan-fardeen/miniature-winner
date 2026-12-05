@@ -250,13 +250,22 @@ export function createSupabaseMemberService(
   };
 }
 
+const fixtureMemberState: Record<
+  string,
+  { members: MemberView[]; invites: InviteView[]; n: number }
+> = {};
+
 /** In-memory implementation for fixture mode (one owner, invitations kept for the process lifetime). */
 export function createFixtureMemberService(email: string): MemberService {
-  const members: MemberView[] = [
-    { userId: 'fixture-user', email, role: 'owner', joinedAt: new Date(0).toISOString() },
-  ];
-  const invites: InviteView[] = [];
-  let n = 0;
+  // Kept per fixture user for the process lifetime: the service is created per request.
+  const st = (fixtureMemberState[email] ??= {
+    members: [
+      { userId: 'fixture-user', email, role: 'owner', joinedAt: new Date(0).toISOString() },
+    ],
+    invites: [],
+    n: 0,
+  });
+  const { members, invites } = st;
   return {
     async listMembers() {
       return members;
@@ -272,7 +281,7 @@ export function createFixtureMemberService(email: string): MemberService {
         return { ok: false, error: 'already_member' };
       const now = new Date();
       invites.unshift({
-        id: `fixture-invite-${++n}`,
+        id: `fixture-invite-${++st.n}`,
         email: addr,
         role,
         status: 'pending',

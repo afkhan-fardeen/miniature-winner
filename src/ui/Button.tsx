@@ -12,6 +12,8 @@ export type ButtonProps = {
   isLoading?: boolean;
   /** Renders an anchor instead of a button. */
   href?: string;
+  /** Submits the form with this id (for buttons rendered outside the form, such as a sheet footer). */
+  form?: string;
 };
 
 /** Native button with brand styling. Loading keeps the label and announces busy state. */
@@ -24,6 +26,7 @@ export function Button({
   isDisabled,
   isLoading,
   href,
+  form,
 }: ButtonProps) {
   const cls = [
     styles.btn,
@@ -40,6 +43,7 @@ export function Button({
   return (
     <button
       type={type}
+      form={form}
       className={cls}
       onClick={onClick}
       disabled={isDisabled || isLoading}

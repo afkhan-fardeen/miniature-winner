@@ -43,6 +43,7 @@ for (const scheme of ['light', 'dark'] as const) {
     });
 
     test('app screens', async ({ page }) => {
+      test.setTimeout(120_000); // 17 screens, each loaded and scanned
       await login(page);
       const id = await firstSiteId(page);
       await page.goto('/sites');

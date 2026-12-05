@@ -430,6 +430,7 @@
   .field {
     display: grid;
     gap: 6px;
+    min-inline-size: 0;
   }
   .label {
     font-size: 13px;
@@ -563,6 +564,7 @@
     border: 1px solid var(--kw-line);
     font-family: var(--kw-font-mono);
     font-size: 13px;
+    white-space: pre-wrap;
     overflow-wrap: anywhere;
   }
 
@@ -635,9 +637,30 @@
   .stepDone::after {
     background: var(--kw-ok);
   }
-  @media (max-width: 520px) {
+  .stepSummary {
+    display: none;
+    margin: 0 0 10px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--kw-ink-2);
+  }
+  @media (max-width: 639px) {
+    .stepSummary {
+      display: block;
+    }
+    .steps {
+      margin-block-end: var(--kw-s4);
+    }
     .step {
-      font-size: 11px;
+      padding-inline-end: 8px;
+    }
+    .stepLabelMobile {
+      position: absolute;
+      inline-size: 1px;
+      block-size: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
     }
   }
 
@@ -926,6 +949,65 @@
   }
   .dt tbody tr:hover td {
     background: var(--kw-hover);
+  }
+  @media (max-width: 639px) {
+    .tableWrap {
+      overflow: visible;
+      border: 0;
+      background: transparent;
+      box-shadow: none;
+    }
+    .dt,
+    .dt tbody,
+    .dt tr,
+    .dt td {
+      display: block;
+    }
+    .dt thead {
+      position: absolute;
+      inline-size: 1px;
+      block-size: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+    .dt tbody tr {
+      margin-block-end: 10px;
+      padding: 10px 14px;
+      border: 1px solid var(--kw-line);
+      border-radius: var(--kw-r-lg);
+      background: var(--kw-surface);
+      box-shadow: var(--kw-shadow-1);
+    }
+    .dt tbody tr:hover td {
+      background: transparent;
+    }
+    .dt td {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      min-block-size: 32px;
+      padding: 4px 0;
+      border: 0;
+      text-align: end;
+    }
+    .dt td::before {
+      content: attr(data-label);
+      flex: none;
+      color: var(--kw-ink-3);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .dt td:first-child {
+      display: block;
+      padding-block-end: 8px;
+      text-align: start;
+      overflow-wrap: anywhere;
+    }
+    .dt td:first-child::before {
+      display: none;
+    }
   }
 
   /* ---------- shell ---------- */
@@ -1240,7 +1322,8 @@
     max-inline-size: 1240px;
     inline-size: 100%;
     margin-inline: auto;
-    animation: rise 260ms var(--kw-ease) both;
+    /* backwards only: a forwards fill keeps a transform and would trap position: fixed children */
+    animation: rise 260ms var(--kw-ease) backwards;
   }
   @keyframes rise {
     from {
@@ -1315,58 +1398,41 @@
       inset-inline-start: -12px;
     }
   }
+  .topbarSite {
+    display: none;
+  }
   @media (max-width: 1023px) {
     .shell {
       grid-template-columns: minmax(0, 1fr);
       background: var(--kw-bg);
     }
-    .menuBtn {
-      display: grid;
+    /* Phones and small tablets navigate with the bottom tab bar and the More sheet. */
+    .sidebar {
+      display: none;
     }
     .topbarBrand {
       display: inline-flex;
     }
-    .sidebar {
-      position: fixed;
-      inset-block: 0;
-      inset-inline-start: 0;
-      inline-size: 284px;
-      z-index: 50;
-      transform: translateX(-100%);
-      visibility: hidden;
-      transition:
-        transform 220ms var(--kw-ease),
-        visibility 220ms;
-      box-shadow: var(--kw-shadow-3);
-    }
-    :dir(rtl) .sidebar {
-      transform: translateX(100%);
-    }
-    .sidebarOpen {
-      transform: none;
-      visibility: visible;
-    }
-    .scrimOpen {
-      display: block;
-      position: fixed;
-      inset: 0;
-      z-index: 40;
-      background: var(--color-overlay, rgb(0 0 0 / 0.5));
-      animation: fade 200ms both;
-    }
-    @keyframes fade {
-      from {
-        opacity: 0;
-      }
-    }
     .topbar {
-      padding-inline: 12px;
+      gap: 8px;
+      padding-block-start: calc(8px + env(safe-area-inset-top, 0px));
+      padding-inline: max(12px, env(safe-area-inset-left, 0px))
+        max(12px, env(safe-area-inset-right, 0px));
+    }
+    .topbarSite {
+      display: block;
+      min-inline-size: 0;
+      flex: 0 1 auto;
     }
     .main {
-      padding: 20px 16px 56px;
+      padding: 16px 16px calc(88px + env(safe-area-inset-bottom, 0px));
     }
     .jump {
       min-inline-size: 0;
+      inline-size: 44px;
+      min-block-size: 44px;
+      justify-content: center;
+      padding-inline: 0;
     }
     .jumpText {
       display: none;
@@ -1374,6 +1440,34 @@
     .jump kbd {
       display: none;
     }
+  }
+  .orgRow {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-block: -8px 0;
+    padding: 6px 12px;
+    border-radius: var(--kw-r-md);
+    color: var(--_ink2, var(--kw-ink-2));
+    font-size: 12.5px;
+    text-decoration: none;
+  }
+  .orgRow:hover {
+    color: var(--_ink, var(--kw-ink));
+  }
+  .bellBtn {
+    display: grid;
+    place-items: center;
+    min-block-size: 44px;
+    min-inline-size: 44px;
+    border: 1px solid var(--kw-line);
+    border-radius: var(--kw-r-lg);
+    background: var(--kw-surface);
+    color: var(--kw-ink);
+    box-shadow: var(--kw-shadow-1);
+  }
+  .bellBtn:active {
+    background: var(--kw-hover);
   }
 
   /* ---------- helpers used by feature pages ---------- */
@@ -1384,6 +1478,7 @@
   }
   .stack {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 16px;
   }
   .row {

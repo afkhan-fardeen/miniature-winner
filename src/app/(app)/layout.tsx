@@ -1,8 +1,18 @@
 import type { ReactNode } from 'react';
+import type { Viewport } from 'next';
 import { headers } from 'next/headers';
 import { AppShell, Button, ThemeScript, type NavItem, type ShellSite } from '@/ui';
 import { getServices } from '@/app/_data';
 import { signOut } from '../(auth)/actions';
+
+/** Edge-to-edge on phones (safe-area insets are padded back in), status bar colour per scheme. */
+export const viewport: Viewport = {
+  viewportFit: 'cover',
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#eaeaea' },
+    { media: '(prefers-color-scheme: dark)', color: '#0d0d0d' },
+  ],
+};
 
 // Authenticated and per-request (nonce CSP, cookies).
 export const dynamic = 'force-dynamic';
@@ -27,9 +37,10 @@ const FOOTER: NavItem[] = [
 export default async function AppLayout({ children }: { children: ReactNode }) {
   const nonce = (await headers()).get('x-nonce') ?? undefined;
   const { repo, session } = await getServices();
-  const [sites, billing] = await Promise.all([
+  const [sites, billing, org] = await Promise.all([
     repo.listSites(),
     repo.getBilling().catch(() => null),
+    repo.getOrg().catch(() => null),
   ]);
   const shellSites: ShellSite[] = sites.map((s) => ({
     id: s.id,
@@ -54,6 +65,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
         canAddSite={!atLimit}
         limitHint={atLimit ? 'plan limit reached' : undefined}
         email={session.email}
+        {...(org ? { orgName: org.name } : {})}
         account={
           <form action={signOut} style={{ display: 'grid' }}>
             <Button type="submit" label="Sign out" variant="ghost" size="sm" />

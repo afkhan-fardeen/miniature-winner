@@ -228,4 +228,106 @@
       padding-block-start: 4px;
     }
   }
+
+  .mobileFilters {
+    display: none;
+  }
+  .clear {
+    justify-self: start;
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 32px;
+  }
+  .sheetForm {
+    display: grid;
+    gap: 16px;
+  }
+  .filterBtn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-block-size: 44px;
+    padding-inline: 14px;
+    border: 1px solid var(--kw-line-strong);
+    border-radius: var(--kw-r-md);
+    background: var(--kw-surface);
+    color: var(--kw-ink);
+    font: inherit;
+    font-weight: 500;
+    font-size: 14px;
+    cursor: pointer;
+  }
+  .filterBtn:active {
+    background: var(--kw-hover);
+  }
+  .filterCount {
+    display: inline-grid;
+    place-items: center;
+    min-inline-size: 20px;
+    block-size: 20px;
+    padding-inline: 5px;
+    border-radius: 10px;
+    background: var(--kw-ink);
+    color: var(--kw-bg);
+    font-size: 12px;
+  }
+  .mobileSearch {
+    flex: 1;
+    min-inline-size: 0;
+  }
+  .mobileSearchInput {
+    inline-size: 100%;
+    min-block-size: 44px;
+    padding-inline: 12px;
+    border: 1px solid var(--kw-line-strong);
+    border-radius: var(--kw-r-md);
+    background: var(--kw-surface);
+    color: var(--kw-ink);
+    font: inherit;
+  }
+  @media (max-width: 639px) {
+    .toolbar {
+      padding: 10px 12px;
+      gap: 10px;
+    }
+    .filters {
+      display: none;
+    }
+    .mobileFilters {
+      display: flex;
+      gap: 8px;
+    }
+    .chips {
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      margin-inline: -12px;
+      padding-inline: 12px;
+      scrollbar-width: none;
+    }
+    .chip {
+      min-block-size: 40px;
+      flex: none;
+    }
+    /* Selection actions stay reachable above the tab bar. */
+    .bulk {
+      position: fixed;
+      inset-block-start: auto;
+      inset-block-end: calc(64px + env(safe-area-inset-bottom, 0px));
+      inset-inline: 8px;
+      z-index: 25;
+      justify-content: space-between;
+    }
+  }
+  @media (pointer: coarse) {
+    .chip {
+      min-block-size: 40px;
+    }
+    .pager a {
+      display: inline-flex;
+      align-items: center;
+      min-block-size: 44px;
+    }
+  }
 }

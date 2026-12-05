@@ -1,10 +1,19 @@
 'use client';
 
+import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { Banner, Card, EmptyState, Icon, LinkButton, Stack } from '@/ui';
+import { Banner, Card, EmptyState, Icon, KindTag, LinkButton, Stack } from '@/ui';
 import styles from '../../../panels.module.css';
 import { scanProgressAction } from '../../../actions';
 import type { ScanProgress } from '@/app/_data';
+
+/** What each engine stage covers, so progress is explained in the product's own check kinds. */
+const STAGE_INFO: Record<string, { kinds: string[]; note: string }> = {
+  discover: { kinds: [], note: 'Reading your sitemap and product feed' },
+  pages: { kinds: ['URL', 'PRS', 'RDR'], note: 'Broken pages, missing products, redirects' },
+  images: { kinds: ['IMG'], note: 'Missing or broken images' },
+  seo: { kinds: ['SEO'], note: 'Titles, descriptions and canonicals' },
+};
 
 const MARK = {
   pending: 'Waiting',
@@ -92,7 +101,17 @@ export function ScanProgressPanel({ siteId, initial }: { siteId: string; initial
                     <Icon name="refresh" size={12} strokeWidth={2.25} />
                   ) : null}
                 </span>
-                <span>{s.label}</span>
+                <span className={styles.stageText}>
+                  {s.label}
+                  {STAGE_INFO[s.key] ? (
+                    <small className={styles.muted}>
+                      {STAGE_INFO[s.key]!.kinds.map((k) => (
+                        <KindTag key={k} kind={k as 'URL'} />
+                      ))}{' '}
+                      {STAGE_INFO[s.key]!.note}
+                    </small>
+                  ) : null}
+                </span>
                 <span className={styles.stageState}>
                   {MARK[s.status]}
                   {s.count ? ` (${s.count})` : ''}
@@ -109,12 +128,45 @@ export function ScanProgressPanel({ siteId, initial }: { siteId: string; initial
         <Card title="Scan complete">
           <div className={styles.doneBox}>
             <p style={{ margin: 0 }}>
-              We checked your store and found {p.issuesFound} issues to review.
+              We checked your store and found {p.issuesFound}{' '}
+              {p.issuesFound === 1 ? 'issue' : 'issues'} to review.
             </p>
             <LinkButton href={`/sites/${siteId}/overview`} primary>
               Go to Overview
             </LinkButton>
           </div>
+          <h3 className={styles.nextTitle}>What happens next</h3>
+          <ul className={styles.next}>
+            <li>
+              <Icon name="refresh" size={18} />
+              <span>
+                <strong>Monitoring runs on its own.</strong> Pages, images, redirects and SEO are
+                re-checked on your plan schedule.
+              </span>
+            </li>
+            <li>
+              <Icon name="mail" size={18} />
+              <span>
+                <strong>Critical problems email you.</strong>{' '}
+                <a href={`/sites/${siteId}/notifications?tab=preferences`}>Choose what you get</a>.
+              </span>
+            </li>
+            <li>
+              <Icon name="pin" size={18} />
+              <span>
+                <strong>Pin what must stay live.</strong>{' '}
+                <a href={`/sites/${siteId}/watchlist`}>Edit your watchlist</a> so failures there are
+                always Critical.
+              </span>
+            </li>
+            <li>
+              <Icon name="user" size={18} />
+              <span>
+                <strong>Bring your team.</strong>{' '}
+                <Link href="/settings/organisation">Invite a teammate</Link> to share triage.
+              </span>
+            </li>
+          </ul>
         </Card>
       ) : (
         <p className={styles.muted}>

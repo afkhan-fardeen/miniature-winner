@@ -3,7 +3,7 @@ import styles from './ui.module.css';
 
 export type DataColumn<T> = { key: string; header: string; render?: (row: T) => ReactNode };
 
-/** Plain semantic table (server or client). Sticky header, hover rows, scrolls inside its frame. */
+/** Plain semantic table (server or client). Sticky header, hover rows, scrolls inside its frame, and becomes stacked cards under 640 px. */
 export function DataTable<T extends object>({
   rows,
   columns,
@@ -31,7 +31,7 @@ export function DataTable<T extends object>({
           {rows.map((r) => (
             <tr key={String((r as Record<string, unknown>)[idKey])}>
               {columns.map((c) => (
-                <td key={c.key}>
+                <td key={c.key} data-label={c.header}>
                   {c.render ? c.render(r) : ((r as Record<string, unknown>)[c.key] as ReactNode)}
                 </td>
               ))}

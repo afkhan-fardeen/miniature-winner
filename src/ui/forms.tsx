@@ -19,6 +19,9 @@ export function Input({
   required,
   autoComplete,
   inputMode,
+  enterKeyHint,
+  autoCapitalize,
+  spellCheck,
   placeholder,
   maxLength,
   validate,
@@ -35,7 +38,10 @@ export function Input({
   hint?: string;
   required?: boolean;
   autoComplete?: string;
-  inputMode?: 'text' | 'email' | 'search' | 'url';
+  inputMode?: 'text' | 'email' | 'search' | 'url' | 'numeric' | 'tel' | 'decimal';
+  enterKeyHint?: 'done' | 'go' | 'next' | 'search' | 'send';
+  autoCapitalize?: 'none' | 'off' | 'sentences' | 'words';
+  spellCheck?: boolean;
   placeholder?: string;
   maxLength?: number;
 }) {
@@ -69,6 +75,9 @@ export function Input({
         required={required}
         autoComplete={autoComplete}
         inputMode={inputMode}
+        enterKeyHint={enterKeyHint}
+        autoCapitalize={autoCapitalize}
+        spellCheck={spellCheck}
         placeholder={placeholder}
         maxLength={maxLength}
         aria-invalid={shown ? true : undefined}
