@@ -3,8 +3,9 @@
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { can } from '@/lib/auth';
-import { allowVerificationCheck } from '@/lib/security';
+import { allowVerificationCheck, dnsRecordName } from '@/lib/security';
 import { getServices } from '@/app/_data';
+import { maskToken } from './sites/[siteId]/verify/reasons';
 import { track } from '@/app/_data/analytics';
 import type {
   ActionResult,
@@ -40,9 +41,23 @@ export async function addSiteAction(_prev: FormState, form: FormData): Promise<F
   redirect(`/sites/${r.site.id}/verify`);
 }
 
+export interface VerifyDiagnostics {
+  host: string;
+  /** DNS record name or meta tag name that was looked for. */
+  looked: string;
+  method: 'dns' | 'meta';
+  /** Expected value with everything after the first 6 token characters masked. */
+  expected: string;
+}
+
 export interface VerifyState {
   status: 'idle' | 'verified' | 'missing' | 'inconclusive' | 'error';
   message: string;
+  /** Machine-readable failure reason from the verification service (txt_absent, locked, status_403, ...). */
+  reason?: string;
+  /** Epoch ms of this check. */
+  checkedAt?: number;
+  diagnostics?: VerifyDiagnostics;
 }
 
 export async function checkVerificationAction(
@@ -66,11 +81,22 @@ export async function checkVerificationAction(
     tokenCreatedAt: info.createdAt,
     method,
   });
+  const diagnostics: VerifyDiagnostics = {
+    host: info.host,
+    method,
+    looked: method === 'dns' ? dnsRecordName(info.host) : 'meta name="klyroo-site-verification"',
+    expected: `${method === 'dns' ? 'klyroo-verify=' : 'content="'}${maskToken(info.token)}${method === 'dns' ? '' : '"'}`,
+  };
+  const checkedAt = Date.now();
+  const reason =
+    (r as { reason?: string }).reason ??
+    r.detail ??
+    (r.outcome === 'missing' ? undefined : 'unknown');
   if (r.outcome === 'verified') {
     await repo.markVerified(siteId).catch(() => undefined);
     track('domain_verified', { method, site_id: siteId });
     revalidatePath('/', 'layout');
-    return { status: 'verified', message: 'Ownership confirmed.' };
+    return { status: 'verified', message: 'Ownership confirmed.', checkedAt, diagnostics };
   }
   if (r.outcome === 'missing') {
     return {
@@ -79,11 +105,17 @@ export async function checkVerificationAction(
         method === 'dns'
           ? "We can't see the record yet. DNS changes can take a few minutes."
           : "We can't see the tag on your homepage yet. Check it is inside the head of your theme.",
+      ...(reason ? { reason } : {}),
+      checkedAt,
+      diagnostics,
     };
   }
   return {
     status: 'inconclusive',
-    message: "We couldn't complete the check. We'll keep trying, or press Check now.",
+    message: "We couldn't complete the check.",
+    ...(reason ? { reason } : {}),
+    checkedAt,
+    diagnostics,
   };
 }
 

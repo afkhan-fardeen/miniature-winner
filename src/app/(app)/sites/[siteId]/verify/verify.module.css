@@ -29,8 +29,8 @@
   }
   .liveText {
     display: grid;
-    flex: 1;
-    min-inline-size: 200px;
+    flex: 1 1 200px;
+    min-inline-size: 0;
   }
   .liveText span {
     color: var(--kw-ink-2);
@@ -71,6 +71,49 @@
   @keyframes spin {
     to {
       transform: rotate(360deg);
+    }
+  }
+
+  .ago {
+    color: var(--kw-ink-3);
+    font-size: 13px;
+  }
+  .recover {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .diag {
+    padding: 10px 14px;
+    border: 1px solid var(--kw-line);
+    border-radius: var(--kw-r-md);
+    background: var(--kw-surface);
+    font-size: 13px;
+  }
+  .diag summary {
+    min-block-size: 32px;
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    font-weight: 500;
+  }
+  .diag dl {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    gap: 4px 16px;
+    margin: 8px 0 0;
+  }
+  .diag dt {
+    color: var(--kw-ink-3);
+  }
+  .diag dd {
+    margin: 0;
+    font-family: var(--kw-font-mono);
+    overflow-wrap: anywhere;
+  }
+  @media (max-width: 480px) {
+    .diag dl {
+      grid-template-columns: minmax(0, 1fr);
     }
   }
 }

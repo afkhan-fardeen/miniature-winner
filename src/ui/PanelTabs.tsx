@@ -9,13 +9,17 @@ export function PanelTabs({
   defaultValue,
   label,
   onValueChange,
+  value: controlled,
 }: {
   tabs: { value: string; label: string; content: ReactNode }[];
   defaultValue?: string;
   label: string;
   onValueChange?: (value: string) => void;
+  /** Controlled selection; omit for an uncontrolled tab set. */
+  value?: string;
 }) {
-  const [value, setValueState] = useState(defaultValue ?? tabs[0]?.value ?? '');
+  const [inner, setValueState] = useState(defaultValue ?? tabs[0]?.value ?? '');
+  const value = controlled ?? inner;
   const setValue = (v: string) => {
     setValueState(v);
     onValueChange?.(v);
