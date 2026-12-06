@@ -20,6 +20,7 @@ import {
 } from '@/ui';
 import { getServices } from '@/app/_data';
 import { ActivityChart } from './ActivityChart';
+import { LiveRefresh } from './LiveRefresh';
 import { RunScanButton } from './RunScanButton';
 import styles from './overview.module.css';
 
@@ -54,6 +55,8 @@ export default async function OverviewPage({ params }: { params: Promise<{ siteI
   if (!o) notFound();
   const { health, counts } = o;
   const needsAttention = o.monitors.filter((m) => m.status === 'attention');
+  const stillScanning =
+    site.status === 'verified' && o.monitors.some((m) => m.status === 'scanning');
   const delta =
     health.delta === 0
       ? 'unchanged since yesterday'
@@ -92,6 +95,7 @@ export default async function OverviewPage({ params }: { params: Promise<{ siteI
         : 'info';
   return (
     <>
+      <LiveRefresh active={stillScanning} />
       <PageHeader
         title="Overview"
         description={site.domain}

@@ -308,4 +308,79 @@
     margin-block-start: 2px;
     color: var(--kw-ink-3);
   }
+
+  .live {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-inline-end: 8px;
+    color: var(--kw-ok-fg);
+    font-weight: 500;
+  }
+  .liveDot {
+    inline-size: 8px;
+    block-size: 8px;
+    background: var(--kw-ok);
+    animation: kwPulse 1.4s ease-in-out infinite;
+  }
+  @keyframes kwPulse {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.25;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .liveDot {
+      animation: none;
+    }
+  }
+  .miniBar {
+    grid-column: 2 / -1;
+    block-size: 3px;
+    background: var(--kw-surface-3);
+    overflow: hidden;
+  }
+  .miniFill {
+    display: block;
+    block-size: 100%;
+    background: var(--kw-accent-fill);
+    transition: inline-size 400ms var(--kw-ease);
+  }
+  .feed {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-block-start: 1px solid var(--kw-line);
+  }
+  .feedRow {
+    display: grid;
+    grid-template-columns: auto 1fr auto auto;
+    align-items: center;
+    gap: 12px;
+    padding-block: 8px;
+    border-block-end: 1px solid var(--kw-line);
+    font-size: 14px;
+  }
+  .feedPath {
+    font-family: var(--kw-font-mono);
+    font-size: 13px;
+    overflow-wrap: anywhere;
+  }
+  .feedOk {
+    color: var(--kw-ok-fg);
+  }
+  .feedBad {
+    color: var(--kw-crit-fg);
+  }
+  @media (max-width: 560px) {
+    .feedRow {
+      grid-template-columns: auto 1fr auto;
+    }
+    .feedRow > :last-child {
+      display: none;
+    }
+  }
 }

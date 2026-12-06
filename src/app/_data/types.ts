@@ -147,9 +147,16 @@ export type ScanStageStatus = 'pending' | 'running' | 'done' | 'failed';
 export interface ScanProgress {
   state: 'not_started' | 'running' | 'done';
   elapsedSeconds: number;
-  stages: { key: string; label: string; status: ScanStageStatus; count: number }[];
+  stages: { key: string; label: string; status: ScanStageStatus; count: number; total?: number }[];
   slow: boolean;
   issuesFound: number;
+  /** Jobs waiting / running for this site (live view). */
+  queued?: number;
+  running?: number;
+  /** Seconds since any check last finished, or null if none has. */
+  lastActivityAgoS?: number | null;
+  /** Most recent finished checks, newest first. */
+  recent?: { kind: string; path: string; outcome: string; agoS: number }[];
 }
 
 export interface Org {

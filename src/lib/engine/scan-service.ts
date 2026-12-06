@@ -12,6 +12,7 @@ export interface ScanStage {
   label: string;
   status: 'pending' | 'running' | 'done' | 'failed';
   count: number;
+  total?: number;
 }
 export interface ScanProgressView {
   state: 'not_started' | 'running' | 'done';
@@ -19,6 +20,10 @@ export interface ScanProgressView {
   stages: ScanStage[];
   slow: boolean;
   issuesFound: number;
+  queued?: number;
+  running?: number;
+  lastActivityAgoS?: number | null;
+  recent?: { kind: string; path: string; outcome: string; agoS: number }[];
 }
 export interface EngineScanService {
   startFirstScan(siteId: string): Promise<{ started: boolean }>;
@@ -124,6 +129,31 @@ export function createEngineScanService(
         `select count(*)::int as n from public.issues where site_id = $1::uuid and status in ('new','open','acknowledged')`,
         [siteId],
       );
+      const q = await db.query<{ queued: number; running: number }>(
+        `select count(*) filter (where status = 'queued')::int as queued,
+                count(*) filter (where status = 'running')::int as running
+           from public.jobs where site_id = $1::uuid`,
+        [siteId],
+      );
+      const rec = await db.query<{
+        kind: string;
+        path: string | null;
+        outcome: string;
+        ago: number;
+      }>(
+        `select c.kind::text as kind, r.url_path as path, coalesce(c.last_outcome, 'ok') as outcome,
+                greatest(0, extract(epoch from (now() - c.last_run_at)))::int as ago
+           from public.checks c left join public.resources r on r.id = c.resource_id
+          where c.site_id = $1::uuid and c.last_run_at is not null
+          order by c.last_run_at desc limit 8`,
+        [siteId],
+      );
+      const recent = rec.rows.map((r) => ({
+        kind: r.kind,
+        path: r.path ?? '/sitemap',
+        outcome: r.outcome,
+        agoS: r.ago,
+      }));
       const byKind = new Map(per.rows.map((r) => [r.kind, r]));
       const prsDone = (byKind.get('prs')?.ran ?? 0) > 0;
       const stages: ScanStage[] = STAGES.map((st) => {
@@ -131,16 +161,17 @@ export function createEngineScanService(
         const total = rows.reduce((a, r) => a + r.total, 0);
         const ran = rows.reduce((a, r) => a + r.ran, 0);
         if (st.key !== 'discover' && !prsDone)
-          return { key: st.key, label: st.label, status: 'pending', count: 0 };
+          return { key: st.key, label: st.label, status: 'pending', count: 0, total };
         if (total > 0 && ran >= total)
-          return { key: st.key, label: st.label, status: 'done', count: ran };
+          return { key: st.key, label: st.label, status: 'done', count: ran, total };
         if (total === 0 && st.key !== 'discover' && prsDone)
-          return { key: st.key, label: st.label, status: 'done', count: 0 };
+          return { key: st.key, label: st.label, status: 'done', count: 0, total: 0 };
         return {
           key: st.key,
           label: st.label,
           status: ran > 0 || st.key === 'discover' ? 'running' : 'pending',
           count: ran,
+          total,
         };
       });
       const elapsed = Math.max(
@@ -154,6 +185,10 @@ export function createEngineScanService(
         stages,
         slow: !done && elapsed > SLOW_SCAN_S,
         issuesFound: issues.rows[0]?.n ?? 0,
+        queued: q.rows[0]?.queued ?? 0,
+        running: q.rows[0]?.running ?? 0,
+        lastActivityAgoS: recent[0]?.agoS ?? null,
+        recent,
       };
     },
 

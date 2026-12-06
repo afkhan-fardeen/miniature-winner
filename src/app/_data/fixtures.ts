@@ -597,6 +597,14 @@ export function createFixtureScanService(email: string): ScanService {
                 ? Math.round(((el - x.from) / (x.to - x.from)) * x.count)
                 : 0,
         })),
+        queued: done ? 0 : 3,
+        running: done ? 0 : 1,
+        lastActivityAgoS: 1,
+        recent: [
+          { kind: 'URL', path: '/products/linen-shirt', outcome: 'ok', agoS: 1 },
+          { kind: 'IMG', path: '/products/black-leggings', outcome: 'ok', agoS: 3 },
+          { kind: 'URL', path: '/collections/sale', outcome: 'ok', agoS: 5 },
+        ],
         slow: false,
         issuesFound: done ? 3 : Math.floor(el / 4),
       };
