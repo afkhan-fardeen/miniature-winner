@@ -117,7 +117,7 @@ test.describe('host routing (Host header)', () => {
     request,
   }) => {
     const home = await request.get('/', host('watch.useklyroo.com'));
-    expect(await home.text()).toContain('Know when something breaks');
+    expect(await home.text()).toContain('Know when your Shopify store breaks');
     const sites = await request.get('/sites', host('watch.useklyroo.com'));
     expect(sites.status()).toBe(308);
     expect(sites.headers().location).toBe('https://app.watch.useklyroo.com/sites');
@@ -142,7 +142,7 @@ test.describe('host routing (Host header)', () => {
     request,
   }) => {
     const home = await request.get('/', host('x-abc.vercel.app'));
-    expect(await home.text()).toContain('Know when something breaks');
+    expect(await home.text()).toContain('Know when your Shopify store breaks');
     const co = await request.get('/_company', host('x-abc.vercel.app'));
     expect(co.status()).toBe(200);
   });

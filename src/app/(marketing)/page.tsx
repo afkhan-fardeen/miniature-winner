@@ -1,23 +1,12 @@
 import type { Metadata } from 'next';
 import { brand } from '@/config/brand';
 import { hostConfigFromEnv } from '@/lib/auth';
-import { Icon, LogoMark } from '@/ui';
 import { DomainForm } from './_components/DomainForm';
 import { JsonLd } from './_components/JsonLd';
-import { ProductPreview } from './_components/ProductPreview';
-import {
-  AlertMock,
-  CatchSection,
-  Faq,
-  FinalCta,
-  HowItWorks,
-  PlanGrid,
-  SectionHead,
-  TrustRow,
-} from './_components/Sections';
+import { Faq, PlanGrid } from './_components/Sections';
 import Link from 'next/link';
 import styles from './marketing.module.css';
-import x from './_components/extra.module.css';
+import h from './home.module.css';
 
 const TITLE = `${brand.productName}: know when something breaks in your Shopify store`;
 const DESC =
@@ -47,6 +36,14 @@ export const metadata: Metadata = {
     images: ['/og/home.png'],
   },
 };
+
+const CHECKS = [
+  ['Broken pages', 'Pages that return errors or time out.'],
+  ['Missing images', 'Product images that stop loading.'],
+  ['Missing products', 'Products that drop out of your sitemap or fail.'],
+  ['Redirect problems', 'Redirects that change, chain or loop.'],
+  ['SEO changes', 'Title, description and canonical changes.'],
+] as const;
 
 const FAQ = [
   [
@@ -93,61 +90,76 @@ export default function MarketingHome() {
           })),
         }}
       />
-      <section className={styles.heroSection} aria-labelledby="hero-h">
-        <div className={`${styles.wrap} ${styles.heroGrid}`}>
-          <div>
-            <p className={styles.eyebrow}>
-              <LogoMark variant="glyph" size={16} />
-              Storefront monitoring for Shopify
-            </p>
-            <h1 id="hero-h" className={`${styles.heroH1} ${x.heroBig}`}>
-              Know when something breaks in your <em>Shopify store.</em>
-            </h1>
-            <p className={styles.lead}>
-              {brand.productName} checks your public storefront around the clock and emails you
-              within minutes when a product, page, image, redirect or title changes for the worse.
-            </p>
-            <DomainForm />
-            <ul className={styles.assure}>
-              {['No app install', 'No store access', 'Public pages only'].map((t) => (
-                <li key={t}>
-                  <Icon name="check" size={16} strokeWidth={2.5} />
-                  {t}
-                </li>
-              ))}
-            </ul>
-          </div>
-          <ProductPreview />
+      <section className={`${styles.wrap} ${h.hero}`} aria-labelledby="hero-h">
+        <h1 id="hero-h" className={h.h1}>
+          Know when your Shopify store breaks.
+        </h1>
+        <p className={h.lead}>
+          We check your public storefront all day and email you when a page, product, image or
+          redirect goes wrong.
+        </p>
+        <div className={h.form}>
+          <DomainForm />
+          <p className={h.note}>No app to install. No store access. Public pages only.</p>
         </div>
       </section>
 
-      <TrustRow />
-      <CatchSection />
-      <HowItWorks />
-      <AlertMock />
-
-      <section className={`${styles.section} ${styles.sectionAlt}`} aria-labelledby="price-h">
-        <div className={styles.wrap}>
-          <SectionHead
-            kicker="Pricing"
-            id="price-h"
-            title="Priced by monitored URLs, not products."
-          />
-          <PlanGrid href={`${appUrl}/signup`} />
-          <p className={styles.fineprint}>
-            Prices in US dollars. <Link href="/pricing">Compare plans</Link>.
-          </p>
+      <section className={`${styles.wrap} ${h.block}`} aria-labelledby="check-h">
+        <div className={h.narrow}>
+          <h2 id="check-h" className={h.h2}>
+            What we check
+          </h2>
+          <ul className={h.list}>
+            {CHECKS.map(([t, d]) => (
+              <li key={t}>
+                <b>{t}</b>
+                <span>{d}</span>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 
-      <section className={styles.section} aria-labelledby="faq-h">
-        <div className={styles.wrap}>
-          <SectionHead kicker="Questions" id="faq-h" title="Before you add your store." />
+      <section className={`${styles.wrap} ${h.block}`} aria-labelledby="how-h">
+        <div className={h.narrow}>
+          <h2 id="how-h" className={h.h2}>
+            Set up in five minutes
+          </h2>
+          <ol className={h.steps}>
+            <li>
+              <b>1. Add your domain</b>
+              Enter the address customers visit.
+            </li>
+            <li>
+              <b>2. Prove it&rsquo;s yours</b>
+              Add a DNS record or a meta tag.
+            </li>
+            <li>
+              <b>3. Get alerts</b>
+              We email you when something breaks, and again when it&rsquo;s fixed.
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <section className={`${styles.wrap} ${h.block}`} aria-labelledby="price-h">
+        <h2 id="price-h" className={h.h2}>
+          Simple pricing
+        </h2>
+        <PlanGrid href={`${appUrl}/signup`} />
+        <p className={styles.fineprint}>
+          Prices in US dollars. <Link href="/pricing">Compare plans</Link>.
+        </p>
+      </section>
+
+      <section className={`${styles.wrap} ${h.block}`} aria-labelledby="faq-h">
+        <div className={h.narrow}>
+          <h2 id="faq-h" className={h.h2}>
+            Questions
+          </h2>
           <Faq items={FAQ} />
         </div>
       </section>
-
-      <FinalCta appUrl={appUrl} />
     </>
   );
 }

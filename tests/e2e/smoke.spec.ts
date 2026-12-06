@@ -10,7 +10,7 @@ test.describe('marketing and headers', () => {
     expect(res.headers()['content-security-policy']).toContain("object-src 'none'");
     await page.goto('/');
     await expect(page.getByRole('heading', { level: 1 })).toContainText(
-      'Know when something breaks',
+      'Know when your Shopify store breaks',
     );
     await expect(page.getByRole('button', { name: 'Monitor My Store' })).toBeVisible();
   });
@@ -222,17 +222,16 @@ test.describe('brand assets (BRAND-01)', () => {
     await expect(page.locator('meta[name="theme-color"]')).toHaveCount(1);
   });
 
-  test('home has a product preview, five check kinds and the D7 plans', async ({ page }) => {
+  test('home lists the five checks and the D7 plans', async ({ page }) => {
     await page.goto('/');
-    await expect(page.getByRole('list', { name: 'Example issue feed' })).toBeVisible();
     for (const t of [
-      'Broken URLs',
+      'Broken pages',
       'Missing images',
-      'Unpublished or missing products',
+      'Missing products',
       'Redirect problems',
       'SEO changes',
     ]) {
-      await expect(page.getByRole('heading', { name: t })).toBeVisible();
+      await expect(page.getByText(t, { exact: true }).first()).toBeVisible();
     }
     for (const p of ['Starter', 'Growth', 'Scale']) {
       await expect(page.getByRole('heading', { name: p, exact: true })).toBeVisible();

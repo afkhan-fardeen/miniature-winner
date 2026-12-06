@@ -1,7 +1,7 @@
 @layer product {
   .page {
     min-block-size: 100dvh;
-    background: var(--kw-bg);
+    background: var(--kw-surface);
   }
   .wrap {
     max-inline-size: 1180px;
@@ -13,7 +13,7 @@
     position: sticky;
     inset-block-start: 0;
     z-index: 30;
-    background: color-mix(in oklab, var(--kw-bg) 82%, transparent);
+    background: color-mix(in oklab, var(--kw-surface) 88%, transparent);
     backdrop-filter: saturate(1.4) blur(12px);
     border-block-end: 1px solid transparent;
   }
