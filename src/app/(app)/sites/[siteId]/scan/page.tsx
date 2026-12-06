@@ -11,7 +11,12 @@ export default async function ScanPage({ params }: { params: Promise<{ siteId: s
   const { repo, scans } = await getServices();
   const site = await repo.getSite(siteId);
   if (!site) notFound();
-  const initial = await scans.getProgress(siteId);
+  let initial = await scans.getProgress(siteId);
+  // A verified site that never started scanning (e.g. onboarding was left early): start it now. Idempotent.
+  if (initial.state === 'not_started') {
+    await scans.startFirstScan(siteId).catch(() => undefined);
+    initial = await scans.getProgress(siteId);
+  }
   return (
     <>
       <StepList

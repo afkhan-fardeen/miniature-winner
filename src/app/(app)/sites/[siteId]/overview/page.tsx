@@ -42,9 +42,14 @@ const MONITOR_LABEL = {
 
 export default async function OverviewPage({ params }: { params: Promise<{ siteId: string }> }) {
   const { siteId } = await params;
-  const { repo } = await getServices();
+  const { repo, scans } = await getServices();
   const site = await repo.getSite(siteId);
   if (!site) notFound();
+  if (site.status === 'verified') {
+    // Self-heal: a verified site with no monitors yet never had its first scan started.
+    const p = await scans.getProgress(siteId).catch(() => null);
+    if (p?.state === 'not_started') await scans.startFirstScan(siteId).catch(() => undefined);
+  }
   const o = await repo.getOverview(siteId);
   if (!o) notFound();
   const { health, counts } = o;

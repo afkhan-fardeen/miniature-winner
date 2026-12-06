@@ -93,8 +93,22 @@ export async function checkVerificationAction(
     r.detail ??
     (r.outcome === 'missing' ? undefined : 'unknown');
   if (r.outcome === 'verified') {
-    await repo.markVerified(siteId).catch(() => undefined);
+    const marked = await repo.markVerified(siteId).then(
+      () => true,
+      () => false,
+    );
+    if (!marked) {
+      return {
+        status: 'error',
+        message: 'We found the proof but could not save the result. Press Check now again.',
+        checkedAt,
+        diagnostics,
+      };
+    }
     track('domain_verified', { method, site_id: siteId });
+    // Start monitoring right away. Idempotent: safe if the onboarding watchlist step starts it again.
+    const { scans } = await getServices();
+    await scans.startFirstScan(siteId).catch(() => undefined);
     revalidatePath('/', 'layout');
     return { status: 'verified', message: 'Ownership confirmed.', checkedAt, diagnostics };
   }
