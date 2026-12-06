@@ -9,7 +9,7 @@
     gap: 6px;
     align-content: start;
     padding: 20px;
-    border-radius: var(--kw-r-lg);
+    border-radius: 0;
     border: 1px solid var(--kw-line);
     background: var(--kw-surface);
   }
@@ -30,7 +30,7 @@
     font-size: 12px;
     font-weight: 500;
     padding: 2px 9px;
-    border-radius: 999px;
+    border-radius: 0;
     background: var(--kw-accent-fill);
     color: var(--kw-on-accent);
   }

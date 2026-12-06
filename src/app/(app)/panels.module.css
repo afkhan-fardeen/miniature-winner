@@ -11,7 +11,7 @@
     flex: none;
     inline-size: 52px;
     block-size: 52px;
-    border-radius: 50%;
+    border-radius: 0;
     background: var(--kw-accent-soft);
     color: var(--kw-accent-strong);
     font-size: 20px;
@@ -82,7 +82,7 @@
     place-items: center;
     inline-size: 36px;
     block-size: 36px;
-    border-radius: var(--kw-r-md);
+    border-radius: 0;
     background: var(--kw-accent-soft);
     color: var(--kw-accent-strong);
   }
@@ -124,7 +124,7 @@
     place-items: center;
     inline-size: 28px;
     block-size: 28px;
-    border-radius: 50%;
+    border-radius: 0;
     background: var(--kw-surface-3);
     color: var(--kw-ink);
     font-size: 12px;
@@ -149,7 +149,7 @@
     place-items: center;
     inline-size: 28px;
     block-size: 28px;
-    border-radius: 50%;
+    border-radius: 0;
     border: 1px solid var(--kw-line-strong);
     font-size: 13px;
   }
@@ -217,7 +217,7 @@
   }
   .bar {
     block-size: 6px;
-    border-radius: 999px;
+    border-radius: 0;
     background: var(--kw-surface-3);
     overflow: hidden;
     margin-block-end: var(--kw-s5);
@@ -225,7 +225,7 @@
   .barFill {
     block-size: 100%;
     background: var(--kw-accent-fill);
-    border-radius: inherit;
+    border-radius: 0;
     transition: inline-size 400ms var(--kw-ease);
   }
   .rows > li.stage {
@@ -240,7 +240,7 @@
     place-items: center;
     inline-size: 22px;
     block-size: 22px;
-    border-radius: 50%;
+    border-radius: 0;
     border: 1px solid var(--kw-line-strong);
     color: var(--kw-ink-2);
   }

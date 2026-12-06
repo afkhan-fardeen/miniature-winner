@@ -29,7 +29,7 @@
   }
   .panel {
     padding: 24px;
-    border-radius: var(--kw-r-lg);
+    border-radius: 0;
     border: 1px solid var(--kw-line);
     background: var(--kw-surface);
     display: grid;
@@ -51,7 +51,7 @@
     color: #fff;
   }
   .swatch {
-    border-radius: var(--kw-r-md);
+    border-radius: 0;
     border: 1px solid var(--kw-line);
     overflow: hidden;
     background: var(--kw-surface);
@@ -114,7 +114,7 @@
   .box {
     inline-size: 96px;
     block-size: 64px;
-    border-radius: var(--_r);
+    border-radius: 0;
     border: 1px solid var(--kw-line-strong);
     background: var(--kw-surface);
     box-shadow: var(--_s, none);
@@ -132,7 +132,7 @@
     display: block;
     block-size: 12px;
     background: var(--kw-accent-fill);
-    border-radius: 3px;
+    border-radius: 0;
   }
   .iconCell {
     display: grid;
@@ -140,7 +140,7 @@
     gap: 6px;
     padding: 14px 8px;
     border: 1px solid var(--kw-line);
-    border-radius: var(--kw-r-md);
+    border-radius: 0;
     background: var(--kw-surface);
     font-size: 12px;
     color: var(--kw-ink-2);
@@ -165,7 +165,7 @@
   .do,
   .dont {
     padding: 16px;
-    border-radius: var(--kw-r-md);
+    border-radius: 0;
     border: 1px solid var(--kw-line);
     background: var(--kw-surface);
   }

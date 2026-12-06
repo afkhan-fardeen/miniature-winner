@@ -38,10 +38,10 @@
       monospace;
 
     /* surfaces: canvas is the page, surface is a card */
-    --kw-bg: light-dark(#eaeaea, #0d0d0d);
+    --kw-bg: light-dark(#ffffff, #0d0d0d);
     --kw-bg-sunk: light-dark(#e0e0e0, #080808);
     --kw-surface: light-dark(#ffffff, #171717);
-    --kw-surface-2: light-dark(#f3f3f3, #1f1f1f);
+    --kw-surface-2: light-dark(#f7f7f7, #1f1f1f);
     --kw-surface-3: light-dark(#ececec, #272727);
     --kw-line: light-dark(rgb(18 18 18 / 0.1), rgb(255 255 255 / 0.1));
     --kw-line-strong: light-dark(rgb(18 18 18 / 0.2), rgb(255 255 255 / 0.22));
@@ -100,25 +100,17 @@
     --kw-space-md: 28px;
     --kw-space-lg: 48px;
     --kw-space-xl: 96px;
-    /* radius: 12 px is the main interactive radius */
-    --kw-r-sm: 4px;
-    --kw-r-md: 8px;
-    --kw-r-lg: 12px;
-    --kw-r-xl: 16px;
-    --kw-r-full: 9999px;
+    /* radius: none. Sharp corners everywhere, no pills (product decision). */
+    --kw-r-sm: 0;
+    --kw-r-md: 0;
+    --kw-r-lg: 0;
+    --kw-r-xl: 0;
+    --kw-r-full: 0;
     /* elevation: soft shadows, translucent borders, no heavy blur */
-    --kw-shadow-1:
-      0 0 0 1px light-dark(rgb(18 18 18 / 0.06), rgb(255 255 255 / 0.06)),
-      0 1px 2px light-dark(rgb(18 18 18 / 0.06), rgb(0 0 0 / 0.4));
-    --kw-shadow-2:
-      0 0 0 1px light-dark(rgb(18 18 18 / 0.06), rgb(255 255 255 / 0.08)),
-      0 2px 4px light-dark(rgb(18 18 18 / 0.04), rgb(0 0 0 / 0.4)),
-      0 10px 24px -10px light-dark(rgb(18 18 18 / 0.16), rgb(0 0 0 / 0.6));
-    --kw-shadow-3:
-      0 0 0 1px light-dark(rgb(18 18 18 / 0.06), rgb(255 255 255 / 0.08)),
-      0 4px 8px light-dark(rgb(18 18 18 / 0.05), rgb(0 0 0 / 0.4)),
-      0 28px 56px -18px light-dark(rgb(18 18 18 / 0.28), rgb(0 0 0 / 0.75));
-    --kw-inset-hi: inset 0 1px 0 rgb(255 255 255 / 0.14);
+    --kw-shadow-1: 0 0 0 1px light-dark(rgb(18 18 18 / 0.12), rgb(255 255 255 / 0.12));
+    --kw-shadow-2: 0 0 0 1px light-dark(rgb(18 18 18 / 0.16), rgb(255 255 255 / 0.16));
+    --kw-shadow-3: 0 0 0 1px light-dark(rgb(18 18 18 / 0.2), rgb(255 255 255 / 0.2));
+    --kw-inset-hi: none;
     --kw-ring: 0 0 0 3px light-dark(rgb(18 18 18 / 0.14), rgb(242 242 240 / 0.22));
     --kw-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
   }
@@ -164,6 +156,12 @@
     --color-text-success: var(--kw-ok-fg);
     --color-border-success: var(--kw-ok-line);
     --color-skeleton: var(--kw-surface-3);
+    --radius-chat: 0;
+    --radius-container: 0;
+    --radius-element: 0;
+    --radius-full: 0;
+    --radius-inner: 0;
+    --radius-page: 0;
   }
 
   html {
@@ -203,7 +201,7 @@
     text-underline-offset: 3px;
   }
   a:hover {
-    color: var(--kw-brand-ink);
+    text-decoration-thickness: 2px;
   }
   /* Links inside running text are underlined so they are not distinguished by colour alone. */
   p a:not([class]),

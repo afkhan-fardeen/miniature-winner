@@ -245,7 +245,7 @@ test.describe('theme (default light, runtime toggle)', () => {
     await page.goto('/');
     await expect(page.locator('html')).not.toHaveAttribute('data-kw-theme', /dark|system/);
     expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe(
-      'rgb(234, 234, 234)',
+      'rgb(255, 255, 255)',
     );
     // Retry the click: it may land before hydration attaches the handler.
     await expect(async () => {

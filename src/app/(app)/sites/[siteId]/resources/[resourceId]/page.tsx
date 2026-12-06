@@ -54,7 +54,7 @@ export default async function ResourcePage({
                 key={s.at}
                 style={{
                   border: '1px solid var(--color-border-emphasized, #888)',
-                  borderRadius: 6,
+                  borderRadius: 0,
                   padding: '2px 8px',
                 }}
               >

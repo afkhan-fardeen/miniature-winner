@@ -5,7 +5,7 @@
     gap: 8px;
     padding: 10px;
     border: 1px solid var(--kw-line);
-    border-radius: var(--kw-r-lg);
+    border-radius: 0;
     background: var(--kw-surface);
     box-shadow: var(--kw-shadow-1);
   }
@@ -48,7 +48,7 @@
     grid-template-columns: auto 1fr;
     gap: 10px;
     padding: 12px 14px;
-    border-radius: var(--kw-r-md);
+    border-radius: 0;
     background: var(--kw-surface-2);
     border: 1px solid var(--kw-line);
   }
@@ -72,7 +72,7 @@
   .serp {
     margin-block-start: 14px;
     padding: 14px 16px;
-    border-radius: var(--kw-r-md);
+    border-radius: 0;
     border: 1px solid var(--kw-line);
     background: var(--kw-surface-2);
     display: grid;

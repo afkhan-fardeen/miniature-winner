@@ -44,7 +44,7 @@
   .sw {
     inline-size: 10px;
     block-size: 10px;
-    border-radius: 3px;
+    border-radius: 0;
   }
   .tableView {
     margin-block-start: 8px;
@@ -82,7 +82,7 @@
     margin: calc(-1 * var(--kw-s4)) calc(-1 * var(--kw-s5)) calc(-1 * var(--kw-s5));
     padding: var(--kw-s5);
     overflow: hidden;
-    border-radius: var(--kw-r-lg);
+    border-radius: 0;
   }
   .heroBg {
     position: absolute;
@@ -128,7 +128,7 @@
     font-size: 13px;
     font-weight: 500;
     padding: 2px 8px;
-    border-radius: 999px;
+    border-radius: 0;
   }
   .deltaDown {
     background: var(--kw-crit-bg);
@@ -177,7 +177,7 @@
     place-items: center;
     inline-size: 32px;
     block-size: 32px;
-    border-radius: var(--kw-r-md);
+    border-radius: 0;
     background: var(--kw-accent-soft);
     color: var(--kw-accent-strong);
   }
@@ -193,7 +193,7 @@
     font-size: 12px;
     font-weight: 500;
     padding: 2px 9px;
-    border-radius: 999px;
+    border-radius: 0;
     background: var(--kw-ok-bg);
     color: var(--kw-ok-fg);
   }

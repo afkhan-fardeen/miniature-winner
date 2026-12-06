@@ -5,7 +5,7 @@
     align-items: center;
     gap: 14px;
     padding: 14px 16px;
-    border-radius: var(--kw-r-lg);
+    border-radius: 0;
     border: 1px solid var(--kw-accent-line);
     background: var(--kw-accent-soft);
   }
@@ -22,7 +22,7 @@
     place-items: center;
     inline-size: 36px;
     block-size: 36px;
-    border-radius: 50%;
+    border-radius: 0;
     background: var(--kw-surface);
     color: var(--kw-ok-fg);
     flex: none;
@@ -39,14 +39,14 @@
     position: relative;
     inline-size: 10px;
     block-size: 10px;
-    border-radius: 50%;
+    border-radius: 0;
     background: var(--kw-accent);
   }
   .beacon::after {
     content: '';
     position: absolute;
     inset: -5px;
-    border-radius: 50%;
+    border-radius: 0;
     border: 2px solid var(--kw-accent);
     animation: ping 1.8s var(--kw-ease) infinite;
   }
@@ -63,7 +63,7 @@
   .spin {
     inline-size: 16px;
     block-size: 16px;
-    border-radius: 50%;
+    border-radius: 0;
     border: 2px solid var(--kw-accent);
     border-inline-end-color: transparent;
     animation: spin 700ms linear infinite;
@@ -86,7 +86,7 @@
   .diag {
     padding: 10px 14px;
     border: 1px solid var(--kw-line);
-    border-radius: var(--kw-r-md);
+    border-radius: 0;
     background: var(--kw-surface);
     font-size: 13px;
   }

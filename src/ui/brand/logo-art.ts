@@ -3,7 +3,7 @@
  * components (src/ui/brand/Logo.tsx) and the export script (scripts/brand/build.mjs) draw from one
  * source and can never drift apart.
  *
- * Symbol: a 32 unit rounded tile with one round dot (a pulse). Two shapes: it holds at 16 px and
+ * Symbol: a 32 unit square tile with one square dot (a square pulse). Two shapes: it holds at 16 px and
  * works in one colour.
  * Wordmark: hand-built monoline geometric letters (no font dependency), round caps and joins.
  */
@@ -15,11 +15,10 @@ export const BRAND_COLOR = {
   white: '#FFFFFF',
 } as const;
 
-/** Tile with a rounded corner radius of 9 on a 32 grid (12 px at 40 px, matching Hoplite 12 px). */
-export const TILE_D = 'M9 0H23A9 9 0 0 1 32 9V23A9 9 0 0 1 23 32H9A9 9 0 0 1 0 23V9A9 9 0 0 1 9 0Z';
+/** Square tile, sharp corners, on a 32 grid. */
+export const TILE_D = 'M0 0H32V32H0Z';
 /** Almond aperture, centred, cut out of the tile with the even-odd rule. */
-export const EYE_D = 'M16 9.5A6.5 6.5 0 1 1 16 22.5A6.5 6.5 0 1 1 16 9.5Z';
-export const PUPIL = { cx: 16, cy: 16, r: 6.5 } as const;
+export const EYE_D = 'M9.5 9.5H22.5V22.5H9.5Z';
 
 export type SymbolColors = { tile: string; pupil: string };
 export const SYMBOL_COLORS = {
@@ -36,12 +35,10 @@ export type SymbolVariant = keyof typeof SYMBOL_COLORS;
 
 /** Inner markup of the symbol on a 32 by 32 grid. */
 export function symbolInner(c: SymbolColors): string {
-  // A solid tile with one round dot: a pulse, nothing more. One-colour variants cut the dot out.
+  // A solid tile with one square dot: a square pulse, nothing more. One-colour variants cut the dot out.
   return (
     `<path fill="${c.tile}" fill-rule="evenodd" d="${TILE_D}${EYE_D}"/>` +
-    (c.pupil === c.tile
-      ? ''
-      : `<circle fill="${c.pupil}" cx="${PUPIL.cx}" cy="${PUPIL.cy}" r="${PUPIL.r}"/>`)
+    (c.pupil === c.tile ? '' : `<path fill="${c.pupil}" d="${EYE_D}"/>`)
   );
 }
 

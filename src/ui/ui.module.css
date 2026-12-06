@@ -17,7 +17,7 @@
     gap: 8px;
     min-block-size: var(--_h);
     padding-inline: 16px;
-    border-radius: var(--kw-r-lg);
+    border-radius: 0;
     border: 1px solid transparent;
     font: inherit;
     font-weight: 500;
@@ -44,13 +44,13 @@
     --_h: 32px;
     padding-inline: 10px;
     font-size: 13px;
-    border-radius: var(--kw-r-md);
+    border-radius: 0;
   }
   .btnLg {
     --_h: 48px;
     padding-inline: 22px;
     font-size: 15px;
-    border-radius: var(--kw-r-lg);
+    border-radius: 0;
   }
   .btn_primary {
     background: var(--kw-accent-fill);
@@ -106,7 +106,7 @@
   .spinner {
     inline-size: 14px;
     block-size: 14px;
-    border-radius: 50%;
+    border-radius: 0;
     border: 2px solid currentColor;
     border-inline-end-color: transparent;
     animation: spin 700ms linear infinite;
@@ -135,7 +135,7 @@
     align-items: center;
     gap: 5px;
     padding: 2px 9px 2px 7px;
-    border-radius: 999px;
+    border-radius: 0;
     font-size: 12px;
     font-weight: 500;
     line-height: 20px;
@@ -168,7 +168,7 @@
     content: '';
     inline-size: 7px;
     block-size: 7px;
-    border-radius: 50%;
+    border-radius: 0;
     background: currentColor;
     opacity: 0.8;
   }
@@ -184,7 +184,7 @@
     align-items: center;
     gap: 6px;
     padding: 6px 10px;
-    border-radius: var(--kw-r-full);
+    border-radius: 0;
     background: var(--kw-surface-2);
     color: var(--kw-ink);
     font-family: var(--kw-font-text);
@@ -198,7 +198,7 @@
     display: inline-flex;
     align-items: center;
     padding: 4px 8px;
-    border-radius: var(--kw-r-full);
+    border-radius: 0;
     background: var(--kw-brand);
     color: var(--kw-on-brand);
     font-family: var(--kw-font-mono);
@@ -233,7 +233,7 @@
     font-weight: 500;
     letter-spacing: 0.05em;
     padding: 1px 7px 1px 5px;
-    border-radius: var(--kw-r-sm);
+    border-radius: 0;
     background: var(--kw-surface-2);
     border: 1px solid var(--kw-line);
     color: var(--kw-ink-2);
@@ -243,7 +243,7 @@
   .card {
     background: var(--kw-surface);
     border: 1px solid var(--kw-line);
-    border-radius: var(--kw-r-lg);
+    border-radius: 0;
     padding: var(--kw-s4) var(--kw-s5) var(--kw-s5);
     box-shadow: var(--kw-shadow-1);
     min-inline-size: 0;
@@ -387,7 +387,7 @@
     gap: 8px;
     padding: 40px 24px;
     border: 1px dashed var(--kw-line-strong);
-    border-radius: var(--kw-r-lg);
+    border-radius: 0;
     background: var(--kw-surface);
   }
   .stateTitle {
@@ -404,7 +404,7 @@
   /* ---------- skeleton ---------- */
   .skeleton {
     display: block;
-    border-radius: var(--kw-r-sm);
+    border-radius: 0;
     background: linear-gradient(
       100deg,
       var(--kw-surface-3) 30%,
@@ -454,7 +454,7 @@
     min-block-size: 42px;
     padding-inline: 12px;
     border: 1px solid var(--kw-line-strong);
-    border-radius: var(--kw-r-md);
+    border-radius: 0;
     background: var(--kw-surface);
     color: var(--kw-ink);
     font: inherit;
@@ -515,7 +515,7 @@
     appearance: none;
     inline-size: 42px;
     block-size: 24px;
-    border-radius: 999px;
+    border-radius: 0;
     background: var(--kw-line-strong);
     position: relative;
     cursor: pointer;
@@ -529,7 +529,7 @@
     inset-inline-start: 3px;
     inline-size: 18px;
     block-size: 18px;
-    border-radius: 50%;
+    border-radius: 0;
     background: #fff;
     box-shadow: 0 1px 2px rgb(0 0 0 / 0.3);
     transition: transform 150ms var(--kw-ease);
@@ -559,7 +559,7 @@
     min-inline-size: 0;
     margin: 0;
     padding: 10px 12px;
-    border-radius: var(--kw-r-md);
+    border-radius: 0;
     background: var(--kw-surface-2);
     border: 1px solid var(--kw-line);
     font-family: var(--kw-font-mono);
@@ -597,7 +597,7 @@
     place-items: center;
     inline-size: 28px;
     block-size: 28px;
-    border-radius: 50%;
+    border-radius: 0;
     border: 2px solid var(--kw-line-strong);
     background: var(--kw-surface);
     font-size: 12px;
@@ -671,7 +671,7 @@
     gap: 12px;
   }
   .diffBox {
-    border-radius: var(--kw-r-md);
+    border-radius: 0;
     border: 1px solid var(--kw-line);
     background: var(--kw-surface-2);
     overflow: hidden;
@@ -705,7 +705,7 @@
     overflow-wrap: anywhere;
   }
   .diffMark {
-    border-radius: 3px;
+    border-radius: 0;
     padding-inline: 1px;
     font-weight: 500;
   }
@@ -724,7 +724,7 @@
     margin-block-start: 12px;
     padding: 12px 14px;
     border: 1px solid var(--kw-line);
-    border-radius: var(--kw-r-md);
+    border-radius: 0;
     background: var(--kw-surface-2);
     display: grid;
     gap: 2px;
@@ -739,14 +739,14 @@
   .meter {
     inline-size: 100%;
     block-size: 8px;
-    border-radius: 4px;
+    border-radius: 0;
     background: var(--kw-surface-3);
     overflow: hidden;
     margin-block-start: 6px;
   }
   .meterFill {
     block-size: 100%;
-    border-radius: 4px;
+    border-radius: 0;
     background: var(--kw-accent-fill);
     transition: inline-size 600ms var(--kw-ease);
   }
@@ -789,7 +789,7 @@
     display: flex;
     block-size: 10px;
     gap: 2px;
-    border-radius: 5px;
+    border-radius: 0;
     overflow: hidden;
     background: var(--kw-surface-3);
   }
@@ -813,7 +813,7 @@
   .swatch {
     inline-size: 10px;
     block-size: 10px;
-    border-radius: 3px;
+    border-radius: 0;
   }
   .timeline {
     margin: 0;
@@ -845,7 +845,7 @@
     place-items: center;
     inline-size: 28px;
     block-size: 28px;
-    border-radius: 50%;
+    border-radius: 0;
     background: var(--kw-surface-2);
     border: 1px solid var(--kw-line-strong);
     color: var(--kw-ink-2);
@@ -912,7 +912,7 @@
     inline-size: 100%;
     overflow-x: auto;
     border: 1px solid var(--kw-line);
-    border-radius: var(--kw-r-lg);
+    border-radius: 0;
     background: var(--kw-surface);
     box-shadow: var(--kw-shadow-1);
   }
@@ -974,7 +974,7 @@
       margin-block-end: 10px;
       padding: 10px 14px;
       border: 1px solid var(--kw-line);
-      border-radius: var(--kw-r-lg);
+      border-radius: 0;
       background: var(--kw-surface);
       box-shadow: var(--kw-shadow-1);
     }
@@ -1019,7 +1019,7 @@
     padding: 10px 14px;
     background: var(--kw-surface);
     border: 2px solid var(--kw-accent);
-    border-radius: var(--kw-r-md);
+    border-radius: 0;
   }
   .skip:focus {
     inset-block-start: 8px;
@@ -1071,7 +1071,7 @@
     gap: 10px;
     min-block-size: 40px;
     padding-inline: 10px;
-    border-radius: var(--kw-r-md);
+    border-radius: 0;
     text-decoration: none;
     color: var(--_ink2);
     font-size: 14px;
@@ -1099,8 +1099,8 @@
     inset-inline-start: -12px;
     inset-block: 9px;
     inline-size: 4px;
-    border-start-end-radius: 4px;
-    border-end-end-radius: 4px;
+    border-start-end-radius: 0;
+    border-end-end-radius: 0;
     background: var(--kw-accent);
   }
   .count {
@@ -1109,7 +1109,7 @@
     font-variant-numeric: tabular-nums;
     padding-inline: 7px;
     line-height: 20px;
-    border-radius: 999px;
+    border-radius: 0;
     background: var(--kw-surface-3);
     color: var(--kw-ink);
   }
@@ -1125,7 +1125,7 @@
     align-items: center;
     gap: 10px;
     padding: 8px 10px;
-    border-radius: var(--kw-r-md);
+    border-radius: 0;
     background: var(--kw-surface-2);
   }
   .avatar {
@@ -1134,7 +1134,7 @@
     flex: none;
     inline-size: 30px;
     block-size: 30px;
-    border-radius: 50%;
+    border-radius: 0;
     background: var(--kw-accent-fill);
     color: var(--kw-on-accent);
     font-weight: 500;
@@ -1157,7 +1157,7 @@
   }
   .siteSwitch {
     border: 1px solid var(--_line);
-    border-radius: var(--kw-r-md);
+    border-radius: 0;
     background: var(--kw-surface);
   }
   .siteSwitch summary {
@@ -1168,7 +1168,7 @@
     padding-inline: 10px;
     cursor: pointer;
     list-style: none;
-    border-radius: var(--kw-r-md);
+    border-radius: 0;
   }
   .siteSwitch summary::-webkit-details-marker {
     display: none;
@@ -1187,7 +1187,7 @@
     flex: none;
     inline-size: 28px;
     block-size: 28px;
-    border-radius: var(--kw-r-sm);
+    border-radius: 0;
     background: var(--kw-accent-soft);
     font-weight: 500;
     font-size: 13px;
@@ -1221,14 +1221,14 @@
     flex: none;
     inline-size: 8px;
     block-size: 8px;
-    border-radius: 50%;
+    border-radius: 0;
     background: var(--kw-ok);
   }
   .statusDot::after {
     content: '';
     position: absolute;
     inset: -3px;
-    border-radius: 50%;
+    border-radius: 0;
     border: 2px solid currentColor;
     color: var(--kw-ok);
     opacity: 0;
@@ -1285,7 +1285,7 @@
     place-items: center;
     min-block-size: 44px;
     min-inline-size: 44px;
-    border-radius: var(--kw-r-md);
+    border-radius: 0;
     border: 1px solid var(--kw-line-strong);
     background: var(--kw-surface);
     color: var(--kw-ink);
@@ -1301,7 +1301,7 @@
     min-block-size: 36px;
     min-inline-size: min(300px, 40vw);
     padding-inline: 10px 8px;
-    border-radius: var(--kw-r-md);
+    border-radius: 0;
     border: 1px solid var(--kw-line-strong);
     background: var(--kw-surface);
     color: var(--kw-ink-3);
@@ -1354,7 +1354,7 @@
     min-block-size: 40px;
     padding-inline: 10px;
     border: 0;
-    border-radius: var(--kw-r-md);
+    border-radius: 0;
     background: transparent;
     color: var(--kw-ink);
     font: inherit;
@@ -1447,7 +1447,7 @@
     gap: 8px;
     margin-block: -8px 0;
     padding: 6px 12px;
-    border-radius: var(--kw-r-md);
+    border-radius: 0;
     color: var(--_ink2, var(--kw-ink-2));
     font-size: 12.5px;
     text-decoration: none;
@@ -1461,7 +1461,7 @@
     min-block-size: 44px;
     min-inline-size: 44px;
     border: 1px solid var(--kw-line);
-    border-radius: var(--kw-r-lg);
+    border-radius: 0;
     background: var(--kw-surface);
     color: var(--kw-ink);
     box-shadow: var(--kw-shadow-1);
@@ -1504,7 +1504,7 @@
     place-items: center;
     inline-size: 32px;
     block-size: 32px;
-    border-radius: var(--kw-r-sm);
+    border-radius: 0;
     border: 1px solid transparent;
     background: transparent;
     color: var(--kw-ink-2);
@@ -1554,7 +1554,7 @@
     inset-inline: 10px;
     inset-block-end: -1px;
     block-size: 3px;
-    border-radius: 3px 3px 0 0;
+    border-radius: 0;
     background: var(--kw-accent-fill);
   }
   .toolbar {
@@ -1565,7 +1565,7 @@
     padding: 14px 16px;
     margin-block-end: 16px;
     border: 1px solid var(--kw-line);
-    border-radius: var(--kw-r-lg);
+    border-radius: 0;
     background: var(--kw-surface);
     box-shadow: var(--kw-shadow-1);
   }
@@ -1580,7 +1580,7 @@
     padding: 2px;
     gap: 2px;
     border: 1px solid var(--kw-line);
-    border-radius: var(--kw-r-md);
+    border-radius: 0;
     background: var(--kw-surface-2);
   }
   .themeOpt {
@@ -1592,7 +1592,7 @@
     min-inline-size: 32px;
     padding: 0 8px;
     border: 0;
-    border-radius: 8px;
+    border-radius: 0;
     background: transparent;
     color: var(--kw-ink-2);
     font: inherit;

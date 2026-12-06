@@ -3,7 +3,7 @@
     inline-size: 100%;
     overflow-x: auto;
     border: 1px solid var(--kw-line);
-    border-radius: var(--kw-r-lg);
+    border-radius: 0;
     background: var(--kw-surface);
     box-shadow: var(--kw-shadow-1);
   }
@@ -81,7 +81,7 @@
     padding: 8px 12px;
     margin-block-end: 10px;
     border: 1px solid var(--kw-accent-line);
-    border-radius: var(--kw-r-md);
+    border-radius: 0;
     background: var(--kw-selected);
     box-shadow: var(--kw-shadow-2);
     animation: pop 160ms var(--kw-ease) both;
@@ -111,7 +111,7 @@
     padding: 14px 16px;
     margin-block-end: 16px;
     border: 1px solid var(--kw-line);
-    border-radius: var(--kw-r-lg);
+    border-radius: 0;
     background: var(--kw-surface);
     box-shadow: var(--kw-shadow-1);
   }
@@ -126,7 +126,7 @@
     gap: 6px;
     min-block-size: 32px;
     padding-inline: 12px;
-    border-radius: 999px;
+    border-radius: 0;
     border: 1px solid var(--kw-line-strong);
     background: var(--kw-surface);
     color: var(--kw-ink-2);
@@ -196,7 +196,7 @@
     .table tr {
       position: relative;
       border: 1px solid var(--kw-line);
-      border-radius: var(--kw-r-lg);
+      border-radius: 0;
       padding: 12px 14px;
       margin-block-end: 10px;
       background: var(--kw-surface);
@@ -251,7 +251,7 @@
     min-block-size: 44px;
     padding-inline: 14px;
     border: 1px solid var(--kw-line-strong);
-    border-radius: var(--kw-r-md);
+    border-radius: 0;
     background: var(--kw-surface);
     color: var(--kw-ink);
     font: inherit;
@@ -268,7 +268,7 @@
     min-inline-size: 20px;
     block-size: 20px;
     padding-inline: 5px;
-    border-radius: 10px;
+    border-radius: 0;
     background: var(--kw-ink);
     color: var(--kw-bg);
     font-size: 12px;
@@ -282,7 +282,7 @@
     min-block-size: 44px;
     padding-inline: 12px;
     border: 1px solid var(--kw-line-strong);
-    border-radius: var(--kw-r-md);
+    border-radius: 0;
     background: var(--kw-surface);
     color: var(--kw-ink);
     font: inherit;

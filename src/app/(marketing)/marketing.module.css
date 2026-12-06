@@ -39,7 +39,7 @@
     align-items: center;
     min-block-size: 40px;
     padding-inline: 12px;
-    border-radius: var(--kw-r-md);
+    border-radius: 0;
     color: var(--kw-ink-2);
     text-decoration: none;
     font-weight: 500;
@@ -131,7 +131,7 @@
     gap: 8px;
     margin: 0 0 18px;
     padding: 5px 12px 5px 10px;
-    border-radius: 999px;
+    border-radius: 0;
     border: 1px solid var(--kw-accent-line);
     background: var(--kw-accent-soft);
     color: var(--kw-accent-strong);
@@ -173,7 +173,7 @@
     display: flex;
     gap: 8px;
     padding: 6px;
-    border-radius: var(--kw-r-lg);
+    border-radius: 0;
     background: var(--kw-surface);
     border: 1px solid var(--kw-line-strong);
     box-shadow: var(--kw-shadow-2);
@@ -227,7 +227,7 @@
   /* ---- product preview (illustrative, built from live UI parts) ---- */
   .preview {
     position: relative;
-    border-radius: var(--kw-r-xl);
+    border-radius: 0;
     border: 1px solid var(--kw-line-strong);
     background: var(--kw-surface);
     box-shadow: var(--kw-shadow-3);
@@ -250,14 +250,14 @@
   .previewDots i {
     inline-size: 10px;
     block-size: 10px;
-    border-radius: 50%;
+    border-radius: 0;
     background: var(--kw-line-strong);
   }
   .previewUrl {
     flex: 1;
     min-inline-size: 0;
     padding: 3px 10px;
-    border-radius: 999px;
+    border-radius: 0;
     background: var(--kw-surface);
     border: 1px solid var(--kw-line);
     font-size: 12px;
@@ -306,7 +306,7 @@
     padding: 0;
     list-style: none;
     border: 1px solid var(--kw-line);
-    border-radius: var(--kw-r-md);
+    border-radius: 0;
     overflow: hidden;
   }
   .feedItem {
@@ -364,7 +364,7 @@
     align-items: center;
     gap: 10px;
     padding: 10px 14px;
-    border-radius: var(--kw-r-md);
+    border-radius: 0;
     background: var(--kw-ink);
     color: var(--kw-bg);
     box-shadow: var(--kw-shadow-3);
@@ -435,7 +435,7 @@
     place-items: center;
     inline-size: 38px;
     block-size: 38px;
-    border-radius: var(--kw-r-md);
+    border-radius: 0;
     background: var(--kw-accent-soft);
     color: var(--kw-accent-strong);
   }
@@ -467,7 +467,7 @@
     gap: 10px;
     align-content: start;
     padding: 22px;
-    border-radius: var(--kw-r-lg);
+    border-radius: 0;
     background: var(--kw-surface);
     border: 1px solid var(--kw-line);
     box-shadow: var(--kw-shadow-1);
@@ -500,7 +500,7 @@
     place-items: center;
     inline-size: 44px;
     block-size: 44px;
-    border-radius: var(--kw-r-md);
+    border-radius: 0;
     background: var(--kw-accent-fill);
     color: var(--kw-on-accent);
     box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.25);
@@ -527,7 +527,7 @@
   .snippet {
     margin-block-start: 6px;
     padding: 10px 12px;
-    border-radius: var(--kw-r-md);
+    border-radius: 0;
     background: var(--kw-surface-2);
     border: 1px solid var(--kw-line);
     font-family: var(--kw-font-mono);
@@ -575,7 +575,7 @@
     place-items: center;
     inline-size: 34px;
     block-size: 34px;
-    border-radius: 50%;
+    border-radius: 0;
     background: var(--kw-ink);
     color: var(--kw-bg);
     font-family: var(--kw-font-display);
@@ -595,7 +595,7 @@
   }
   .mini {
     padding: 14px;
-    border-radius: var(--kw-r-lg);
+    border-radius: 0;
     background: var(--kw-surface-2);
     border: 1px solid var(--kw-line);
     font-size: 13px;
@@ -607,7 +607,7 @@
   }
   .miniField {
     padding: 9px 12px;
-    border-radius: var(--kw-r-md);
+    border-radius: 0;
     background: var(--kw-surface);
     border: 1px solid var(--kw-line-strong);
     font-family: var(--kw-font-mono);
@@ -652,7 +652,7 @@
     }
   }
   .mail {
-    border-radius: var(--kw-r-xl);
+    border-radius: 0;
     border: 1px solid var(--kw-line-strong);
     background: var(--kw-surface);
     box-shadow: var(--kw-shadow-3);
@@ -684,7 +684,7 @@
     align-items: center;
     gap: 8px;
     padding: 8px 12px;
-    border-radius: var(--kw-r-md);
+    border-radius: 0;
     background: var(--kw-crit-bg);
     border-inline-start: 4px solid var(--kw-crit);
     color: var(--kw-crit-fg);
@@ -703,7 +703,7 @@
   .mailBtn {
     justify-self: start;
     padding: 10px 18px;
-    border-radius: var(--kw-r-md);
+    border-radius: 0;
     background: var(--kw-accent-fill);
     color: var(--kw-on-accent);
     font-weight: 500;
@@ -748,7 +748,7 @@
     gap: 6px;
     align-content: start;
     padding: 28px;
-    border-radius: var(--kw-r-xl);
+    border-radius: 0;
     background: var(--kw-surface);
     border: 1px solid var(--kw-line);
     box-shadow: var(--kw-shadow-1);
@@ -852,7 +852,7 @@
     gap: 18px;
     justify-items: start;
     padding: 48px;
-    border-radius: var(--kw-r-xl);
+    border-radius: 0;
     background:
       radial-gradient(80% 140% at 100% 0%, rgb(255 54 22 / 0.1), transparent 60%), var(--kw-surface);
     border: 1px solid var(--kw-line);
@@ -1047,14 +1047,14 @@
     font-size: 0.9em;
     background: var(--kw-surface-3);
     padding: 2px 6px;
-    border-radius: var(--kw-r-sm);
+    border-radius: 0;
     overflow-wrap: anywhere;
   }
   .callout {
     display: flex;
     gap: 12px;
     padding: 14px 16px;
-    border-radius: var(--kw-r-md);
+    border-radius: 0;
     background: var(--kw-info-bg);
     border: 1px solid var(--kw-info-line);
     color: var(--kw-info-fg);
@@ -1080,7 +1080,7 @@
     gap: 10px;
     align-content: start;
     padding: 20px;
-    border-radius: var(--kw-r-lg);
+    border-radius: 0;
     border: 1px solid var(--kw-line);
     background: var(--kw-surface);
   }
@@ -1111,7 +1111,7 @@
     gap: 6px;
     justify-self: start;
     padding: 3px 10px;
-    border-radius: 999px;
+    border-radius: 0;
     background: var(--kw-warn-bg);
     color: var(--kw-warn-fg);
     border: 1px solid var(--kw-warn-line);

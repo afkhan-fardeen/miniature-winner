@@ -16,7 +16,7 @@
     gap: 6px;
     min-block-size: 44px;
     padding-inline: 12px;
-    border-radius: var(--kw-r-md);
+    border-radius: 0;
     font-weight: 500;
     cursor: pointer;
   }
@@ -31,7 +31,7 @@
     display: grid;
     gap: 2px;
     padding: 8px;
-    border-radius: var(--kw-r-lg);
+    border-radius: 0;
     background: var(--kw-surface);
     box-shadow: var(--kw-shadow-3);
   }
@@ -40,7 +40,7 @@
     align-items: center;
     min-block-size: 44px;
     padding-inline: 12px;
-    border-radius: var(--kw-r-md);
+    border-radius: 0;
     text-decoration: none;
     font-weight: 500;
   }
@@ -118,7 +118,7 @@
     align-items: center;
     gap: 5px;
     padding: 3px 9px 3px 7px;
-    border-radius: var(--kw-r-full);
+    border-radius: 0;
     font-size: 12px;
     line-height: 16px;
     font-weight: 500;
@@ -159,7 +159,7 @@
     gap: 2px;
     justify-items: start;
     padding: 8px 10px;
-    border-radius: var(--kw-r-md);
+    border-radius: 0;
     background: var(--kw-surface-2);
     font-size: 11px;
     line-height: 14px;
@@ -189,7 +189,7 @@
   }
   .tableWrap {
     overflow-x: auto;
-    border-radius: var(--kw-r-lg);
+    border-radius: 0;
     background: var(--kw-surface);
     box-shadow: var(--kw-shadow-1);
   }
@@ -248,7 +248,7 @@
   }
   .tile {
     padding: 22px;
-    border-radius: var(--kw-r-lg);
+    border-radius: 0;
     background: var(--kw-surface);
     box-shadow: var(--kw-shadow-1);
   }
@@ -268,7 +268,7 @@
     place-items: center;
     inline-size: 40px;
     block-size: 40px;
-    border-radius: var(--kw-r-md);
+    border-radius: 0;
     background: var(--kw-surface-2);
   }
   .timeline {
@@ -301,7 +301,7 @@
   .codeBlock {
     margin: 16px 0;
     padding: 14px 16px;
-    border-radius: var(--kw-r-md);
+    border-radius: 0;
     background: var(--kw-surface);
     box-shadow: var(--kw-shadow-1);
     font-family: var(--kw-font-mono);
@@ -314,7 +314,7 @@
     max-inline-size: 640px;
     margin-inline: auto;
     padding: 28px;
-    border-radius: var(--kw-r-xl);
+    border-radius: 0;
     background: var(--kw-surface);
     box-shadow: var(--kw-shadow-2);
   }

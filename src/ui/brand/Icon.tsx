@@ -15,7 +15,7 @@ const P = {
   ),
   img: (
     <>
-      <rect x="3" y="4" width="18" height="16" rx="3" />
+      <rect x="3" y="4" width="18" height="16" rx="0" />
       <circle cx="9" cy="10" r="1.6" />
       <path d="m4 18 5.2-5 3.8 3.5 2.5-2.3L20 17" />
     </>
@@ -108,7 +108,7 @@ const P = {
   ),
   billing: (
     <>
-      <rect x="3" y="5.5" width="18" height="13" rx="3" />
+      <rect x="3" y="5.5" width="18" height="13" rx="0" />
       <path d="M3 10h18M7 15h3" />
     </>
   ),
@@ -162,7 +162,7 @@ const P = {
   ),
   mail: (
     <>
-      <rect x="3" y="5" width="18" height="14" rx="3" />
+      <rect x="3" y="5" width="18" height="14" rx="0" />
       <path d="m4 7.5 8 6 8-6" />
     </>
   ),
@@ -194,7 +194,7 @@ const P = {
   moon: <path d="M19.5 14.5A7.5 7.5 0 0 1 9.5 4.5a7.5 7.5 0 1 0 10 10Z" />,
   monitor: (
     <>
-      <rect x="3.5" y="4.5" width="17" height="11.5" rx="2" />
+      <rect x="3.5" y="4.5" width="17" height="11.5" rx="0" />
       <path d="M9 20h6M12 16v4" />
     </>
   ),

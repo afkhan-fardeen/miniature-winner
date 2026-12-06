@@ -66,7 +66,7 @@
     align-items: center;
     gap: 12px;
     padding: 10px 14px;
-    border-radius: var(--kw-r-md);
+    border-radius: 0;
     background: var(--kw-surface);
     border: 1px solid var(--kw-line);
     box-shadow: var(--kw-shadow-1);
@@ -204,7 +204,7 @@
     min-inline-size: 52px;
     padding-inline: 10px;
     border: 0;
-    border-radius: var(--kw-r-sm);
+    border-radius: 0;
     background: transparent;
     color: var(--kw-ink-2);
     font: inherit;
@@ -232,7 +232,7 @@
   .domainNote {
     margin: 0;
     padding: 10px 12px;
-    border-radius: var(--kw-r-md);
+    border-radius: 0;
     background: var(--kw-surface);
     box-shadow: var(--kw-shadow-1);
     font-size: 14px;
@@ -243,7 +243,7 @@
     place-items: center;
     inline-size: 52px;
     block-size: 52px;
-    border-radius: var(--kw-r-lg);
+    border-radius: 0;
     background: var(--kw-surface);
     box-shadow: var(--kw-shadow-2);
   }

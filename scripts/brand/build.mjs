@@ -12,7 +12,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 import { ImageResponse } from 'next/dist/compiled/@vercel/og/index.node.js';
-import { BRAND_COLOR, EYE_D, PUPIL, TILE_D, lockupSvg } from '../../src/ui/brand/logo-art.ts';
+import { BRAND_COLOR, EYE_D, TILE_D, lockupSvg } from '../../src/ui/brand/logo-art.ts';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const PUB = path.join(ROOT, 'public');
@@ -68,7 +68,7 @@ function appIconSvg(size, { scale, radius = 0 }) {
     `<rect width="${size}" height="${size}" rx="${radius}" fill="${BRAND_COLOR.ink}"/>` +
     `<g transform="translate(${size / 2} ${size / 2}) scale(${k}) translate(-16 -16)">` +
     `<path fill="${BRAND_COLOR.paper}" d="${EYE_D}"/>` +
-    `<circle fill="${BRAND_COLOR.accent}" cx="${PUPIL.cx}" cy="${PUPIL.cy}" r="${PUPIL.r}"/></g></svg>`
+    `<path fill="${BRAND_COLOR.accent}" d="${EYE_D}"/></g></svg>`
   );
 }
 
@@ -79,7 +79,7 @@ write(
     `<title>Klyroo Sentinel</title>` +
     `<style>.t{fill:${BRAND_COLOR.ink}}@media (prefers-color-scheme:dark){.t{fill:${BRAND_COLOR.paper}}}</style>` +
     `<path class="t" fill-rule="evenodd" d="${TILE_D}${EYE_D}"/>` +
-    `<circle fill="${BRAND_COLOR.accent}" cx="${PUPIL.cx}" cy="${PUPIL.cy}" r="${PUPIL.r}"/></svg>\n`,
+    `<path fill="${BRAND_COLOR.accent}" d="${EYE_D}"/></svg>\n`,
 );
 
 await png(appIconSvg(512, { scale: 0.66, radius: 115 }), 512, out('icon-512.png'));

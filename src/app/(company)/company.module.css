@@ -46,7 +46,7 @@
     align-items: center;
     min-block-size: 44px;
     padding-inline: 12px;
-    border-radius: var(--kw-r-md);
+    border-radius: 0;
     color: var(--kw-ink-2);
     text-decoration: none;
     font-weight: 500;
@@ -101,7 +101,7 @@
     gap: 8px;
     margin: 0 0 20px;
     padding: 5px 12px;
-    border-radius: var(--kw-r-full);
+    border-radius: 0;
     background: var(--kw-surface);
     box-shadow: var(--kw-shadow-1);
     font-size: 13px;
@@ -110,7 +110,7 @@
   .dot {
     inline-size: 7px;
     block-size: 7px;
-    border-radius: 50%;
+    border-radius: 0;
     background: var(--kw-brand);
   }
   .h1 {
@@ -144,7 +144,7 @@
     max-inline-size: 420px;
     margin-inline: auto;
     inline-size: 100%;
-    border-radius: 28px;
+    border-radius: 0;
     background: var(--kw-surface);
     box-shadow: var(--kw-shadow-3);
     color: var(--kw-ink);
@@ -153,7 +153,7 @@
     content: '';
     position: absolute;
     inset: 14px;
-    border-radius: 20px;
+    border-radius: 0;
     background:
       linear-gradient(var(--kw-hover) 1px, transparent 1px) 0 0 / 100% 28px,
       linear-gradient(90deg, var(--kw-hover) 1px, transparent 1px) 0 0 / 28px 100%;
@@ -225,7 +225,7 @@
     flex-direction: column;
     gap: 14px;
     padding: 28px;
-    border-radius: var(--kw-r-xl);
+    border-radius: 0;
     background: var(--kw-surface);
     box-shadow: var(--kw-shadow-2);
   }
@@ -268,7 +268,7 @@
     justify-content: center;
     gap: 10px;
     padding: 28px;
-    border-radius: var(--kw-r-xl);
+    border-radius: 0;
     border: 1.5px dashed var(--kw-line-strong);
     color: var(--kw-ink-2);
   }
@@ -293,7 +293,7 @@
   }
   .tile {
     padding: 24px;
-    border-radius: var(--kw-r-lg);
+    border-radius: 0;
     background: var(--kw-surface);
     box-shadow: var(--kw-shadow-1);
   }
@@ -313,7 +313,7 @@
     place-items: center;
     inline-size: 40px;
     block-size: 40px;
-    border-radius: var(--kw-r-md);
+    border-radius: 0;
     background: var(--kw-surface-2);
   }
   .about {
@@ -341,7 +341,7 @@
     display: grid;
     gap: 12px;
     padding: 24px;
-    border-radius: var(--kw-r-lg);
+    border-radius: 0;
     background: var(--kw-surface);
     box-shadow: var(--kw-shadow-1);
   }
